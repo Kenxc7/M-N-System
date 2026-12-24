@@ -9197,3 +9197,1134 @@ body.has-sheet-open .mn-network-pill {
     margin-right: -2px;
   }
 }
+
+/* ==========================================================================
+   v2.35 Slim Compact Mobile Bento (max-width: 767px ONLY — desktop untouched)
+   ========================================================================== */
+.flow-player-mobile-slot,
+.flow-strip-progress {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  /* 1. Global Tight Mobile Rhythm */
+  .page-shell {
+    padding: 10px 10px calc(80px + env(safe-area-inset-bottom));
+    gap: 10px;
+  }
+
+  .card {
+    border-radius: 18px;
+  }
+
+  .note-card,
+  .memory-book-card,
+  .socials-card,
+  .moments-card,
+  .games-card {
+    padding: 12px;
+  }
+
+  .serif-heading,
+  .section-heading {
+    font-size: 1.04rem;
+    line-height: 1.22;
+  }
+
+  .section-subtitle {
+    font-size: 0.74rem;
+    line-height: 1.3;
+    margin-top: 2px;
+  }
+
+  .socials-header,
+  .moments-header,
+  .games-header {
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .socials-controls,
+  .moments-controls,
+  .games-header-actions {
+    gap: 6px;
+  }
+
+  /* Compact header action pills (28px-30px visual, 44px invisible hit target) */
+  .socials-edit-toggle,
+  .socials-add-btn,
+  .moments-edit-toggle,
+  .moments-add-btn,
+  .btn-edit-games,
+  .btn-add-game {
+    position: relative;
+    min-height: 28px;
+    height: 28px;
+    padding: 0 10px;
+    font-size: 0.72rem;
+    line-height: 1;
+    gap: 4px;
+  }
+
+  .socials-edit-toggle::after,
+  .socials-add-btn::after,
+  .moments-edit-toggle::after,
+  .moments-add-btn::after,
+  .btn-edit-games::after,
+  .btn-add-game::after {
+    content: "";
+    position: absolute;
+    inset: -8px -4px;
+  }
+
+  /* 2. Compact Hero Card (#home) */
+  .hero-card {
+    border-radius: 18px;
+  }
+
+  .hero-banner {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    height: auto;
+    aspect-ratio: 2.4 / 1;
+    min-height: 132px;
+    max-height: 175px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+  }
+
+  .hero-banner__img {
+    object-position: center center;
+  }
+
+  .hero-banner::before {
+    -webkit-backdrop-filter: blur(10px) saturate(112%);
+    backdrop-filter: blur(10px) saturate(112%);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 44%,
+      rgba(0, 0, 0, 0.45) 72%,
+      #000 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 44%,
+      rgba(0, 0, 0, 0.45) 72%,
+      #000 100%
+    );
+  }
+
+  .hero-banner::after {
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.14) 0%,
+      rgba(var(--hero-wash-rgb), 0.02) 32%,
+      rgba(var(--hero-wash-rgb), 0.28) 58%,
+      rgba(var(--hero-wash-rgb), 0.80) 84%,
+      rgb(var(--hero-wash-rgb)) 100%
+    );
+  }
+
+  .hero-banner .fallback-icon {
+    padding-bottom: 36px;
+  }
+
+  .banner-controls {
+    top: 8px;
+    right: 8px;
+    gap: 5px;
+  }
+
+  .banner-ctrl-btn {
+    min-width: 28px;
+    min-height: 28px;
+  }
+
+  .banner-pill-visual {
+    height: 28px;
+    padding: 0 9px;
+    gap: 4px;
+    font-size: 0.7rem;
+  }
+
+  .banner-pill-visual svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .banner-pill-visual.is-icon-only {
+    width: 28px;
+    padding: 0;
+  }
+
+  #banner-change-label {
+    font-size: 0;
+  }
+
+  #banner-change-label::before {
+    content: "Change";
+    font-size: 0.7rem;
+  }
+
+  .hero-profile-row {
+    margin-top: 0;
+    padding: 78px 12px 8px;
+    gap: 10px;
+    align-items: flex-end;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-identity {
+    min-width: 0;
+    flex: 1 1 0%;
+  }
+
+  .hero-name {
+    font-size: clamp(1.2rem, 4.8vw, 1.4rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-meta-row {
+    gap: 4px 6px;
+    margin-top: 2px;
+  }
+
+  .hero-handle {
+    font-size: 0.8rem;
+  }
+
+  /* Hide untouched default welcome badge on mobile; keep custom user badges visible */
+  .welcome-badge[data-is-default="true"] {
+    display: none;
+  }
+
+  .welcome-badge {
+    padding: 2px 8px;
+    font-size: 0.68rem;
+  }
+
+  .hero-avatar-wrap {
+    flex-shrink: 0;
+  }
+
+  .avatar-frame {
+    width: 62px;
+    height: 62px;
+    border-width: 2.5px;
+  }
+
+  .avatar-edit-badge {
+    width: 22px;
+    height: 22px;
+  }
+
+  .avatar-edit-badge svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .avatar-edit-badge::after {
+    inset: -11px;
+  }
+
+  /* Inline Plain Stats + right-aligned Edit pill on ONE line */
+  .hero-identity-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-top: 8px;
+    min-width: 0;
+  }
+
+  .hero-stats {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0;
+    margin-top: 0;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  .hero-stat-readonly,
+  .hero-stat-pill {
+    position: relative;
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 3px;
+    min-height: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    white-space: nowrap;
+  }
+
+  .hero-stat-pill::after {
+    content: "";
+    position: absolute;
+    inset: -10px -2px;
+  }
+
+  .hero-stat-pill + .hero-stat-pill::before,
+  .hero-stat-readonly + .hero-stat-pill::before {
+    content: "·";
+    color: var(--text-muted);
+    opacity: 0.7;
+    margin: 0 5px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .hero-stat-pill[aria-pressed="true"] {
+    background: transparent;
+    border: none;
+    color: var(--accent-warm-text);
+  }
+
+  .hero-stat-pill[aria-pressed="true"] .hero-stat-value,
+  .hero-stat-pill[aria-pressed="true"] .hero-stat-label {
+    color: var(--accent-warm-text);
+  }
+
+  .hero-stat__top {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .hero-stat-value {
+    font-size: 0.74rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text-main);
+  }
+
+  .hero-stat-label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--text-muted);
+  }
+
+  .hero-stat-label--icon svg {
+    display: none;
+  }
+
+  .hero-stat__delta {
+    position: static;
+    transform: none;
+    font-size: 0.62rem;
+    padding: 1px 4px;
+  }
+
+  .profile-controls-inline {
+    flex-shrink: 0;
+  }
+
+  .edit-profile-btn {
+    position: relative;
+    min-height: 26px;
+    height: 26px;
+    padding: 0 9px;
+    font-size: 0.7rem;
+    gap: 4px;
+  }
+
+  .edit-profile-btn svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .edit-profile-btn::after {
+    inset: -9px -4px;
+  }
+
+  .edit-profile-label {
+    font-size: 0;
+  }
+
+  .edit-profile-label::before {
+    content: "Edit";
+    font-size: 0.7rem;
+  }
+
+  /* Single-Row Slim NOW PLAYING Strip (42px tall) */
+  .hero-player-wrap {
+    padding: 0 10px 10px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .now-playing-card.hero-player {
+    position: relative;
+    min-height: 44px;
+    padding: 5px 10px;
+    border-radius: 14px;
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto 28px;
+    grid-template-rows: 1fr;
+    column-gap: 8px;
+    row-gap: 0;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .hero-player .audio-toggle-btn {
+    position: relative;
+    grid-column: 1;
+    grid-row: 1;
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
+    margin: 0;
+  }
+
+  .hero-player .audio-toggle-btn::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+  }
+
+  .hero-player .audio-toggle-visual {
+    width: 30px;
+    height: 30px;
+  }
+
+  .hero-player .audio-toggle-visual svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .hero-player .now-playing-meta {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .hero-player .now-playing-eyebrow {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+  }
+
+  .hero-player .now-playing-eyebrow-text {
+    display: none;
+  }
+
+  .hero-player .hero-source-badge {
+    font-size: 0.56rem;
+    padding: 1px 5px;
+    line-height: 1.2;
+  }
+
+  .hero-player .now-playing-track {
+    min-width: 0;
+    flex: 1 1 0%;
+    font-size: 0.74rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hero-player .now-playing-title,
+  .hero-player .now-playing-artist {
+    font-size: 0.74rem;
+  }
+
+  .hero-player .hero-player-status {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    gap: 0;
+  }
+
+  .hero-player .eq-bars {
+    display: none;
+  }
+
+  .hero-player .audio-time {
+    font-size: 0;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .hero-player .audio-time::before {
+    content: attr(data-short-time);
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .hero-player .hero-mute-btn {
+    position: relative;
+    grid-column: 4;
+    grid-row: 1;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    margin: 0;
+  }
+
+  .hero-player .hero-mute-btn::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+
+  .hero-player .hero-mute-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .hero-player .audio-progress {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 0;
+    grid-column: auto;
+    grid-row: auto;
+    min-width: 0;
+    width: auto;
+    height: 2px;
+    border-radius: 9999px;
+    opacity: 0.85;
+  }
+
+  .hero-player .audio-progress-thumb {
+    display: none;
+  }
+
+  /* 3. True 2-Column Row 2 Micro-Bento (Flow's note + Memory Book mini-cover) */
+  .bento-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .note-card {
+    padding: 12px;
+    gap: 6px;
+    justify-content: flex-start;
+    min-width: 0;
+  }
+
+  .note-card .serif-heading {
+    font-size: 1.05rem;
+  }
+
+  .note-edit-btn {
+    width: 26px;
+    height: 26px;
+  }
+
+  .note-edit-btn::after {
+    content: "";
+    position: absolute;
+    inset: -9px;
+  }
+
+  .note-subtitle {
+    font-size: 0.76rem;
+    line-height: 1.28;
+  }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 2px;
+  }
+
+  .vibe-tag {
+    font-size: 0.68rem;
+    padding: 3px 7px;
+    line-height: 1.2;
+  }
+
+  .note-copy {
+    font-size: 0.74rem;
+    line-height: 1.38;
+    margin-top: auto;
+    padding-top: 2px;
+  }
+
+  /* Compact Memory Book Mini-Cover Tile (tap opens v2.31 Focus Mode) */
+  .memory-book-card {
+    padding: 0;
+    background: var(--notebook-stage-bg);
+    border: var(--border-subtle);
+    min-height: 152px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .memory-book-header {
+    padding: 10px 10px 0;
+    margin-bottom: 0;
+    gap: 4px;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .memory-book-title-group {
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .memory-book-card .serif-heading {
+    font-size: 0.82rem;
+    color: #FFFFFF;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .memory-book-count {
+    font-size: 0;
+    padding: 2px 6px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    border-radius: 9999px;
+    flex-shrink: 0;
+    line-height: 1.2;
+  }
+
+  .memory-book-count::before {
+    content: attr(data-count-short);
+    font-size: 0.68rem;
+    font-weight: 600;
+  }
+
+  .memory-book-card .btn-add-photo-pill,
+  .memory-book-card .notebook-actions,
+  .memory-book-card .memory-book-footer {
+    display: none;
+  }
+
+  .notebook-stage {
+    --book-page-w: 68px;
+    --book-page-h: 91px;
+    --book-peek-x: 3px;
+    flex: 1 1 auto;
+    min-height: 112px;
+    padding: 8px 8px 12px;
+    background: transparent;
+    border-radius: 0;
+    justify-content: center;
+  }
+
+  #memory-book .notebook-3d {
+    transform: translateX(0);
+  }
+
+  #memory-book .notebook-cover-sheet .sheet-front {
+    --spine-width: 6px;
+    padding: 8px 6px 8px 11px;
+    border-radius: 3px 8px 8px 3px;
+  }
+
+  #memory-book .notebook-cover-sheet .sheet-front::before {
+    left: 6px;
+    width: 2px;
+  }
+
+  #memory-book .cover-top-row {
+    top: 6px;
+    right: 6px;
+  }
+
+  #memory-book .cover-emblem {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+  }
+
+  #memory-book .cover-emblem svg {
+    width: 8px;
+    height: 8px;
+  }
+
+  #memory-book .cover-title-block {
+    gap: 3px;
+    width: 100%;
+    padding-top: 4px;
+  }
+
+  #memory-book .cover-kicker,
+  #memory-book .notebook-cover__eyebrow {
+    font-size: 0.38rem;
+    letter-spacing: 0.08em;
+    line-height: 1.15;
+    max-width: 100%;
+  }
+
+  #memory-book .cover-title {
+    font-size: 0.62rem;
+    line-height: 1.1;
+  }
+
+  /* 3b. Full-Width Slim Dark Music Strip Directly Below Row 2 */
+  .flow-player-mobile-slot:not([hidden]) {
+    display: block;
+    width: 100%;
+  }
+
+  .flow-player-mobile-slot .flow-player {
+    position: relative;
+    padding: 9px 10px 11px;
+    border-radius: 16px;
+    min-height: 62px;
+  }
+
+  .flow-player-mobile-slot .flow-player__top {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 34px 28px auto;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .flow-player-mobile-slot .flow-player__art-wrap {
+    grid-column: 1;
+    grid-row: 1;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    margin: 0;
+  }
+
+  .flow-player-mobile-slot .flow-player__panel,
+  .flow-player-mobile-slot .flow-player__header,
+  .flow-player-mobile-slot .flow-player__utility,
+  .flow-player-mobile-slot .flow-player__utility-actions,
+  .flow-player-mobile-slot .flow-player__controls {
+    display: contents;
+  }
+
+  .flow-player-mobile-slot .flow-player__status,
+  .flow-player-mobile-slot .flow-like-btn,
+  .flow-player-mobile-slot .flow-player__scrubber,
+  .flow-player-mobile-slot .flow-player__volume,
+  .flow-player-mobile-slot .flow-queue,
+  .flow-player-mobile-slot [data-audio-shuffle],
+  .flow-player-mobile-slot [data-audio-repeat],
+  .flow-player-mobile-slot .flow-ctrl-mobile-mute {
+    display: none;
+  }
+
+  .flow-player-mobile-slot .flow-player__meta {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    text-align: left;
+    gap: 1px;
+  }
+
+  .flow-player-mobile-slot .flow-player__title {
+    font-size: 0.82rem;
+    line-height: 1.2;
+  }
+
+  .flow-player-mobile-slot .flow-player__artist {
+    font-size: 0.7rem;
+    line-height: 1.2;
+  }
+
+  .flow-player-mobile-slot .flow-ctrl-play {
+    position: relative;
+    grid-column: 3;
+    grid-row: 1;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+  }
+
+  .flow-player-mobile-slot .flow-ctrl-play::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+  }
+
+  .flow-player-mobile-slot .flow-ctrl-play .flow-ctrl-visual {
+    width: 34px;
+    height: 34px;
+  }
+
+  .flow-player-mobile-slot [data-audio-prev] {
+    display: none;
+  }
+
+  .flow-player-mobile-slot [data-audio-next] {
+    position: relative;
+    grid-column: 4;
+    grid-row: 1;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+  }
+
+  .flow-player-mobile-slot [data-audio-next]::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+
+  .flow-player-mobile-slot .flow-change-btn {
+    position: relative;
+    grid-column: 5;
+    grid-row: 1;
+    min-height: 28px;
+    height: 28px;
+  }
+
+  .flow-player-mobile-slot .flow-change-btn::after {
+    content: "";
+    position: absolute;
+    inset: -8px -4px;
+  }
+
+  .flow-player-mobile-slot .flow-change-visual {
+    height: 28px;
+    padding: 0 9px;
+    font-size: 0.7rem;
+    gap: 4px;
+  }
+
+  .flow-player-mobile-slot .flow-change-visual svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .flow-player-mobile-slot .flow-strip-progress {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.12);
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .flow-player-mobile-slot .flow-strip-progress__fill {
+    height: 100%;
+    background: var(--accent-warm);
+    transition: width 0.25s linear;
+  }
+
+  .flow-player-mobile-slot .music-inline-error {
+    margin-top: 8px;
+  }
+
+  /* 4. Compact 2x3 My Socials & Links Grid (#socials) */
+  .socials-grid {
+    margin-top: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .social-mini-card {
+    min-height: 46px;
+    padding: 7px 9px;
+    border-radius: 12px;
+    gap: 8px;
+  }
+
+  .social-main {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .social-icon-chip {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+
+  .social-icon-chip svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .social-info {
+    min-width: 0;
+  }
+
+  .social-name {
+    font-size: 0.78rem;
+    line-height: 1.18;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .social-handle {
+    font-size: 0.68rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: normal;
+  }
+
+  /* 5. Compact Favorite Moments Peek Carousel (#moments) */
+  .moments-viewport {
+    margin-top: 0;
+  }
+
+  .moments-track {
+    gap: 8px;
+    height: 168px;
+  }
+
+  .moment-card {
+    padding: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .moments-card:not(.is-editing) .moment-card--narrow,
+  .moments-card:not(.is-editing) .moment-add-slot {
+    flex: 0 0 46%;
+    min-width: 152px;
+  }
+
+  .moments-card:not(.is-editing) .moment-card--wide {
+    flex: 0 0 62%;
+    min-width: 196px;
+  }
+
+  .moment-card__media {
+    height: 100%;
+    border-radius: 14px;
+  }
+
+  .moment-card__media img {
+    object-fit: cover;
+    object-position: center 25%;
+  }
+
+  .reaction-pill {
+    right: 6px;
+    bottom: 6px;
+    width: 28px;
+    height: 28px;
+    font-size: 0.82rem;
+  }
+
+  .reaction-pill::after {
+    inset: -8px;
+  }
+
+  .moment-card__caption {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    max-width: calc(100% - 46px);
+    padding: 3px 7px;
+    border-radius: 9999px;
+    background: var(--bg-reaction-pill);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    color: var(--text-main);
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.2;
+    z-index: 2;
+  }
+
+  .moments-card.is-editing .moment-card {
+    flex: 0 0 clamp(210px, 60vw, 260px);
+  }
+
+  .moments-card.is-editing .moment-card__caption {
+    bottom: 6px;
+  }
+
+  /* 6. Slim Game IDs & Accounts Rows (#games) */
+  .game-list {
+    margin-top: 0;
+    gap: 8px;
+  }
+
+  .game-row {
+    min-height: 50px;
+    padding: 7px 10px;
+    border-radius: 12px;
+    gap: 10px;
+  }
+
+  .game-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+
+  .game-name {
+    font-size: 0.82rem;
+    line-height: 1.2;
+  }
+
+  .game-meta {
+    gap: 4px 6px;
+    font-size: 0.7rem;
+  }
+
+  .game-ign {
+    font-size: 0.7rem;
+  }
+
+  .game-id {
+    font-size: 0.7rem;
+    padding: 1px 6px;
+  }
+
+  .btn-copy-id {
+    position: relative;
+    min-height: 28px;
+    height: 28px;
+    padding: 0 10px;
+    font-size: 0.72rem;
+    border-radius: 9999px;
+  }
+
+  .btn-copy-id::after {
+    content: "";
+    position: absolute;
+    inset: -8px -4px;
+  }
+
+  /* 7. Slim Footer & Tighter Mobile Bottom Glass Pill */
+  .site-footer {
+    padding: 0 0 8px;
+  }
+
+  .footer-card {
+    padding: 10px 12px;
+    border-radius: 16px;
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+    gap: 10px;
+  }
+
+  .footer-brand__name {
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+  }
+
+  .footer-brand__sub {
+    display: none;
+  }
+
+  .footer-fb-pill {
+    position: relative;
+    min-height: 32px;
+    height: 32px;
+    padding: 0 11px 0 6px;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .footer-fb-pill::after {
+    content: "";
+    position: absolute;
+    inset: -6px -2px;
+  }
+
+  .footer-fb-pill__badge {
+    width: 22px;
+    height: 22px;
+  }
+
+  .footer-fb-pill__label {
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  .footer-meta {
+    margin-top: 6px;
+    font-size: 0.68rem;
+  }
+
+  .dock-mobile {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    padding: 4px 6px;
+  }
+
+  .dock-mobile__indicator {
+    top: 4px;
+  }
+}
+
+@media (max-width: 375px) {
+  .page-shell {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .hero-stat-pill + .hero-stat-pill::before,
+  .hero-stat-readonly + .hero-stat-pill::before {
+    margin: 0 4px;
+  }
+
+  .hero-stat-value,
+  .hero-stat-label {
+    font-size: 0.69rem;
+  }
+
+  .flow-player-mobile-slot .flow-player__top {
+    grid-template-columns: 38px minmax(0, 1fr) 32px 26px auto;
+    gap: 6px;
+  }
+
+  .flow-player-mobile-slot .flow-player__art-wrap {
+    width: 38px;
+    height: 38px;
+  }
+
+  .footer-fb-pill__label {
+    font-size: 0.68rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-player-mobile-slot .flow-strip-progress__fill {
+    transition: none;
+  }
+}

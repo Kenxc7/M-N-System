@@ -1,4 +1,4 @@
-# Project Implementation Plan — Tambayan ng Social Links (`plan.md` v2.34)
+# Project Implementation Plan — Tambayan ng Social Links (`plan.md` v2.35)
 
 - **Project Name / Theme:** Personal Profile, Social Links Hub & Game IDs Directory (*"Tambayan ng Social Links"*) — **M&N Card**
 - **Tech Stack:** Pure Vanilla HTML5, CSS3, and ES6+ JavaScript ONLY (Zero React, zero TypeScript, zero Tailwind CSS, zero shadcn, zero Framer Motion, zero external icon libraries/CDNs, zero build tools, zero backends or paid APIs)
@@ -7,6 +7,15 @@
 - **Primary Hosting Target:** GitHub Pages (100% free static hosting)
 
 ---
+
+## v2.35 Changelog
+
+- **Slim Compact Mobile Bento (`max-width: 767px` ONLY — Desktop Unchanged) (`index.html`, `css/style.css`, `js/music.js`, `js/notebook.js`, `js/profile.js`):**
+  - Tightened mobile rhythm (`10px` side padding / `8px` at `<= 375px`, `10px` grid gap, `18px` outer card radius, `12px` card padding, `28px–30px` compact header action pills with invisible `44px` hit expansion).
+  - Compacted Hero Card (`2.4:1` top-anchored feathered banner, `62px` avatar, untouched default welcome badge hidden on mobile via `data-is-default="true"`, single-line inline `Visits · Followers · Likes` + right-aligned `Edit` pill, and `42px` single-row `NOW PLAYING` capsule with `data-short-time` timer and hairline bottom progress bar).
+  - Built a true 2-column mobile Row 2 (`1.24fr : 1fr`) pairing a compact `Flow's note` bio card with a tappable `Memory Book` mini-cover tile (`68px × 91px` `3:4` hardcover, `data-count-short` `3P` pill, live `v2.30` eyebrow; tapping anywhere opens full-screen `v2.31` Focus Mode).
+  - Mounted the exact same `.flow-player` DOM node into `#flow-player-mobile-slot` directly below Row 2 on `< 768px` (restored into `.note-card` on `>= 768px`) as a `~62px` full-width slim dark music strip (`42px` art, title/artist, Play/Pause, Next, `Change` pill, and `2px` bottom progress bar).
+  - Compacted `#socials` into a `2 × 3` micro-tile grid (`46px` min-height, `26px` badges, preserved `v2.27` arrowless look), `#moments` into a `168px` peek carousel (`46%` / `62%` cards with bottom overlay pills), `#games` into slim `50px` rows (`34px` icons + compact `Copy` pill), slim single-row footer (`v2.27` arrowless Facebook capsule), and tighter `.dock-mobile` clearance.
 
 ## v2.34 Changelog
 

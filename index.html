@@ -354,7 +354,7 @@
           <h1 id="hero-title" class="hero-name">M&amp;N Card</h1>
           <div class="hero-meta-row">
             <span class="hero-handle">@mncard</span>
-            <p class="welcome-badge">
+            <p class="welcome-badge" data-is-default="true">
               <span class="status-dot" aria-hidden="true"></span>
               <span>✨ Welcome to my corner</span>
             </p>
@@ -738,6 +738,10 @@
             <span class="music-inline-error-text">Unable to load online tracks right now</span>
             <button type="button" id="music-inline-retry-btn" class="music-retry-btn">Retry</button>
           </div>
+
+          <div class="flow-strip-progress" aria-hidden="true">
+            <div class="flow-strip-progress__fill" data-flow-strip-fill style="width: 0%;"></div>
+          </div>
         </div>
 
         <!-- Elevated Desktop Popover / Mobile Bottom Sheet for Changing Song -->
@@ -797,7 +801,7 @@
         <div class="memory-book-header">
           <div class="memory-book-title-group">
             <h2 id="memory-book-heading" class="serif-heading is-italic">Memory Book</h2>
-            <span id="notebook-page-count" class="memory-book-count">3 Pages</span>
+            <span id="notebook-page-count" class="memory-book-count" data-count-short="3P">3 Pages</span>
           </div>
 
           <button type="button" id="open-add-photo-header-btn" class="btn-add-photo-pill" data-open-add-photo
@@ -933,6 +937,9 @@
         </div>
       </article>
     </div>
+
+    <!-- v2.35 Mobile Slim Dark Music Strip Mount Slot (moved cleanly across 768px) -->
+    <div id="flow-player-mobile-slot" class="flow-player-mobile-slot" hidden></div>
 
     <!-- ROW 3: Full-Width "My Socials & Links" Card -->
     <section id="socials" class="card socials-card" aria-labelledby="socials-heading">

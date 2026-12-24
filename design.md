@@ -1,9 +1,15 @@
-# Design Specification — Clean White Bento Digital Diary (`design.md` v2.34)
+# Design Specification — Clean White Bento Digital Diary (`design.md` v2.35)
 
 - **Project:** Personal Profile, Social Links Hub & Game IDs Directory (*"Tambayan ng Social Links"*) — **M&N Card**
 - **Aesthetic Direction:** *"Clean White with Soft Shadows"* modern Bento Grid over a 4-theme aura engine (`Pastel Aura`, `Midnight Velvet`, `Matcha Cream`, `Rose Quartz`)
 - **Companion Implementation Plan:** [plan.md](./plan.md)
 - **Target Stack:** Pure Vanilla HTML5, CSS3 Custom Properties, ES6+ JavaScript (zero frameworks, zero build tools, zero external icon/UI dependencies)
+
+---
+
+## v2.35 Changelog
+
+- **Slim Compact Mobile Bento (`max-width: 767px` ONLY):** Scoped compact Apple Wallet / Bento.me-inspired proportions strictly inside `@media (max-width: 767px)` (+ `<= 375px` micro-tuning) with desktop (`>= 768px`) visually unchanged: `10px` gaps, `18px` radii, `12px` card padding, `2.4:1` feathered Hero banner, single-line inline `Visits · Followers · Likes` + `Edit` pill, `42px` Hero `NOW PLAYING` strip, 2-column Row 2 (`1.24fr : 1fr`) pairing compact `Flow's note` with a matte-slate tappable `Memory Book` mini-cover (`68×91px` `3:4` hardcover), `~62px` full-width slim dark music strip via `#flow-player-mobile-slot`, `2×3` `46px` Socials micro-tiles, `168px` Moments peek carousel (`46%`/`62%` rhythm, overlaid caption/emoji pills), `50px` Game ID rows, single-row footer capsule, and tightened `.dock-mobile` clearance with invisible `44px` tap targets. Preserved `v2.27` arrowless `#socials`/Footer styling and all 4 themes.
 
 ---
 

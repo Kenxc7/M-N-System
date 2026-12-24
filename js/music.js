@@ -494,6 +494,8 @@
     const progressTrack = document.querySelector('.audio-progress');
     const progressFill = document.querySelector('.audio-progress-fill');
     const progressThumb = document.querySelector('.audio-progress-thumb');
+    const flowStripFill = document.querySelector('[data-flow-strip-fill]');
+    const flowPlayerMobileSlot = document.getElementById('flow-player-mobile-slot');
     const timeReadout = document.querySelector('[data-audio-time]');
     const statusLabel = document.querySelector('[data-audio-status-label]');
     const heroSourceBadge = document.querySelector('[data-hero-source-badge]');
@@ -520,6 +522,35 @@
     const desktopQuery = window.matchMedia('(min-width: 768px)');
     const hoverPointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    /* v2.35 Responsive Slot: keeps .flow-player inside .note-card on desktop
+       and places the exact same live node below the 2-column Row 2 on mobile. */
+    const flowHomeParent = flowPlayer ? flowPlayer.parentElement : null;
+    const flowHomeAnchor = flowPlayer ? (searchBackdropEl || flowPlayer.nextSibling) : null;
+    const syncFlowPlayerSlot = () => {
+      if (!flowPlayer || !flowPlayerMobileSlot || !flowHomeParent) return;
+      if (desktopQuery.matches) {
+        if (flowPlayer.parentElement !== flowHomeParent) {
+          if (flowHomeAnchor && flowHomeAnchor.parentElement === flowHomeParent) {
+            flowHomeParent.insertBefore(flowPlayer, flowHomeAnchor);
+          } else {
+            flowHomeParent.appendChild(flowPlayer);
+          }
+        }
+        flowPlayerMobileSlot.hidden = true;
+      } else {
+        if (flowPlayer.parentElement !== flowPlayerMobileSlot) {
+          flowPlayerMobileSlot.appendChild(flowPlayer);
+        }
+        flowPlayerMobileSlot.hidden = false;
+      }
+    };
+    syncFlowPlayerSlot();
+    if (typeof desktopQuery.addEventListener === 'function') {
+      desktopQuery.addEventListener('change', syncFlowPlayerSlot);
+    } else if (typeof desktopQuery.addListener === 'function') {
+      desktopQuery.addListener(syncFlowPlayerSlot);
+    }
 
     const initialVolume = store.getVolume();
     const initialMuted = store.getMuted();
@@ -939,6 +970,7 @@
 
       if (progressFill) progressFill.style.width = percent;
       if (progressThumb) progressThumb.style.left = percent;
+      if (flowStripFill) flowStripFill.style.width = isLive ? '100%' : percent;
 
       if (waveformBars.length) {
         waveformBars.forEach((bar, idx) => {
@@ -962,6 +994,7 @@
         timeReadout.textContent = isLive
           ? 'LIVE • 24/7'
           : `${formatTime(currentTime)} / ${formatTime(effectiveDuration)}`;
+        timeReadout.dataset.shortTime = isLive ? 'LIVE' : formatTime(currentTime);
       }
 
       if (elapsedEl) {

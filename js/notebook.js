@@ -222,6 +222,7 @@
       if (!countEl) return;
       const n = pages.length;
       countEl.textContent = `${n} ${n === 1 ? 'Page' : 'Pages'}`;
+      countEl.dataset.countShort = `${n}P`;
     };
 
     const revokePreview = () => {
@@ -896,6 +897,17 @@
       } else {
         closeFocusMode();
       }
+    });
+
+    /* v2.35 Mobile Compact Mini-Cover Tile: tap anywhere on the resting card to open Focus Mode */
+    const memoryBookCardEl = bookEl?.closest('.memory-book-card');
+    memoryBookCardEl?.addEventListener('click', (event) => {
+      if (desktopQuery.matches || isFocusOpen || isFocusAnimating || isDialogOpen || isNoteModalOpen) return;
+      if (event.target.closest('.add-photo-dialog, .add-photo-backdrop, .notebook-actions, [data-open-add-photo], button, a, input, textarea')) {
+        return;
+      }
+      if (event.target.closest('.sheet-front')) return;
+      openFocusMode(1);
     });
 
     prevBtn?.addEventListener('click', () => {

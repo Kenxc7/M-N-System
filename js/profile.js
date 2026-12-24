@@ -242,6 +242,7 @@
       if (welcomeBadgeEl) {
         const badgeText = profile.welcomeBadge || '';
         welcomeBadgeEl.hidden = !badgeText;
+        welcomeBadgeEl.dataset.isDefault = String(badgeText.trim() === '✨ Welcome to my corner');
         if (badgeText) {
           let textSpan = Array.from(welcomeBadgeEl.querySelectorAll('span')).find(
             (sp) => !sp.classList.contains('status-dot')
