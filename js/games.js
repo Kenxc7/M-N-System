@@ -95,7 +95,7 @@
       logo: 'assets/images/games/mlbb.jpg', formatHint: 'IGN · User ID · Server ID', aliases: ['ml', 'mobile legends', 'mlbb'],
       badgeBg: '#FEF3C7', badgeFg: '#92400E', copyLabel: 'Copy ID', pairKeys: ['userId', 'serverId'],
       fields: [
-        { id: 'ign', label: 'In-Game Name (IGN)', type: 'text', required: true, maxLength: 40, placeholder: 'AugustFlow.' },
+        { id: 'ign', label: 'In-Game Name (IGN)', type: 'text', required: true, maxLength: 40, placeholder: 'M&N Card' },
         { id: 'userId', label: 'User ID', type: 'text', required: true, maxLength: 24, placeholder: '482910384' },
         { id: 'serverId', label: 'Server / Zone ID', type: 'text', required: false, maxLength: 12, placeholder: '3029' },
       ],
@@ -122,7 +122,7 @@
       logo: 'assets/images/games/codm.jpg', formatHint: 'IGN · Player UID', aliases: ['cod', 'call of duty'],
       badgeBg: '#EBF7EE', badgeFg: '#1E7E34', copyLabel: 'Copy UID',
       fields: [
-        { id: 'ign', label: 'IGN', type: 'text', required: true, maxLength: 40, placeholder: 'AeriFlow' },
+        { id: 'ign', label: 'IGN', type: 'text', required: true, maxLength: 40, placeholder: 'M&N Card' },
         { id: 'uid', label: 'Player UID', type: 'text', required: true, maxLength: 30, placeholder: '6948201735281' },
       ],
       formatDisplay: (f) => ({ primaryMeta: f.ign || 'Player', highlightPill: f.uid }),
@@ -281,20 +281,20 @@
   const DEFAULT_SEED_GAMES = [
     {
       id: 'default-ml', gameKey: 'mlbb', gameName: 'Mobile Legends (MLBB)', shortCode: 'ML',
-      fields: { ign: 'AugustFlow.', userId: '482910384', serverId: '3029' },
-      primaryMeta: 'AugustFlow.', highlightPill: '482910384 (3029)', copyValue: '482910384 (3029)', copyLabel: 'Copy ID',
+      fields: { ign: 'M&N Card', userId: '482910384', serverId: '3029' },
+      primaryMeta: 'M&N Card', highlightPill: '482910384 (3029)', copyValue: '482910384 (3029)', copyLabel: 'Copy ID',
       sortOrder: 0,
     },
     {
       id: 'default-cod', gameKey: 'codm', gameName: 'Call of Duty: Mobile', shortCode: 'CODM',
-      fields: { ign: 'AeriFlow', uid: '6948201735281' },
-      primaryMeta: 'AeriFlow', highlightPill: '6948201735281', copyValue: '6948201735281', copyLabel: 'Copy UID',
+      fields: { ign: 'M&N Card', uid: '6948201735281' },
+      primaryMeta: 'M&N Card', highlightPill: '6948201735281', copyValue: '6948201735281', copyLabel: 'Copy UID',
       sortOrder: 1,
     },
     {
       id: 'default-ros', gameKey: 'custom', gameName: 'Rules of Survival (RoS)', shortCode: 'ROS',
-      fields: { customGameName: 'Rules of Survival (RoS)', accountName: 'August.', idValue: '104928371' },
-      primaryMeta: 'August.', highlightPill: '104928371', copyValue: '104928371', copyLabel: 'Copy ID',
+      fields: { customGameName: 'Rules of Survival (RoS)', accountName: 'M&N Card', idValue: '104928371' },
+      primaryMeta: 'M&N Card', highlightPill: '104928371', copyValue: '104928371', copyLabel: 'Copy ID',
       sortOrder: 2,
     },
   ];

@@ -1198,6 +1198,17 @@
     );
   };
 
+  const LEGACY_SOCIAL_HANDLES = new Set([
+    '@delmiesun',
+    'delmiesun',
+    '@anlusher',
+    'anlusher',
+    '@tiktok',
+    '@twitter/x',
+    '@spotify.com',
+    '@github.com',
+  ]);
+
   const readSocialsSync = (fallbackDefaults) => {
     try {
       const raw = window.localStorage.getItem(SOCIALS_STORAGE_KEY);
@@ -1209,7 +1220,20 @@
       if (normalized.some((item) => item === null)) {
         return cloneSeedSocials(fallbackDefaults);
       }
-      return sortAndNormalizeOrder(normalized);
+      let migrated = false;
+      const upgraded = normalized.map((item) => {
+        const key = String(item.handle || '').trim().toLowerCase();
+        if (LEGACY_SOCIAL_HANDLES.has(key)) {
+          migrated = true;
+          return { ...item, handle: 'M&N Card' };
+        }
+        return item;
+      });
+      const ordered = sortAndNormalizeOrder(upgraded);
+      if (migrated) {
+        writeSocialsSync(ordered);
+      }
+      return ordered;
     } catch {
       return cloneSeedSocials(fallbackDefaults);
     }
@@ -1941,6 +1965,14 @@
     return sortGamesOrder(src.map((item, idx) => normalizeGameRecord(item, idx)).filter(Boolean));
   };
 
+  const LEGACY_GAME_NAMES = new Set([
+    'augustflow.',
+    'augustflow',
+    'aeriflow',
+    'august.',
+    'august',
+  ]);
+
   const readGamesSync = (fallbackDefaults) => {
     try {
       const raw = window.localStorage.getItem(GAMES_STORAGE_KEY);
@@ -1950,7 +1982,32 @@
       if (parsed.length === 0) return [];
       const normalized = parsed.map((item, idx) => normalizeGameRecord(item, idx));
       if (normalized.some((item) => item === null)) return cloneSeedGames(fallbackDefaults);
-      return sortGamesOrder(normalized);
+      let migrated = false;
+      const upgraded = normalized.map((item) => {
+        let changed = false;
+        const nextFields = item.fields && typeof item.fields === 'object' ? { ...item.fields } : {};
+        ['ign', 'accountName', 'displayName'].forEach((fk) => {
+          if (typeof nextFields[fk] === 'string' && LEGACY_GAME_NAMES.has(nextFields[fk].trim().toLowerCase())) {
+            nextFields[fk] = 'M&N Card';
+            changed = true;
+          }
+        });
+        let nextPrimary = item.primaryMeta;
+        if (typeof nextPrimary === 'string' && LEGACY_GAME_NAMES.has(nextPrimary.trim().toLowerCase())) {
+          nextPrimary = 'M&N Card';
+          changed = true;
+        }
+        if (changed) {
+          migrated = true;
+          return { ...item, fields: nextFields, primaryMeta: nextPrimary };
+        }
+        return item;
+      });
+      const ordered = sortGamesOrder(upgraded);
+      if (migrated) {
+        writeGamesSync(ordered);
+      }
+      return ordered;
     } catch {
       return cloneSeedGames(fallbackDefaults);
     }

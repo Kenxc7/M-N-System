@@ -8,6 +8,10 @@
 
 ---
 
+## v2.35.1 Patch
+
+- **Default Socials & Game IDs Branding Cleanup (`index.html`, `js/games.js`, `js/storage.js`):** Replaced all old placeholder social handles (`@delmiesun`, `@anlusher`, `@tiktok`, `@twitter/X`, `@spotify.com`, `@github.com`) and default game IGNs (`AugustFlow.`, `AeriFlow`, `August.`) — plus matching static `href` roots, `aria-label` text, and modal placeholders — with **`M&N Card`** while keeping all platforms, game titles, and numeric IDs (`482910384 (3029)`, `6948201735281`, `104928371`) intact. Added safe one-time `localStorage` migrations inside `SocialsStore` (`profile_socials_v1`) and `GamesStore` (`profile_game_accounts_v1`) that upgrade only exact untouched legacy defaults and preserve all user-customized entries.
+
 ## v2.35 Changelog
 
 - **Slim Compact Mobile Bento (`max-width: 767px` ONLY — Desktop Unchanged) (`index.html`, `css/style.css`, `js/music.js`, `js/notebook.js`, `js/profile.js`):**
