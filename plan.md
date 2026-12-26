@@ -1,10 +1,20 @@
-# Project Implementation Plan — Tambayan ng Social Links (`plan.md` v2.35)
+# Project Implementation Plan — Tambayan ng Social Links (`plan.md` v2.36)
 
 - **Project Name / Theme:** Personal Profile, Social Links Hub & Game IDs Directory (*"Tambayan ng Social Links"*) — **M&N Card**
-- **Tech Stack:** Pure Vanilla HTML5, CSS3, and ES6+ JavaScript ONLY (Zero React, zero TypeScript, zero Tailwind CSS, zero shadcn, zero Framer Motion, zero external icon libraries/CDNs, zero build tools, zero backends or paid APIs)
+- **Tech Stack:** Pure Vanilla HTML5, CSS3, ES6+ JavaScript + pinned `@supabase/supabase-js@2` UMD script (single approved external SDK for Auth, Postgres, Storage & Edge Functions; zero React, Tailwind, Vite, or build step)
 - **Design Concept:** *"Clean White with Soft Shadows"* modern Bento Grid over a dynamic multi-theme aura (`Pastel Aura`, `Midnight Velvet`, `Matcha Cream`, `Rose Quartz`)
 - **Companion Specification:** All CSS custom properties, typography rules, Bento Grid tracks, shadow tokens, and component details defer to [design.md](./design.md)
+- **Supabase Rollout Guide:** [supabase/SETUP.md](./supabase/SETUP.md)
 - **Primary Hosting Target:** GitHub Pages (100% free static hosting)
+
+---
+
+## v2.36 Changelog — Method 2 (Pre-Made Card + One-Time Claim Code)
+
+- **PostgreSQL Schema, RLS & Storage (`supabase/migrations/001_method2_schema.sql`):** Added multi-tenant schema where `profiles.id` (`uuid`) is decoupled from nullable unique `user_id` (`auth.users.id`), private `card_claims` table (zero client RLS policies), child tables (`socials`, `moments`, `notebook_pages`, `game_accounts`, `audio_preferences`), `admin_audit_logs`, self-escalation protection trigger, atomic `increment_card_visit(card_slug)` RPC, and `mn-media` Storage bucket with folder-scoped owner RLS.
+- **3 Deno Edge Functions (`supabase/functions/`):** Implemented `admin-create-card` (single/batch `1–50`, unambiguous `MN-XXXX-XXXX`, per-slot salt + SHA-256 + optional pepper), `claim-card` (public lockout rate-limiting, constant-time compare, atomic claim, Auth user rollback safety, hash wipe on claim), and `admin-card-actions` (`list_cards` with server-side owner email join & live KPIs, `regen_code`, `set_status`, `toggle_verified`, `send_reset`, `reset_to_unclaimed`, `delete_card`).
+- **Frontend Multi-Tenant Auth & UI:** Added `js/config.js` (public config + `resolveCardUrl(slug)`), `js/supabase-client.js` (`window.AppAuth` + `window.AppCard` + graceful local fallback), `login.html` / `js/login.js`, `admin.html` / `css/admin.css` / `js/admin.js` (top-bar only, dynamic KPI `%`, Single/Batch slot modal, CSV export, `@media print` sleeve slips, 2-step slug-typed destructive confirm), `js/claim.js`, and static state shells inside `index.html` (`Claim your card` split desktop / centered mobile, `Card not found`, `Unavailable / Suspended`, `[data-mode="view"]` edit-control hiding).
+- **Storage Adapters (`js/storage.js`):** Preserved 100% `localStorage` demo fallback when unconfigured or without `?u=<slug>`; wired Supabase CRUD, Storage upload/delete (`{profile_id}/{section}/{uuid}.jpg`), and `increment_card_visit` RPC when active.
 
 ---
 

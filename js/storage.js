@@ -2103,6 +2103,814 @@
     },
   };
 
+  /* ========================================================================
+     Supabase Multi-Tenant Bridge (Method 2 — Active when ?u=<slug> & configured)
+     Falls back 100% seamlessly to localStorage when unconfigured or no ?u=.
+     ======================================================================== */
+  const dataUrlToBlob = (dataUrl) => {
+    const parts = String(dataUrl || '').split(',');
+    if (parts.length !== 2) throw new Error('Invalid image data.');
+    const mimeMatch = parts[0].match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+    const binary = atob(parts[1]);
+    const len = binary.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: mime });
+  };
+
+  const getCardCtx = async () => {
+    if (window.AppCard && typeof window.AppCard.ready === 'function') {
+      return window.AppCard.ready();
+    }
+    return { mode: 'local', isSupabaseMode: false, canEdit: true, profile: null };
+  };
+
+  const isRemoteCard = (ctx) => Boolean(
+    ctx &&
+    ctx.isSupabaseMode &&
+    ctx.profile &&
+    (ctx.mode === 'active' || ctx.mode === 'suspended') &&
+    window.AppAuth?.getClient?.()
+  );
+
+  const isUuid = (val) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(val || ''));
+
+  const getPerSlugStatsKey = (slug) => `mn_stats_local_${slug}`;
+  const getPerSlugVisitKey = (slug) => `mn_visit_counted_${slug}`;
+
+  const readPerSlugToggle = (slug) => {
+    try {
+      const raw = window.localStorage.getItem(getPerSlugStatsKey(slug));
+      if (!raw) return { hasFollowed: false, hasLiked: false };
+      const p = JSON.parse(raw);
+      return { hasFollowed: Boolean(p?.hasFollowed), hasLiked: Boolean(p?.hasLiked) };
+    } catch {
+      return { hasFollowed: false, hasLiked: false };
+    }
+  };
+
+  const writePerSlugToggle = (slug, state) => {
+    try {
+      window.localStorage.setItem(getPerSlugStatsKey(slug), JSON.stringify(state));
+    } catch {
+      // Ignore restricted storage
+    }
+  };
+
+  const mapSocialRow = (r, idx) => ({
+    id: r.id,
+    platform: r.platform || 'website',
+    label: r.label || 'Link',
+    handle: r.handle || '',
+    url: r.url || 'https://example.com',
+    sortOrder: Number.isFinite(Number(r.sort_order)) ? Number(r.sort_order) : idx,
+    updatedAt: r.updated_at || new Date().toISOString(),
+  });
+
+  const mapMomentRow = (r) => ({
+    id: r.id,
+    imageUrl: r.image_url,
+    caption: r.caption || 'Moment',
+    reaction: r.reaction || '❤️',
+    source: 'remote',
+    createdAt: r.created_at || '',
+    updatedAt: r.updated_at || r.created_at || '',
+  });
+
+  const mapNotebookRow = (r) => ({
+    id: r.id,
+    imageUrl: r.image_url,
+    caption: r.caption || 'Memory snapshot',
+    noteLabel: typeof r.note_label === 'string' ? r.note_label : '',
+    noteText: typeof r.note_text === 'string' ? r.note_text : '',
+    sticker: r.sticker || undefined,
+    source: 'remote',
+    createdAt: r.created_at || new Date().toISOString(),
+    updatedAt: r.updated_at || undefined,
+  });
+
+  const mapGameRow = (r, idx) => {
+    const extra = r.extra_fields && typeof r.extra_fields === 'object' ? r.extra_fields : {};
+    return normalizeGameRecord(
+      {
+        id: r.id,
+        gameKey: r.game_key || 'custom',
+        gameName: r.game_name,
+        shortCode: extra.shortCode || deriveCustomShortCode(r.game_name),
+        fields: extra.fields || { ign: r.ign || '', idValue: r.game_id_number || '' },
+        primaryMeta: extra.primaryMeta || r.ign || '',
+        highlightPill: extra.highlightPill || r.game_id_number || '',
+        copyValue: extra.copyValue || r.game_id_number || '',
+        copyLabel: extra.copyLabel || 'Copy ID',
+        sortOrder: Number.isFinite(Number(r.sort_order)) ? Number(r.sort_order) : idx,
+        updatedAt: r.updated_at || new Date().toISOString(),
+      },
+      idx,
+    );
+  };
+
+  // Wrap BannerStore
+  const localBanner = { get: BannerStore.get, save: BannerStore.save, remove: BannerStore.remove };
+  BannerStore.get = async () => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localBanner.get();
+    return {
+      url: ctx.profile.banner_url || null,
+      source: ctx.profile.banner_url ? 'remote' : 'default',
+      updatedAt: ctx.profile.updated_at || null,
+    };
+  };
+  BannerStore.save = async (file) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localBanner.save(file);
+    if (!ctx.canEdit) throw new Error('Sign in as the card owner to change the banner.');
+    validateImageFile(file);
+    const dataUrl = await compressImageFile(file, MAX_BANNER_WIDTH, BANNER_JPEG_QUALITY);
+    const blob = dataUrlToBlob(dataUrl);
+    const oldUrl = ctx.profile.banner_url;
+    const publicUrl = await window.AppAuth.uploadMediaBlob(ctx.profile.id, 'banner', blob);
+    const nowIso = new Date().toISOString();
+    const { error } = await window.AppAuth.getClient()
+      .from('profiles')
+      .update({ banner_url: publicUrl, updated_at: nowIso })
+      .eq('id', ctx.profile.id);
+    if (error) {
+      await window.AppAuth.removeMediaByUrl(publicUrl);
+      throw new Error(error.message || 'Could not save banner.');
+    }
+    window.AppCard.setProfilePatch({ banner_url: publicUrl, updated_at: nowIso });
+    if (oldUrl && oldUrl !== publicUrl) {
+      window.AppAuth.removeMediaByUrl(oldUrl);
+    }
+    return { record: { url: publicUrl, source: 'remote', updatedAt: nowIso }, persisted: true };
+  };
+  BannerStore.remove = async () => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localBanner.remove();
+    if (!ctx.canEdit) return createDefaultRecord();
+    const oldUrl = ctx.profile.banner_url;
+    const nowIso = new Date().toISOString();
+    await window.AppAuth.getClient()
+      .from('profiles')
+      .update({ banner_url: null, updated_at: nowIso })
+      .eq('id', ctx.profile.id);
+    window.AppCard.setProfilePatch({ banner_url: null, updated_at: nowIso });
+    if (oldUrl) window.AppAuth.removeMediaByUrl(oldUrl);
+    return createDefaultRecord();
+  };
+
+  // Wrap ProfileStore
+  const localProfile = {
+    get: ProfileStore.get,
+    save: ProfileStore.save,
+    resetAvatar: ProfileStore.resetAvatar,
+    resetDefaults: ProfileStore.resetDefaults,
+  };
+  ProfileStore.get = async (fallbackDefaults) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localProfile.get(fallbackDefaults);
+    const p = ctx.profile;
+    return normalizeProfileRecord(
+      {
+        displayName: p.display_name,
+        handle: p.handle,
+        welcomeBadge: p.welcome_badge,
+        noteHeading: p.note_heading,
+        noteSubtitle: p.note_subtitle,
+        noteBio: p.note_bio,
+        tags: Array.isArray(p.note_tags) ? p.note_tags : [],
+        avatarUrl: p.avatar_url || defaultProfileSeed.avatarUrl,
+        avatarSource: p.avatar_url ? 'remote' : 'default',
+        updatedAt: p.updated_at || null,
+      },
+      fallbackDefaults || defaultProfileSeed,
+    );
+  };
+  ProfileStore.save = async (updates = {}, avatarFile = null) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localProfile.save(updates, avatarFile);
+    if (!ctx.canEdit) throw new Error('Sign in as the card owner to edit this profile.');
+    const oldAvatarUrl = ctx.profile.avatar_url;
+    let nextAvatarUrl = oldAvatarUrl;
+    if (avatarFile) {
+      validateImageFile(avatarFile);
+      const dataUrl = await cropSquareImageFile(avatarFile, AVATAR_SIZE, AVATAR_JPEG_QUALITY);
+      const blob = dataUrlToBlob(dataUrl);
+      nextAvatarUrl = await window.AppAuth.uploadMediaBlob(ctx.profile.id, 'avatar', blob);
+    } else if (updates.avatarSource === 'default') {
+      nextAvatarUrl = null;
+    }
+
+    const nowIso = new Date().toISOString();
+    // Never mutate slug, role, status, or user_id here
+    const patch = {
+      display_name: (updates.displayName ?? ctx.profile.display_name ?? 'M&N Card').trim().slice(0, MAX_DISPLAY_NAME),
+      handle: normalizeHandle(updates.handle ?? ctx.profile.handle, `@${ctx.slug}`),
+      welcome_badge: String(updates.welcomeBadge ?? ctx.profile.welcome_badge ?? '').trim().slice(0, MAX_WELCOME_BADGE),
+      note_heading: String(updates.noteHeading ?? ctx.profile.note_heading ?? "Flow's note").trim().slice(0, MAX_NOTE_HEADING),
+      note_subtitle: String(updates.noteSubtitle ?? ctx.profile.note_subtitle ?? '').trim().slice(0, MAX_NOTE_SUBTITLE),
+      note_bio: String(updates.noteBio ?? ctx.profile.note_bio ?? '').trim().slice(0, MAX_NOTE_BIO),
+      note_tags: updates.tags !== undefined ? normalizeTags(updates.tags, []) : (ctx.profile.note_tags || []),
+      avatar_url: nextAvatarUrl,
+      updated_at: nowIso,
+    };
+
+    const { error } = await window.AppAuth.getClient()
+      .from('profiles')
+      .update(patch)
+      .eq('id', ctx.profile.id);
+    if (error) {
+      if (avatarFile && nextAvatarUrl && nextAvatarUrl !== oldAvatarUrl) {
+        await window.AppAuth.removeMediaByUrl(nextAvatarUrl);
+      }
+      throw new Error(error.message || 'Could not update profile.');
+    }
+
+    window.AppCard.setProfilePatch(patch);
+    if (oldAvatarUrl && oldAvatarUrl !== nextAvatarUrl) {
+      window.AppAuth.removeMediaByUrl(oldAvatarUrl);
+    }
+    const record = normalizeProfileRecord(
+      {
+        displayName: patch.display_name,
+        handle: patch.handle,
+        welcomeBadge: patch.welcome_badge,
+        noteHeading: patch.note_heading,
+        noteSubtitle: patch.note_subtitle,
+        noteBio: patch.note_bio,
+        tags: patch.note_tags,
+        avatarUrl: patch.avatar_url || defaultProfileSeed.avatarUrl,
+        avatarSource: patch.avatar_url ? 'remote' : 'default',
+        updatedAt: nowIso,
+      },
+      defaultProfileSeed,
+    );
+    return { record, persisted: true };
+  };
+  ProfileStore.resetAvatar = async (fallbackAvatarUrl) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localProfile.resetAvatar(fallbackAvatarUrl);
+    if (!ctx.canEdit) return { record: await ProfileStore.get(), persisted: false };
+    const oldAvatarUrl = ctx.profile.avatar_url;
+    const nowIso = new Date().toISOString();
+    await window.AppAuth.getClient()
+      .from('profiles')
+      .update({ avatar_url: null, updated_at: nowIso })
+      .eq('id', ctx.profile.id);
+    window.AppCard.setProfilePatch({ avatar_url: null, updated_at: nowIso });
+    if (oldAvatarUrl) window.AppAuth.removeMediaByUrl(oldAvatarUrl);
+    return { record: await ProfileStore.get(), persisted: true };
+  };
+
+  // Wrap ThemeStore (visitor previews stay local; owner saves persist to profiles.theme_id)
+  const localTheme = { get: ThemeStore.get, save: ThemeStore.save };
+  ThemeStore.get = async () => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localTheme.get();
+    if (!ctx.canEdit) {
+      try {
+        const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && ALLOWED_THEME_IDS.has(parsed.themeId)) {
+            return { themeId: parsed.themeId, updatedAt: parsed.updatedAt || null };
+          }
+        }
+      } catch {
+        // Ignore
+      }
+    }
+    const dbTheme = ALLOWED_THEME_IDS.has(ctx.profile.theme_id) ? ctx.profile.theme_id : DEFAULT_THEME_ID;
+    return { themeId: dbTheme, updatedAt: ctx.profile.updated_at || null };
+  };
+  ThemeStore.save = async (themeId) => {
+    const localRes = await localTheme.save(themeId);
+    const ctx = await getCardCtx();
+    if (isRemoteCard(ctx) && ctx.canEdit) {
+      await window.AppAuth.getClient()
+        .from('profiles')
+        .update({ theme_id: themeId, updated_at: new Date().toISOString() })
+        .eq('id', ctx.profile.id);
+      window.AppCard.setProfilePatch({ theme_id: themeId });
+    }
+    return localRes;
+  };
+
+  // Wrap SocialsStore
+  const localSocials = {
+    getAll: SocialsStore.getAll,
+    add: SocialsStore.add,
+    update: SocialsStore.update,
+    remove: SocialsStore.remove,
+    reorder: SocialsStore.reorder,
+  };
+  SocialsStore.getAll = async (fallbackDefaults) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localSocials.getAll(fallbackDefaults);
+    return (ctx.socials || []).map(mapSocialRow);
+  };
+  SocialsStore.add = async ({ platform, label, handle, url }) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localSocials.add({ platform, label, handle, url });
+    if (!ctx.canEdit) throw new Error('Sign in to edit social links.');
+    const safeUrl = normalizeAndValidateSocialUrl(url);
+    const cleanPlatform = typeof platform === 'string' && ALLOWED_PLATFORMS.has(platform.toLowerCase())
+      ? platform.toLowerCase()
+      : 'website';
+    const cleanLabel = String(label || '').trim().slice(0, MAX_SOCIAL_LABEL);
+    if (!cleanLabel) throw new Error('Please enter a label for this link.');
+    const cleanHandle = String(handle || '').trim().slice(0, MAX_SOCIAL_HANDLE);
+    const sortOrder = (ctx.socials || []).length;
+    const { data, error } = await window.AppAuth.getClient()
+      .from('socials')
+      .insert({
+        profile_id: ctx.profile.id,
+        platform: cleanPlatform,
+        label: cleanLabel,
+        handle: cleanHandle,
+        url: safeUrl,
+        sort_order: sortOrder,
+      })
+      .select('*')
+      .single();
+    if (error || !data) throw new Error(error?.message || 'Could not add social link.');
+    ctx.socials = [...(ctx.socials || []), data];
+    return { item: mapSocialRow(data, sortOrder), items: ctx.socials.map(mapSocialRow), persisted: true };
+  };
+  SocialsStore.update = async (id, { platform, label, handle, url }) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localSocials.update(id, { platform, label, handle, url });
+    if (!ctx.canEdit) throw new Error('Sign in to edit social links.');
+    const safeUrl = normalizeAndValidateSocialUrl(url);
+    const cleanPlatform = typeof platform === 'string' && ALLOWED_PLATFORMS.has(platform.toLowerCase())
+      ? platform.toLowerCase()
+      : 'website';
+    const cleanLabel = String(label || '').trim().slice(0, MAX_SOCIAL_LABEL);
+    if (!cleanLabel) throw new Error('Please enter a label for this link.');
+    const cleanHandle = String(handle || '').trim().slice(0, MAX_SOCIAL_HANDLE);
+    const { data, error } = await window.AppAuth.getClient()
+      .from('socials')
+      .update({ platform: cleanPlatform, label: cleanLabel, handle: cleanHandle, url: safeUrl })
+      .eq('id', id)
+      .eq('profile_id', ctx.profile.id)
+      .select('*')
+      .single();
+    if (error || !data) throw new Error(error?.message || 'Could not update social link.');
+    ctx.socials = (ctx.socials || []).map((r) => (r.id === id ? data : r));
+    return { item: mapSocialRow(data, 0), items: ctx.socials.map(mapSocialRow), persisted: true };
+  };
+  SocialsStore.remove = async (id) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localSocials.remove(id);
+    if (!ctx.canEdit) throw new Error('Sign in to remove social links.');
+    const { error } = await window.AppAuth.getClient()
+      .from('socials')
+      .delete()
+      .eq('id', id)
+      .eq('profile_id', ctx.profile.id);
+    if (error) throw new Error(error.message || 'Could not remove social link.');
+    ctx.socials = (ctx.socials || []).filter((r) => r.id !== id);
+    return { items: ctx.socials.map(mapSocialRow), persisted: true };
+  };
+  SocialsStore.reorder = async (orderedIds) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localSocials.reorder(orderedIds);
+    if (!ctx.canEdit || !Array.isArray(orderedIds)) return { items: (ctx.socials || []).map(mapSocialRow), persisted: false };
+    const byId = new Map((ctx.socials || []).map((r) => [r.id, r]));
+    const nextRows = [];
+    orderedIds.forEach((id) => {
+      const found = byId.get(id);
+      if (found) {
+        nextRows.push(found);
+        byId.delete(id);
+      }
+    });
+    byId.forEach((rem) => nextRows.push(rem));
+    const client = window.AppAuth.getClient();
+    await Promise.all(
+      nextRows.map((row, idx) =>
+        client.from('socials').update({ sort_order: idx }).eq('id', row.id).eq('profile_id', ctx.profile.id)
+      )
+    );
+    ctx.socials = nextRows.map((r, idx) => ({ ...r, sort_order: idx }));
+    return { items: ctx.socials.map(mapSocialRow), persisted: true };
+  };
+
+  // Wrap MomentsStore
+  const localMoments = {
+    getAll: MomentsStore.getAll,
+    add: MomentsStore.add,
+    update: MomentsStore.update,
+    remove: MomentsStore.remove,
+  };
+  MomentsStore.getAll = async (fallbackDefaults) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localMoments.getAll(fallbackDefaults);
+    return (ctx.moments || []).map(mapMomentRow);
+  };
+  MomentsStore.add = async ({ file, caption, reaction }) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localMoments.add({ file, caption, reaction });
+    if (!ctx.canEdit) throw new Error('Sign in to add moments.');
+    validateImageFile(file);
+    const dataUrl = await compressImageFile(file, MAX_MOMENTS_WIDTH, MOMENTS_JPEG_QUALITY);
+    const imageUrl = await window.AppAuth.uploadMediaBlob(ctx.profile.id, 'moments', dataUrlToBlob(dataUrl));
+    const cleanCaption = String(caption || '').trim().slice(0, MAX_MOMENT_CAPTION_LENGTH) || 'Memory moment';
+    const cleanReaction = String(reaction || '❤️').trim().slice(0, 8) || '❤️';
+    const { data, error } = await window.AppAuth.getClient()
+      .from('moments')
+      .insert({
+        profile_id: ctx.profile.id,
+        image_url: imageUrl,
+        caption: cleanCaption,
+        reaction: cleanReaction,
+        sort_order: (ctx.moments || []).length,
+      })
+      .select('*')
+      .single();
+    if (error || !data) {
+      await window.AppAuth.removeMediaByUrl(imageUrl);
+      throw new Error(error?.message || 'Could not add moment.');
+    }
+    ctx.moments = [...(ctx.moments || []), data];
+    return { moment: mapMomentRow(data), moments: ctx.moments.map(mapMomentRow), persisted: true };
+  };
+  MomentsStore.update = async (id, { file, caption, reaction }) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localMoments.update(id, { file, caption, reaction });
+    if (!ctx.canEdit) throw new Error('Sign in to update moments.');
+    const existing = (ctx.moments || []).find((m) => m.id === id);
+    if (!existing) throw new Error('Moment could not be found.');
+    let nextUrl = existing.image_url;
+    if (file) {
+      validateImageFile(file);
+      const dataUrl = await compressImageFile(file, MAX_MOMENTS_WIDTH, MOMENTS_JPEG_QUALITY);
+      nextUrl = await window.AppAuth.uploadMediaBlob(ctx.profile.id, 'moments', dataUrlToBlob(dataUrl));
+    }
+    const patch = {
+      image_url: nextUrl,
+      caption: String(caption ?? existing.caption).trim().slice(0, MAX_MOMENT_CAPTION_LENGTH) || existing.caption,
+      reaction: String(reaction ?? existing.reaction).trim().slice(0, 8) || existing.reaction,
+    };
+    const { data, error } = await window.AppAuth.getClient()
+      .from('moments')
+      .update(patch)
+      .eq('id', id)
+      .eq('profile_id', ctx.profile.id)
+      .select('*')
+      .single();
+    if (error || !data) {
+      if (file && nextUrl !== existing.image_url) await window.AppAuth.removeMediaByUrl(nextUrl);
+      throw new Error(error?.message || 'Could not update moment.');
+    }
+    if (file && existing.image_url !== nextUrl) {
+      window.AppAuth.removeMediaByUrl(existing.image_url);
+    }
+    ctx.moments = (ctx.moments || []).map((m) => (m.id === id ? data : m));
+    return { moment: mapMomentRow(data), moments: ctx.moments.map(mapMomentRow), persisted: true };
+  };
+  MomentsStore.remove = async (id) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localMoments.remove(id);
+    if (!ctx.canEdit) throw new Error('Sign in to remove moments.');
+    const existing = (ctx.moments || []).find((m) => m.id === id);
+    const { error } = await window.AppAuth.getClient()
+      .from('moments')
+      .delete()
+      .eq('id', id)
+      .eq('profile_id', ctx.profile.id);
+    if (error) throw new Error(error.message || 'Could not remove moment.');
+    if (existing?.image_url) window.AppAuth.removeMediaByUrl(existing.image_url);
+    ctx.moments = (ctx.moments || []).filter((m) => m.id !== id);
+    return { moments: ctx.moments.map(mapMomentRow), persisted: true };
+  };
+
+  // Wrap NotebookStore
+  const localNotebook = {
+    getPages: NotebookStore.getPages,
+    addPage: NotebookStore.addPage,
+    updatePageNote: NotebookStore.updatePageNote,
+    deletePage: NotebookStore.deletePage,
+  };
+  NotebookStore.getPages = async () => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localNotebook.getPages();
+    const rows = ctx.notebookPages || [];
+    if (rows.length === 0) return cloneDefaultPages();
+    return rows.map(mapNotebookRow);
+  };
+  NotebookStore.addPage = async (file, caption = '', noteOptions = {}) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localNotebook.addPage(file, caption, noteOptions);
+    if (!ctx.canEdit) throw new Error('Sign in to add notebook pages.');
+    validateImageFile(file);
+    const dataUrl = await compressImageFile(file, MAX_NOTEBOOK_WIDTH, NOTEBOOK_JPEG_QUALITY);
+    const imageUrl = await window.AppAuth.uploadMediaBlob(ctx.profile.id, 'notebook', dataUrlToBlob(dataUrl));
+    const { data, error } = await window.AppAuth.getClient()
+      .from('notebook_pages')
+      .insert({
+        profile_id: ctx.profile.id,
+        image_url: imageUrl,
+        caption: String(caption || '').trim().slice(0, MAX_CAPTION_LENGTH) || 'Memory snapshot',
+        note_label: sanitizeNoteLabel(noteOptions?.noteLabel),
+        note_text: sanitizeNoteText(noteOptions?.noteText),
+        sort_order: (ctx.notebookPages || []).length,
+      })
+      .select('*')
+      .single();
+    if (error || !data) {
+      await window.AppAuth.removeMediaByUrl(imageUrl);
+      throw new Error(error?.message || 'Could not add page.');
+    }
+    ctx.notebookPages = [...(ctx.notebookPages || []), data];
+    return { page: mapNotebookRow(data), pages: ctx.notebookPages.map(mapNotebookRow), persisted: true };
+  };
+  NotebookStore.updatePageNote = async (pageId, { noteLabel = '', noteText = '' } = {}) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx) || !isUuid(pageId)) return localNotebook.updatePageNote(pageId, { noteLabel, noteText });
+    if (!ctx.canEdit) throw new Error('Sign in to edit diary notes.');
+    const { data, error } = await window.AppAuth.getClient()
+      .from('notebook_pages')
+      .update({
+        note_label: sanitizeNoteLabel(noteLabel),
+        note_text: sanitizeNoteText(noteText),
+      })
+      .eq('id', pageId)
+      .eq('profile_id', ctx.profile.id)
+      .select('*')
+      .single();
+    if (error || !data) throw new Error(error?.message || 'Could not save diary note.');
+    ctx.notebookPages = (ctx.notebookPages || []).map((p) => (p.id === pageId ? data : p));
+    return mapNotebookRow(data);
+  };
+  NotebookStore.deletePage = async (id) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx) || !isUuid(id)) return localNotebook.deletePage(id);
+    if (!ctx.canEdit) return (ctx.notebookPages || []).map(mapNotebookRow);
+    const existing = (ctx.notebookPages || []).find((p) => p.id === id);
+    await window.AppAuth.getClient()
+      .from('notebook_pages')
+      .delete()
+      .eq('id', id)
+      .eq('profile_id', ctx.profile.id);
+    if (existing?.image_url) window.AppAuth.removeMediaByUrl(existing.image_url);
+    ctx.notebookPages = (ctx.notebookPages || []).filter((p) => p.id !== id);
+    return ctx.notebookPages.length > 0 ? ctx.notebookPages.map(mapNotebookRow) : cloneDefaultPages();
+  };
+
+  // Wrap GamesStore
+  const localGames = {
+    getAll: GamesStore.getAll,
+    add: GamesStore.add,
+    update: GamesStore.update,
+    remove: GamesStore.remove,
+    reorder: GamesStore.reorder,
+  };
+  GamesStore.getAll = async (fallbackDefaults) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localGames.getAll(fallbackDefaults);
+    return (ctx.gameAccounts || []).map(mapGameRow).filter(Boolean);
+  };
+  GamesStore.add = async (record) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localGames.add(record);
+    if (!ctx.canEdit) throw new Error('Sign in to add game accounts.');
+    const sortOrder = (ctx.gameAccounts || []).length;
+    const { data, error } = await window.AppAuth.getClient()
+      .from('game_accounts')
+      .insert({
+        profile_id: ctx.profile.id,
+        game_key: record.gameKey || 'custom',
+        game_name: record.gameName,
+        ign: record.primaryMeta || '',
+        game_id_number: record.copyValue || '',
+        extra_fields: {
+          shortCode: record.shortCode,
+          fields: record.fields || {},
+          primaryMeta: record.primaryMeta || '',
+          highlightPill: record.highlightPill || record.copyValue || '',
+          copyValue: record.copyValue || '',
+          copyLabel: record.copyLabel || 'Copy ID',
+        },
+        sort_order: sortOrder,
+      })
+      .select('*')
+      .single();
+    if (error || !data) throw new Error(error?.message || 'Could not add game account.');
+    ctx.gameAccounts = [...(ctx.gameAccounts || []), data];
+    return { item: mapGameRow(data, sortOrder), items: ctx.gameAccounts.map(mapGameRow).filter(Boolean), persisted: true };
+  };
+  GamesStore.update = async (id, updates) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localGames.update(id, updates);
+    if (!ctx.canEdit) throw new Error('Sign in to update game accounts.');
+    const { data, error } = await window.AppAuth.getClient()
+      .from('game_accounts')
+      .update({
+        game_key: updates.gameKey || 'custom',
+        game_name: updates.gameName,
+        ign: updates.primaryMeta || '',
+        game_id_number: updates.copyValue || '',
+        extra_fields: {
+          shortCode: updates.shortCode,
+          fields: updates.fields || {},
+          primaryMeta: updates.primaryMeta || '',
+          highlightPill: updates.highlightPill || updates.copyValue || '',
+          copyValue: updates.copyValue || '',
+          copyLabel: updates.copyLabel || 'Copy ID',
+        },
+      })
+      .eq('id', id)
+      .eq('profile_id', ctx.profile.id)
+      .select('*')
+      .single();
+    if (error || !data) throw new Error(error?.message || 'Could not update game account.');
+    ctx.gameAccounts = (ctx.gameAccounts || []).map((g) => (g.id === id ? data : g));
+    return { item: mapGameRow(data, 0), items: ctx.gameAccounts.map(mapGameRow).filter(Boolean), persisted: true };
+  };
+  GamesStore.remove = async (id) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localGames.remove(id);
+    if (!ctx.canEdit) throw new Error('Sign in to remove game accounts.');
+    const { error } = await window.AppAuth.getClient()
+      .from('game_accounts')
+      .delete()
+      .eq('id', id)
+      .eq('profile_id', ctx.profile.id);
+    if (error) throw new Error(error.message || 'Could not remove game account.');
+    ctx.gameAccounts = (ctx.gameAccounts || []).filter((g) => g.id !== id);
+    return { items: ctx.gameAccounts.map(mapGameRow).filter(Boolean), persisted: true };
+  };
+  GamesStore.reorder = async (orderedIds) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localGames.reorder(orderedIds);
+    if (!ctx.canEdit || !Array.isArray(orderedIds)) return { items: (ctx.gameAccounts || []).map(mapGameRow).filter(Boolean), persisted: false };
+    const byId = new Map((ctx.gameAccounts || []).map((g) => [g.id, g]));
+    const nextRows = [];
+    orderedIds.forEach((id) => {
+      const found = byId.get(id);
+      if (found) {
+        nextRows.push(found);
+        byId.delete(id);
+      }
+    });
+    byId.forEach((rem) => nextRows.push(rem));
+    const client = window.AppAuth.getClient();
+    await Promise.all(
+      nextRows.map((row, idx) =>
+        client.from('game_accounts').update({ sort_order: idx }).eq('id', row.id).eq('profile_id', ctx.profile.id)
+      )
+    );
+    ctx.gameAccounts = nextRows.map((r, idx) => ({ ...r, sort_order: idx }));
+    return { items: ctx.gameAccounts.map(mapGameRow).filter(Boolean), persisted: true };
+  };
+
+  // Wrap StatsStore (public visit counts via safe SECURITY DEFINER RPC; follow/like stay local per-slug)
+  const localStats = {
+    get: StatsStore.get,
+    recordVisit: StatsStore.recordVisit,
+    toggleFollow: StatsStore.toggleFollow,
+    toggleLike: StatsStore.toggleLike,
+  };
+  StatsStore.get = async () => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localStats.get();
+    const toggles = readPerSlugToggle(ctx.slug);
+    return {
+      visits: Number(ctx.profile.visits_count) || 0,
+      followers: (Number(ctx.profile.followers_count) || 0) + (toggles.hasFollowed ? 1 : 0),
+      likes: (Number(ctx.profile.likes_count) || 0) + (toggles.hasLiked ? 1 : 0),
+      hasFollowed: toggles.hasFollowed,
+      hasLiked: toggles.hasLiked,
+      lastVisitAt: null,
+      updatedAt: ctx.profile.updated_at || null,
+    };
+  };
+  StatsStore.recordVisit = async (opts = {}) => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localStats.recordVisit(opts);
+    const current = await StatsStore.get();
+    if (ctx.mode !== 'active' || ctx.canEdit) {
+      return { stats: current, incremented: false, isCardScan: false };
+    }
+    let hasTestScan = false;
+    let isCardScan = false;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const src = (params.get('src') || '').toLowerCase();
+      isCardScan = src === 'card' || src === 'nfc' || src === 'qr';
+      hasTestScan = params.get('scan') === '1';
+      if (hasTestScan) {
+        isCardScan = true;
+        params.delete('scan');
+        const qs = params.toString();
+        window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`);
+      }
+    } catch {
+      // Ignore
+    }
+    const visitKey = getPerSlugVisitKey(ctx.slug);
+    let alreadyCounted = false;
+    try {
+      alreadyCounted = window.sessionStorage.getItem(visitKey) === '1';
+    } catch {
+      alreadyCounted = false;
+    }
+    if (!opts.force && !hasTestScan && alreadyCounted) {
+      return { stats: current, incremented: false, isCardScan };
+    }
+    try {
+      const { data: newCount, error } = await window.AppAuth.getClient()
+        .rpc('increment_card_visit', { card_slug: ctx.slug });
+      if (!error && typeof newCount === 'number') {
+        window.AppCard.setProfilePatch({ visits_count: newCount });
+        try {
+          window.sessionStorage.setItem(visitKey, '1');
+        } catch {
+          // Ignore
+        }
+        return { stats: { ...current, visits: newCount }, incremented: true, isCardScan };
+      }
+    } catch {
+      // Fail quietly if offline
+    }
+    return { stats: current, incremented: false, isCardScan };
+  };
+  StatsStore.toggleFollow = async () => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localStats.toggleFollow();
+    const toggles = readPerSlugToggle(ctx.slug);
+    const next = { ...toggles, hasFollowed: !toggles.hasFollowed };
+    writePerSlugToggle(ctx.slug, next);
+    return StatsStore.get();
+  };
+  StatsStore.toggleLike = async () => {
+    const ctx = await getCardCtx();
+    if (!isRemoteCard(ctx)) return localStats.toggleLike();
+    const toggles = readPerSlugToggle(ctx.slug);
+    const next = { ...toggles, hasLiked: !toggles.hasLiked };
+    writePerSlugToggle(ctx.slug, next);
+    return StatsStore.get();
+  };
+
+  // Sync AudioStore owner changes to audio_preferences (keeps synchronous API intact)
+  const syncAudioPrefsRemote = (patch) => {
+    const ctx = window.AppCard?.state;
+    if (!isRemoteCard(ctx) || !ctx.canEdit) return;
+    window.AppAuth.getClient()
+      .from('audio_preferences')
+      .upsert(
+        {
+          profile_id: ctx.profile.id,
+          ...patch,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'profile_id' },
+      )
+      .then(() => {})
+      .catch(() => {});
+  };
+  const localSaveTrack = AudioStore.saveSelectedTrack.bind(AudioStore);
+  AudioStore.saveSelectedTrack = (track) => {
+    const ok = localSaveTrack(track);
+    if (ok) {
+      const normalized = normalizeStoredTrack(track);
+      if (normalized) {
+        syncAudioPrefsRemote({ default_track_json: normalized, last_source: normalized.source });
+      }
+    }
+    return ok;
+  };
+  const localSaveSource = AudioStore.saveLastSource.bind(AudioStore);
+  AudioStore.saveLastSource = (source) => {
+    const ok = localSaveSource(source);
+    if (ok) syncAudioPrefsRemote({ last_source: source });
+    return ok;
+  };
+  const localSaveMuted = AudioStore.saveMuted.bind(AudioStore);
+  AudioStore.saveMuted = (muted) => {
+    const ok = localSaveMuted(muted);
+    if (ok) syncAudioPrefsRemote({ muted_default: Boolean(muted) });
+    return ok;
+  };
+  window.addEventListener('mn:card-ready', (e) => {
+    const prefs = e?.detail?.audioPreferences;
+    if (!prefs) return;
+    if (prefs.default_track_json) {
+      const normalized = normalizeStoredTrack(prefs.default_track_json);
+      if (normalized) localSaveTrack(normalized);
+    }
+    if (prefs.last_source && ALLOWED_AUDIO_SOURCES.has(prefs.last_source)) {
+      localSaveSource(prefs.last_source);
+    }
+    if (typeof prefs.muted_default === 'boolean') {
+      localSaveMuted(prefs.muted_default);
+    }
+  });
+
   window.BannerStore = BannerStore;
   window.NotebookStore = NotebookStore;
   window.ThemeStore = ThemeStore;

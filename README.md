@@ -2,7 +2,7 @@
 
 A zero-dependency digital profile and social links card crafted for NFC tap and QR code sharing, built with pure Vanilla HTML5, CSS3, and ES6+ JavaScript. Designed around optical glassmorphism, smooth micro-interactions, and a decoupled storage layer ready to plug into a backend later.
 
-> **Current Status:** **Frontend-only build (`v2.34`).** All edits and preferences persist locally in your browser via `localStorage` / `sessionStorage`. No database or authentication backend is connected yet.
+> **Current Status:** **Method 2 Supabase-ready build (`v2.36`).** Ships with full PostgreSQL + RLS migration, 3 Deno Edge Functions, `login.html`, `admin.html`, and `Claim your card` onboarding — while continuing to fall back cleanly to local `localStorage` demo mode until you configure `js/config.js`. See [supabase/SETUP.md](./supabase/SETUP.md) for exact setup commands.
 
 ---
 

@@ -251,7 +251,11 @@
   </style>
 
   <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/supabase-client.js" defer></script>
   <script src="js/storage.js" defer></script>
+  <script src="js/claim.js" defer></script>
   <script src="js/cropper.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/music.js" defer></script>
@@ -293,6 +297,150 @@
   </div>
 
   <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Admin Preview Banner (only when an admin previews a suspended card) -->
+  <div id="mn-admin-preview-bar" class="mn-admin-preview-bar" role="status" hidden>
+    <span>Admin preview — this card is currently suspended for public visitors.</span>
+    <a href="admin.html" class="mn-admin-preview-link">Back to Admin</a>
+  </div>
+
+  <!-- Owner Utility Bar (only visible when logged in and authorized to edit this card) -->
+  <div id="mn-owner-bar" class="mn-owner-bar" hidden>
+    <div class="mn-owner-bar__inner">
+      <span id="mn-owner-slug-label" class="mn-owner-bar__slug">Editing card</span>
+      <div class="mn-owner-bar__actions">
+        <a id="mn-owner-admin-link" href="admin.html" class="mn-owner-bar__btn" hidden>Admin Dashboard</a>
+        <button type="button" id="mn-owner-signout-btn" class="mn-owner-bar__btn">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen C & D: Claim your card (shown when ?u=<slug> has status === 'unclaimed') -->
+  <section id="mn-claim-screen" class="mn-claim-screen" aria-labelledby="claim-heading" hidden>
+    <div class="mn-claim-topbar">
+      <a href="index.html" class="mn-auth-brand" aria-label="M&amp;N Card">
+        <span class="mn-emblem-badge" aria-hidden="true">M&amp;N</span>
+        <span class="mn-auth-brand__word">M&amp;N CARD</span>
+      </a>
+      <button type="button" id="claim-theme-btn" class="mn-theme-orb-btn" aria-label="Switch theme" title="Switch theme">
+        <span class="mn-theme-orb-dot" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <div class="mn-claim-shell">
+      <div class="mn-claim-card">
+        <!-- Desktop Left Panel: Angled Matte-Charcoal NFC Card Preview -->
+        <div class="mn-claim-visual">
+          <div class="mn-nfc-card" aria-hidden="true">
+            <div class="mn-nfc-card__sheen"></div>
+            <div class="mn-nfc-card__top">
+              <span class="mn-nfc-card__sparkle">✦</span>
+              <svg class="mn-nfc-card__wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round">
+                <path d="M8.5 16.5a5 5 0 0 1 0-9" />
+                <path d="M12 19a9 9 0 0 1 0-14" />
+                <path d="M15.5 21.5a13 13 0 0 1 0-19" />
+              </svg>
+            </div>
+            <div class="mn-nfc-card__center">
+              <span class="mn-nfc-card__mono">M&amp;N</span>
+              <span class="mn-nfc-card__brand">M&amp;N CARD</span>
+            </div>
+            <span class="mn-nfc-card__tag">THE MARK OF CONNECTION</span>
+          </div>
+
+          <span id="claim-slug-pill-desktop" class="mn-claim-pill">?u=card • Ready to claim</span>
+          <p class="mn-claim-visual-caption">Your digital profile activates as soon as you enter your code.</p>
+        </div>
+
+        <!-- Right Panel (Single Centered Card on Mobile) -->
+        <div class="mn-claim-form-pane">
+          <div class="mn-claim-mobile-head">
+            <span class="mn-emblem-badge mn-emblem-badge--lg" aria-hidden="true">M&amp;N</span>
+            <span id="claim-slug-pill-mobile" class="mn-claim-pill">card • Ready to claim</span>
+          </div>
+
+          <h1 id="claim-heading" class="mn-claim-title">Claim your card</h1>
+          <p class="mn-claim-subtitle">Enter the one-time code from your card sleeve.</p>
+
+          <form id="mn-claim-form" class="mn-auth-form" novalidate>
+            <div class="form-field">
+              <label for="claim-code-input" class="form-label">Claim Code</label>
+              <div class="mn-key-input-wrap">
+                <svg class="mn-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="7.5" cy="15.5" r="5.5" />
+                  <path d="m21 2-9.6 9.6" />
+                  <path d="m15.5 7.5 3 3L22 7l-3-3" />
+                </svg>
+                <input id="claim-code-input" class="form-input mn-input mn-input--icon mn-input--code mn-mono"
+                  type="text" autocomplete="off" spellcheck="false" maxlength="14" placeholder="MN-XXXX-XXXX" required>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="claim-name-input" class="form-label">Display Name</label>
+              <input id="claim-name-input" class="form-input mn-input" type="text" maxlength="40"
+                autocomplete="name" placeholder="e.g. Maria Santos" required>
+              <span class="mn-field-hint">Updates your Memory Book cover</span>
+            </div>
+
+            <div class="form-field">
+              <label for="claim-email-input" class="form-label">Email</label>
+              <input id="claim-email-input" class="form-input mn-input" type="email" inputmode="email"
+                autocomplete="email" placeholder="you@example.com" required>
+            </div>
+
+            <div class="form-field">
+              <label for="claim-password-input" class="form-label">Password</label>
+              <div class="mn-password-wrap">
+                <input id="claim-password-input" class="form-input mn-input mn-input--pw" type="password"
+                  minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required>
+                <button type="button" class="mn-eye-btn" id="claim-toggle-pw-btn" aria-label="Show password"
+                  aria-pressed="false">
+                  <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                    <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                    <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                    <line x1="2" y1="2" x2="22" y2="22" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <p id="claim-error" class="mn-form-error" role="alert" hidden></p>
+
+            <button type="submit" id="claim-submit-btn" class="mn-cta-btn" aria-busy="false">
+              Claim &amp; Activate Card
+            </button>
+          </form>
+
+          <p class="mn-auth-foot">
+            Already claimed this card? <a id="claim-signin-link" href="login.html">Sign in</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Static Same-Root Status Screen: Card Not Found / Suspended / Error -->
+  <section id="mn-status-screen" class="mn-status-screen" aria-labelledby="mn-status-heading" hidden>
+    <div class="mn-auth-card mn-status-card">
+      <span class="mn-emblem-badge mn-emblem-badge--lg" aria-hidden="true">M&amp;N</span>
+      <h1 id="mn-status-heading" class="mn-auth-title">Card not found</h1>
+      <p id="mn-status-copy" class="mn-auth-subtitle">We couldn’t find an M&amp;N Card matching this link.</p>
+      <div class="mn-status-actions">
+        <a href="index.html" class="mn-cta-btn mn-status-btn">Go home</a>
+        <a href="login.html" class="mn-ghost-link-btn">Sign in</a>
+      </div>
+    </div>
+  </section>
 
   <main id="main-content" class="page-shell">
     <!-- ROW 1: Full-Width Hero Card -->
@@ -1281,7 +1429,7 @@
           <span class="footer-fb-pill__label">Follow us on Facebook</span>
         </a>
       </div>
-      <p class="footer-meta">&copy; 2026 M&amp;N Card</p>
+      <p class="footer-meta">&copy; 2026 M&amp;N Card <span id="mn-footer-signin-wrap" hidden>• <a id="mn-footer-signin-link" href="login.html" class="mn-footer-auth-link">Owner Sign In</a></span></p>
     </footer>
   </main>
 

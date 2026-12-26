@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — M&amp;N Card</title>
+  <meta name="description" content="Sign in to manage your M&amp;N Card digital profile or admin directory.">
+  <link rel="icon" type="image/jpeg" href="assets/images/mn-logo.jpg?v=2.27">
+
+  <!-- Google Fonts: Playfair Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap">
+
+  <!-- Zero-FOUC Theme Hydrator -->
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('profile_theme_v1');
+        if (!raw) return;
+        var parsed = JSON.parse(raw);
+        var id = parsed && parsed.themeId;
+        if (
+          id === 'pastel-aura' ||
+          id === 'midnight-velvet' ||
+          id === 'matcha-cream' ||
+          id === 'rose-quartz'
+        ) {
+          document.documentElement.dataset.theme = id;
+        }
+      } catch (e) { }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/supabase-client.js" defer></script>
+  <script src="js/login.js" defer></script>
+</head>
+
+<body class="mn-auth-page">
+  <div class="mn-auth-topbar">
+    <a href="index.html" class="mn-auth-brand" aria-label="Back to M&amp;N Card">
+      <span class="mn-emblem-badge" aria-hidden="true">M&amp;N</span>
+      <span class="mn-auth-brand__word">M&amp;N CARD</span>
+    </a>
+
+    <button type="button" id="login-theme-btn" class="mn-theme-orb-btn" aria-label="Switch theme" title="Switch theme">
+      <span class="mn-theme-orb-dot" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <main class="mn-auth-shell">
+    <section class="mn-auth-card" aria-labelledby="login-heading">
+      <div id="login-setup-banner" class="mn-notice-banner" role="status" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+        <span>Supabase not configured yet — update <code>js/config.js</code> with your project URL and anon key.</span>
+      </div>
+
+      <!-- Mode 1: Sign In -->
+      <div id="login-view-signin">
+        <div class="mn-auth-head">
+          <span class="mn-emblem-badge mn-emblem-badge--lg" aria-hidden="true">M&amp;N</span>
+          <h1 id="login-heading" class="mn-auth-title">Welcome back</h1>
+          <p class="mn-auth-subtitle">Sign in to edit your M&amp;N Card or open the Admin Directory.</p>
+        </div>
+
+        <form id="login-form" class="mn-auth-form" novalidate>
+          <div class="form-field">
+            <label for="login-email" class="form-label">Email</label>
+            <input id="login-email" class="form-input mn-input" type="email" inputmode="email"
+              autocomplete="email" placeholder="you@example.com" required>
+          </div>
+
+          <div class="form-field">
+            <div class="mn-label-row">
+              <label for="login-password" class="form-label">Password</label>
+              <button type="button" id="goto-forgot-btn" class="mn-link-btn">Forgot password?</button>
+            </div>
+            <div class="mn-password-wrap">
+              <input id="login-password" class="form-input mn-input mn-input--pw" type="password"
+                autocomplete="current-password" placeholder="••••••••" required>
+              <button type="button" class="mn-eye-btn" data-toggle-password="login-password"
+                aria-label="Show password" aria-pressed="false">
+                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                  <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                  <line x1="2" y1="2" x2="22" y2="22" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <p id="login-error" class="mn-form-error" role="alert" hidden></p>
+
+          <button type="submit" id="login-submit-btn" class="mn-cta-btn" aria-busy="false">Sign In</button>
+        </form>
+
+        <p class="mn-auth-foot">
+          Have a new NFC card? <a href="index.html">Return to card view</a>
+        </p>
+      </div>
+
+      <!-- Mode 2: Forgot Password -->
+      <div id="login-view-forgot" hidden>
+        <div class="mn-auth-head">
+          <h1 class="mn-auth-title">Reset password</h1>
+          <p class="mn-auth-subtitle">We’ll email a secure recovery link to your card account.</p>
+        </div>
+
+        <form id="forgot-form" class="mn-auth-form" novalidate>
+          <div class="form-field">
+            <label for="forgot-email" class="form-label">Email</label>
+            <input id="forgot-email" class="form-input mn-input" type="email" inputmode="email"
+              autocomplete="email" placeholder="you@example.com" required>
+          </div>
+
+          <p id="forgot-error" class="mn-form-error" role="alert" hidden></p>
+          <p id="forgot-success" class="mn-form-success" role="status" hidden></p>
+
+          <button type="submit" id="forgot-submit-btn" class="mn-cta-btn" aria-busy="false">Send Reset Link</button>
+        </form>
+
+        <p class="mn-auth-foot">
+          <button type="button" id="back-to-signin-btn" class="mn-link-btn">Back to Sign In</button>
+        </p>
+      </div>
+
+      <!-- Mode 3: Password Recovery (from Supabase email link) -->
+      <div id="login-view-recovery" hidden>
+        <div class="mn-auth-head">
+          <h1 class="mn-auth-title">Choose a new password</h1>
+          <p class="mn-auth-subtitle">Enter at least 8 characters to finish resetting your account.</p>
+        </div>
+
+        <form id="recovery-form" class="mn-auth-form" novalidate>
+          <div class="form-field">
+            <label for="recovery-password" class="form-label">New Password</label>
+            <div class="mn-password-wrap">
+              <input id="recovery-password" class="form-input mn-input mn-input--pw" type="password"
+                autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+              <button type="button" class="mn-eye-btn" data-toggle-password="recovery-password"
+                aria-label="Show password" aria-pressed="false">
+                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                  <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                  <line x1="2" y1="2" x2="22" y2="22" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="recovery-confirm" class="form-label">Confirm Password</label>
+            <input id="recovery-confirm" class="form-input mn-input" type="password"
+              autocomplete="new-password" minlength="8" placeholder="Repeat password" required>
+          </div>
+
+          <p id="recovery-error" class="mn-form-error" role="alert" hidden></p>
+          <p id="recovery-success" class="mn-form-success" role="status" hidden></p>
+
+          <button type="submit" id="recovery-submit-btn" class="mn-cta-btn" aria-busy="false">Update Password</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+
+</html>

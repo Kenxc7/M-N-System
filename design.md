@@ -1,9 +1,17 @@
-# Design Specification — Clean White Bento Digital Diary (`design.md` v2.35)
+# Design Specification — Clean White Bento Digital Diary (`design.md` v2.36)
 
 - **Project:** Personal Profile, Social Links Hub & Game IDs Directory (*"Tambayan ng Social Links"*) — **M&N Card**
 - **Aesthetic Direction:** *"Clean White with Soft Shadows"* modern Bento Grid over a 4-theme aura engine (`Pastel Aura`, `Midnight Velvet`, `Matcha Cream`, `Rose Quartz`)
-- **Companion Implementation Plan:** [plan.md](./plan.md)
-- **Target Stack:** Pure Vanilla HTML5, CSS3 Custom Properties, ES6+ JavaScript (zero frameworks, zero build tools, zero external icon/UI dependencies)
+- **Companion Implementation Plan:** [plan.md](./plan.md) · **Supabase Setup:** [supabase/SETUP.md](./supabase/SETUP.md)
+- **Target Stack:** Pure Vanilla HTML5, CSS3 Custom Properties, ES6+ JavaScript + pinned `@supabase/supabase-js@2` UMD script (zero build tools)
+
+---
+
+## v2.36 Changelog — Method 2 Admin, Login, Claim & View-Mode UI
+
+- **Top-Bar-Only Admin Directory (`admin.html`, `css/admin.css`, `js/admin.js`):** Clean top-bar navigation (no left sidebar) with `M&N` emblem, pill search, live Theme Orb, high-contrast `+ Create Card Slot` CTA, and `Sign Out`; 4-column KPI Bento strip (`2×2` mobile) with dynamically computed `active / total` percentage and `+N today` badge; status filter pills + sortable directory table collapsing cleanly to stacked Bento cards on `< 768px` (`0px` overflow at `360px`).
+- **Create Card Slots & One-Time Codes Modal:** Elevated frosted glass modal (`540px` desktop / mobile bottom sheet) with `Single Card` | `Batch Generate` segmented toggle, live `?u=` URL preview, warm peach-amber one-time notice strip, monospace `MN-XXXX-XXXX` copy rows, CSV export, and `@media print` sleeve slips (Claim Codes never embedded inside URLs).
+- **Claim Your Card (`index.html?u=slug`, `js/claim.js`) & Login (`login.html`, `js/login.js`):** Desktop split Bento card (`42%` angled matte-charcoal NFC card preview with contactless wave SVG / `58%` form) and mobile single-column centered Bento card (`16px` inputs, `>= 46px` height, eye toggle, auto-formatted `MN-XXXX-XXXX`). Added `[data-mode="view"]` rules hiding all edit/upload/delete controls for public visitors while adapting seamlessly across all 4 themes.
 
 ---
 
