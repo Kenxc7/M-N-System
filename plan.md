@@ -1,4 +1,4 @@
-# Project Implementation Plan — Tambayan ng Social Links (`plan.md` v2.37)
+# Project Implementation Plan — Tambayan ng Social Links (`plan.md` v2.38)
 
 - **Project Name / Theme:** Personal Profile, Social Links Hub & Game IDs Directory (*"Tambayan ng Social Links"*) — **M&N Card**
 - **Tech Stack:** Pure Vanilla HTML5, CSS3, ES6+ JavaScript + pinned `@supabase/supabase-js@2` UMD script (single approved external SDK for Auth, Postgres, Storage & Edge Functions; zero React, Tailwind, Vite, or build step)
@@ -6,6 +6,12 @@
 - **Companion Specification:** All CSS custom properties, typography rules, Bento Grid tracks, shadow tokens, and component details defer to [design.md](./design.md)
 - **Supabase Rollout Guide:** [supabase/SETUP.md](./supabase/SETUP.md)
 - **Primary Hosting Target:** GitHub Pages (100% free static hosting)
+
+---
+
+## v2.38 Changelog — Compact Hero Card Redesign & Removed Duplicate Player Bar
+
+- **Hero Card (`#home`) Strictly Scoped Redesign (`index.html`, `css/style.css`, `js/main.js`):** Removed the duplicate `NOW PLAYING` bar (`.hero-player-wrap` / `.hero-player`) and its unused CSS rules while keeping the `Flow's note` music player (`js/music.js`) intact and null-safe. Scaled Hero typography smaller/cleaner, kept the full-bleed feathered banner with `Change` pill top-right, right circular avatar + camera badge, added a theme-aware hairline `.hero-divider`, and moved live `Visits · Followers · Likes` inline beside the compact `Edit` pill in `.hero-bottom-row` across all 4 themes (`data-mode="view"` gating preserved).
 
 ---
 
