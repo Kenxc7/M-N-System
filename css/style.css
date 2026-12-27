@@ -5902,12 +5902,15 @@ select option {
   gap: 7px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 2px 24px 2px 0;
+  -ms-overflow-style: none;
+  padding: 2px 24px 0 0;
   -webkit-overflow-scrolling: touch;
 }
 
 .social-quick-picks::-webkit-scrollbar {
   display: none;
+  width: 0;
+  height: 0;
 }
 
 .social-quick-pick-btn {
@@ -6872,11 +6875,14 @@ select option {
   gap: 6px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 2px 24px 4px 0;
+  -ms-overflow-style: none;
+  padding: 2px 24px 0 0;
 }
 
 .game-quick-chips::-webkit-scrollbar {
   display: none;
+  width: 0;
+  height: 0;
 }
 
 .game-quick-chip {
@@ -11221,30 +11227,25 @@ body[data-mode="view"] .moments-title-edit-btn {
   scroll-snap-align: start;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .game-quick-chips:hover,
-  .social-quick-picks:hover {
-    scrollbar-width: thin;
-    scrollbar-color: var(--accent-warm-soft) transparent;
-  }
+.game-quick-chips,
+.social-quick-picks,
+.game-quick-chips:hover,
+.social-quick-picks:hover,
+.game-quick-chips:focus-within,
+.social-quick-picks:focus-within {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
 
-  .game-quick-chips:hover::-webkit-scrollbar,
-  .social-quick-picks:hover::-webkit-scrollbar {
-    display: block;
-    height: 4px;
-  }
-
-  .game-quick-chips:hover::-webkit-scrollbar-track,
-  .social-quick-picks:hover::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .game-quick-chips:hover::-webkit-scrollbar-thumb,
-  .social-quick-picks:hover::-webkit-scrollbar-thumb {
-    background: var(--accent-warm);
-    opacity: 0.45;
-    border-radius: 9999px;
-  }
+.game-quick-chips::-webkit-scrollbar,
+.social-quick-picks::-webkit-scrollbar,
+.game-quick-chips:hover::-webkit-scrollbar,
+.social-quick-picks:hover::-webkit-scrollbar,
+.game-quick-chips:focus-within::-webkit-scrollbar,
+.social-quick-picks:focus-within::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 /* 4. Strict Per-Game Input Counters & Error States */

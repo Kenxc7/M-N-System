@@ -64,9 +64,182 @@
     return fallbackCopyViaTextarea(text);
   };
 
+  /**
+   * Shared smooth horizontal scroll helper for quick-pick chip strips
+   * (#game-modal and #social-modal):
+   * - Desktop fine pointer edge-hover auto-scroll (left/right 44px zone)
+   * - Vertical wheel -> horizontal scroll translation
+   * - Pointer click-and-drag with >= 6px threshold (no accidental chip click)
+   * - Dynamic data-scroll-start / data-scroll-end fade state attributes
+   */
+  const enableHorizontalChipScroll = (stripEl, wrapperEl) => {
+    if (!stripEl) return { update: () => {} };
+    if (stripEl.dataset.chipScrollBound === 'true') {
+      return stripEl.__chipScrollCtrl || { update: () => {} };
+    }
+    stripEl.dataset.chipScrollBound = 'true';
+
+    const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const EDGE_ZONE_PX = 44;
+    const DRAG_THRESHOLD_PX = 6;
+    const MAX_SPEED_PX_FRAME = 5;
+
+    let hoverRafId = null;
+    let hoverDir = 0;
+    let hoverSpeed = 0;
+    let isDragging = false;
+    let dragPointerId = null;
+    let dragStartX = 0;
+    let dragStartScrollLeft = 0;
+    let suppressClick = false;
+    let suppressTimerId = null;
+
+    const updateFades = () => {
+      const target = wrapperEl || stripEl;
+      const maxScroll = Math.max(0, stripEl.scrollWidth - stripEl.clientWidth);
+      if (maxScroll <= 2) {
+        target.dataset.scrollStart = 'true';
+        target.dataset.scrollEnd = 'true';
+        target.dataset.scrollOverflow = 'false';
+        return;
+      }
+      target.dataset.scrollOverflow = 'true';
+      target.dataset.scrollStart = stripEl.scrollLeft <= 2 ? 'true' : 'false';
+      target.dataset.scrollEnd = stripEl.scrollLeft >= maxScroll - 2 ? 'true' : 'false';
+    };
+
+    const stopHoverScroll = () => {
+      if (hoverRafId !== null) {
+        window.cancelAnimationFrame(hoverRafId);
+        hoverRafId = null;
+      }
+      hoverDir = 0;
+      hoverSpeed = 0;
+    };
+
+    const stepHoverScroll = () => {
+      if (!hoverDir || isDragging) {
+        stopHoverScroll();
+        return;
+      }
+      const maxScroll = Math.max(0, stripEl.scrollWidth - stripEl.clientWidth);
+      if (maxScroll <= 2) {
+        stopHoverScroll();
+        return;
+      }
+      const next = Math.max(0, Math.min(maxScroll, stripEl.scrollLeft + hoverDir * hoverSpeed));
+      stripEl.scrollLeft = next;
+      updateFades();
+
+      if ((hoverDir < 0 && next <= 0) || (hoverDir > 0 && next >= maxScroll)) {
+        stopHoverScroll();
+        return;
+      }
+      hoverRafId = window.requestAnimationFrame(stepHoverScroll);
+    };
+
+    stripEl.addEventListener('pointermove', (e) => {
+      if (isDragging) {
+        const dx = e.clientX - dragStartX;
+        if (Math.abs(dx) >= DRAG_THRESHOLD_PX) {
+          suppressClick = true;
+          stripEl.classList.add('is-dragging');
+        }
+        stripEl.scrollLeft = dragStartScrollLeft - dx;
+        updateFades();
+        return;
+      }
+
+      if (!finePointerQuery.matches || e.pointerType !== 'mouse') return;
+      const maxScroll = Math.max(0, stripEl.scrollWidth - stripEl.clientWidth);
+      if (maxScroll <= 2) {
+        stopHoverScroll();
+        return;
+      }
+
+      const rect = stripEl.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      if (x < EDGE_ZONE_PX && stripEl.scrollLeft > 1) {
+        const intensity = Math.max(0.25, 1 - x / EDGE_ZONE_PX);
+        hoverDir = -1;
+        hoverSpeed = 2.6 + intensity * (MAX_SPEED_PX_FRAME - 2.6);
+        if (hoverRafId === null) hoverRafId = window.requestAnimationFrame(stepHoverScroll);
+      } else if (x > rect.width - EDGE_ZONE_PX && stripEl.scrollLeft < maxScroll - 1) {
+        const dist = rect.width - x;
+        const intensity = Math.max(0.25, 1 - dist / EDGE_ZONE_PX);
+        hoverDir = 1;
+        hoverSpeed = 2.6 + intensity * (MAX_SPEED_PX_FRAME - 2.6);
+        if (hoverRafId === null) hoverRafId = window.requestAnimationFrame(stepHoverScroll);
+      } else {
+        stopHoverScroll();
+      }
+    });
+
+    stripEl.addEventListener('pointerleave', () => {
+      stopHoverScroll();
+    });
+
+    stripEl.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      stopHoverScroll();
+      window.clearTimeout(suppressTimerId);
+      suppressClick = false;
+      isDragging = true;
+      dragPointerId = e.pointerId;
+      dragStartX = e.clientX;
+      dragStartScrollLeft = stripEl.scrollLeft;
+    });
+
+    const endDrag = (e) => {
+      if (!isDragging || (e && dragPointerId !== null && e.pointerId !== dragPointerId)) return;
+      isDragging = false;
+      dragPointerId = null;
+      stripEl.classList.remove('is-dragging');
+      if (suppressClick) {
+        suppressTimerId = window.setTimeout(() => {
+          suppressClick = false;
+        }, 120);
+      }
+    };
+
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+
+    stripEl.addEventListener('click', (e) => {
+      if (suppressClick) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+
+    stripEl.addEventListener('wheel', (e) => {
+      if (stripEl.scrollWidth <= stripEl.clientWidth + 2) return;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        stripEl.scrollLeft += e.deltaY;
+        updateFades();
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    stripEl.addEventListener('scroll', updateFades, { passive: true });
+    window.addEventListener('resize', updateFades);
+
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(updateFades);
+      ro.observe(stripEl);
+    }
+
+    const ctrl = { update: updateFades, stop: stopHoverScroll };
+    stripEl.__chipScrollCtrl = ctrl;
+    window.requestAnimationFrame(updateFades);
+    return ctrl;
+  };
+
+  window.enableHorizontalChipScroll = enableHorizontalChipScroll;
   window.ProfileUI = {
     showToast,
     copyText,
+    enableHorizontalChipScroll,
   };
 
   document.addEventListener('DOMContentLoaded', () => {
