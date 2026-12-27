@@ -1227,8 +1227,19 @@
     <section id="moments" class="card moments-card" aria-labelledby="moments-heading">
       <div class="moments-header">
         <div class="moments-header-copy">
-          <h2 id="moments-heading" class="serif-heading">Favorite Moments</h2>
-          <p class="section-subtitle">Enjoy moments with besties • melt camera</p>
+          <div class="moments-title-row">
+            <h2 id="moments-heading" class="serif-heading">Favorite Moments</h2>
+            <button type="button" id="open-edit-moments-header-btn" class="moments-title-edit-btn"
+              data-role="moments-controls" aria-label="Edit Favorite Moments heading" title="Edit heading"
+              aria-haspopup="dialog" aria-controls="moments-header-modal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+            </button>
+          </div>
+          <p id="moments-subtitle" class="section-subtitle">Enjoy moments with besties • melt camera</p>
         </div>
 
         <div class="moments-controls" data-role="moments-controls">
@@ -1546,6 +1557,54 @@
         <div class="moment-modal__actions">
           <button type="button" id="moment-cancel-btn" class="btn btn-secondary moment-cancel-btn">Cancel</button>
           <button type="submit" id="moment-submit-btn" class="btn btn-primary moment-submit-btn">Add Moment</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Edit Favorite Moments Heading & Subtitle Modal (v2.37 — Static Same-Root Sibling) -->
+  <div id="moments-header-backdrop" class="dialog-backdrop moments-header-backdrop" hidden></div>
+  <div id="moments-header-modal" class="moments-header-modal" role="dialog" aria-modal="true"
+    aria-labelledby="moments-header-modal-title" hidden>
+    <div class="moments-header-handle" aria-hidden="true"></div>
+    <div class="dialog-header moments-header-modal__header">
+      <h2 id="moments-header-modal-title" class="dialog-title">Edit Section Heading</h2>
+      <button type="button" id="close-moments-header-btn" class="dialog-close-btn"
+        aria-label="Close edit heading dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <form id="moments-header-form" class="dialog-form" novalidate>
+      <div class="form-field">
+        <div class="moments-header-field-head">
+          <label class="form-label" for="moments-header-title-input">Heading</label>
+          <span id="moments-header-title-counter" class="moments-header-counter" aria-live="polite">0/28</span>
+        </div>
+        <input id="moments-header-title-input" class="form-input" type="text" maxlength="28"
+          placeholder="Favorite Moments" autocomplete="off">
+      </div>
+
+      <div class="form-field">
+        <div class="moments-header-field-head">
+          <label class="form-label" for="moments-header-subtitle-input">Subtitle (optional)</label>
+          <span id="moments-header-subtitle-counter" class="moments-header-counter" aria-live="polite">0/56</span>
+        </div>
+        <input id="moments-header-subtitle-input" class="form-input" type="text" maxlength="56"
+          placeholder="Enjoy moments with besties • melt camera" autocomplete="off">
+      </div>
+
+      <div class="moment-modal__footer moments-header-modal__footer">
+        <button type="button" id="moments-header-reset-btn" class="moments-header-reset-btn">Reset</button>
+        <div class="moment-modal__actions">
+          <button type="button" id="moments-header-cancel-btn"
+            class="btn btn-secondary moment-cancel-btn">Cancel</button>
+          <button type="submit" id="moments-header-save-btn" class="btn btn-primary moment-submit-btn"
+            aria-busy="false">Save</button>
         </div>
       </div>
     </form>

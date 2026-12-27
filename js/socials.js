@@ -834,7 +834,7 @@
 
       setBusy(false);
 
-      modalEl.hidden = false;
+      if (modalEl) modalEl.hidden = false;
       if (modalBackdrop) modalBackdrop.hidden = false;
       void modalEl.offsetHeight;
       isModalOpen = true;
@@ -842,11 +842,20 @@
       modalBackdrop?.classList.add('is-open');
       syncBodyScrollLock();
 
+      window.requestAnimationFrame(() => {
+        chipScrollCtrl?.update?.();
+      });
+
       window.setTimeout(() => {
         if (!isModalOpen) return;
         (modalMode === 'edit' ? labelInput : handleInput)?.focus({ preventScroll: true });
       }, isReducedMotion() ? 0 : 90);
     };
+
+    const quickPicksWrapEl = quickPicksEl?.closest('.social-quick-picks-wrap') || null;
+    const chipScrollCtrl = window.enableHorizontalChipScroll
+      ? window.enableHorizontalChipScroll(quickPicksEl, quickPicksWrapEl)
+      : null;
 
     // Initial render (binds stored social links)
     renderSocials();

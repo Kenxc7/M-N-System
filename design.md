@@ -1,9 +1,18 @@
-# Design Specification — Clean White Bento Digital Diary (`design.md` v2.36)
+# Design Specification — Clean White Bento Digital Diary (`design.md` v2.37)
 
 - **Project:** Personal Profile, Social Links Hub & Game IDs Directory (*"Tambayan ng Social Links"*) — **M&N Card**
 - **Aesthetic Direction:** *"Clean White with Soft Shadows"* modern Bento Grid over a 4-theme aura engine (`Pastel Aura`, `Midnight Velvet`, `Matcha Cream`, `Rose Quartz`)
 - **Companion Implementation Plan:** [plan.md](./plan.md) · **Supabase Setup:** [supabase/SETUP.md](./supabase/SETUP.md)
 - **Target Stack:** Pure Vanilla HTML5, CSS3 Custom Properties, ES6+ JavaScript + pinned `@supabase/supabase-js@2` UMD script (zero build tools)
+
+---
+
+## v2.37 Changelog — Mobile Typography, Editable Moments Header, Quick-Pick Scroll & Game Limits
+
+- **Tighter Mobile Hierarchy (`< 768px` only):** Proportional Hero stats/name/pills, `14px` Bento card padding, `1.05rem–1.2rem` section headings, `32px` header pills (`>= 44px` via `::after`), compact Socials/Moments/Games rows, and strict `16px` mobile form inputs.
+- **Editable `Favorite Moments` Header (`#moments-header-modal`):** Discreet pencil trigger matching `Flow's note` (auto-hidden in `data-mode="view"`), desktop dialog / mobile bottom sheet, live `0/28` & `0/56` counters, `Reset` / `Cancel` / `Save`.
+- **Dynamic Quick-Pick Chip Strips:** Edge-hover scroll, wheel-to-horizontal, click-drag, subtle desktop hover scrollbar, and dynamic left/right fade masks (`data-scroll-start` / `data-scroll-end`) across both `#game-modal` and `#social-modal`.
+- **Strict Game Input UX:** Inline `len/max` counter with max-limit pulse, live character filtering on typing & pasting, `aria-invalid` error border, and instant live preview sync across all 15 presets.
 
 ---
 

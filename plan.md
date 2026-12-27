@@ -1,4 +1,4 @@
-# Project Implementation Plan — Tambayan ng Social Links (`plan.md` v2.36)
+# Project Implementation Plan — Tambayan ng Social Links (`plan.md` v2.37)
 
 - **Project Name / Theme:** Personal Profile, Social Links Hub & Game IDs Directory (*"Tambayan ng Social Links"*) — **M&N Card**
 - **Tech Stack:** Pure Vanilla HTML5, CSS3, ES6+ JavaScript + pinned `@supabase/supabase-js@2` UMD script (single approved external SDK for Auth, Postgres, Storage & Edge Functions; zero React, Tailwind, Vite, or build step)
@@ -6,6 +6,15 @@
 - **Companion Specification:** All CSS custom properties, typography rules, Bento Grid tracks, shadow tokens, and component details defer to [design.md](./design.md)
 - **Supabase Rollout Guide:** [supabase/SETUP.md](./supabase/SETUP.md)
 - **Primary Hosting Target:** GitHub Pages (100% free static hosting)
+
+---
+
+## v2.37 Changelog — Mobile Typography, Editable Moments Header, Quick-Pick Scroll & Strict Game Limits
+
+- **Refined Mobile Typography & Spacing Scale (`css/style.css` — `< 768px` only):** Tightened Hero (`1.25rem–1.45rem` name, `0.8125rem` handle, `0.9375rem` stat counts, `0.72rem` labels), Bento card padding (`14px`, `12px` stack gap), section titles (`1.05rem–1.2rem`), header pills (`32px` visual with `::after` `>= 44px` hit areas), Socials `2`-column truncation, Moments captions (`0.75rem`), and Game rows (`36×36px` icon, `0.82rem` title, `0.74rem` IGN/ID) while keeping all `<input>`, `<textarea>`, `<select>` elements at `16px` on mobile.
+- **Editable `Favorite Moments` Heading & Subtitle (`index.html`, `css/style.css`, `js/storage.js`, `js/moments.js`):** Added discreet pencil button (`.moments-title-edit-btn`, hidden automatically in `data-mode="view"`) and static same-root `#moments-header-modal` (`28`-char heading, optional `56`-char subtitle hidden cleanly when blank, live counters, `Reset`, `Cancel`, `Save`) backed by `MomentsStore.getHeader()` / `saveHeader()` (`localStorage` fallback key `profile_moments_header_v1`, scoped per slug in Supabase mode, gracefully attempting optional `profiles.moments_title` / `moments_subtitle` columns without throwing if absent).
+- **Quick-Pick Chip Horizontal Scroll (`js/main.js`, `js/games.js`, `js/socials.js`, `css/style.css`):** Added shared `window.enableHorizontalChipScroll(stripEl, wrapperEl)` supporting desktop fine-pointer edge-hover auto-scroll (`44px` zone), vertical wheel-to-horizontal scrolling, click-and-drag (`>= 6px` threshold so drags never click chips), smooth touch swipe, dynamic `data-scroll-start` / `data-scroll-end` fade masks, and subtle desktop hover scrollbar across `#game-modal` and `#social-modal`.
+- **Strict Per-Game Input Limits & Validation (`js/games.js`, `js/storage.js`):** Enforced per-preset `min`/`max`, `inputmode`, `pattern`, live `input`/`paste` sanitization, inline `len/max` counter with brief max-limit pulse, inline submit errors (never `window.alert()`), and defense-in-depth sanitization inside `GamesStore.add` / `update` across all 15 presets (including MLBB `6–11` / `4–5` digits, Roblox `3–20` `[A-Za-z0-9_]`, CODM `10–19` digits, Riot ID `Name#TAG` max `22`, Genshin/HSR/WuWa `9–10` digits, HOK `6–18` digits, PUBG/FF `7–12` digits, Minecraft `3–16`, Steam `6–10`, COC `#` + `4–10`, and Custom caps).
 
 ---
 

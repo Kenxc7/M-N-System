@@ -2661,7 +2661,187 @@
     return ctx.notebookPages.length > 0 ? ctx.notebookPages.map(mapNotebookRow) : cloneDefaultPages();
   };
 
-  // Wrap GamesStore
+  /* ========================================================================
+     Favorite Moments Header (Title & Subtitle) + Supabase Graceful Fallback
+     ======================================================================== */
+  const MOMENTS_HEADER_STORAGE_KEY = 'profile_moments_header_v1';
+  const DEFAULT_MOMENTS_TITLE = 'Favorite Moments';
+  const DEFAULT_MOMENTS_SUBTITLE = 'Enjoy moments with besties • melt camera';
+  const MAX_MOMENTS_TITLE_LEN = 28;
+  const MAX_MOMENTS_SUBTITLE_LEN = 56;
+
+  const normalizeMomentsHeader = (raw) => {
+    const title = typeof raw?.title === 'string' && raw.title.trim()
+      ? raw.title.trim().slice(0, MAX_MOMENTS_TITLE_LEN)
+      : DEFAULT_MOMENTS_TITLE;
+    const subtitle = typeof raw?.subtitle === 'string'
+      ? raw.subtitle.trim().slice(0, MAX_MOMENTS_SUBTITLE_LEN)
+      : DEFAULT_MOMENTS_SUBTITLE;
+    return { title, subtitle };
+  };
+
+  const getMomentsHeaderStorageKey = (ctx) => {
+    if (ctx?.isSupabaseMode && ctx.slug) {
+      return `${MOMENTS_HEADER_STORAGE_KEY}_${ctx.slug}`;
+    }
+    return MOMENTS_HEADER_STORAGE_KEY;
+  };
+
+  const readMomentsHeaderLocal = (ctx) => {
+    try {
+      const raw = window.localStorage.getItem(getMomentsHeaderStorageKey(ctx));
+      if (!raw) return null;
+      return normalizeMomentsHeader(JSON.parse(raw));
+    } catch {
+      return null;
+    }
+  };
+
+  const writeMomentsHeaderLocal = (ctx, header) => {
+    try {
+      window.localStorage.setItem(getMomentsHeaderStorageKey(ctx), JSON.stringify(header));
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const isMissingColumnError = (err) => {
+    if (!err) return false;
+    const code = String(err.code || '');
+    const msg = String(err.message || '').toLowerCase();
+    return code === '42703' || msg.includes('moments_title') || msg.includes('moments_subtitle') || msg.includes('schema cache');
+  };
+
+  MomentsStore.DEFAULT_HEADER = {
+    title: DEFAULT_MOMENTS_TITLE,
+    subtitle: DEFAULT_MOMENTS_SUBTITLE,
+  };
+
+  MomentsStore.getHeader = async () => {
+    const ctx = await getCardCtx();
+    if (isRemoteCard(ctx)) {
+      const hasRemoteCols =
+        Object.prototype.hasOwnProperty.call(ctx.profile, 'moments_title') ||
+        Object.prototype.hasOwnProperty.call(ctx.profile, 'moments_subtitle');
+      if (hasRemoteCols && (ctx.profile.moments_title !== null || ctx.profile.moments_subtitle !== null)) {
+        return normalizeMomentsHeader({
+          title: ctx.profile.moments_title,
+          subtitle: ctx.profile.moments_subtitle,
+        });
+      }
+      const local = readMomentsHeaderLocal(ctx);
+      if (local) return local;
+    } else {
+      const local = readMomentsHeaderLocal(null);
+      if (local) return local;
+    }
+    return { title: DEFAULT_MOMENTS_TITLE, subtitle: DEFAULT_MOMENTS_SUBTITLE };
+  };
+
+  MomentsStore.saveHeader = async ({ title, subtitle } = {}) => {
+    const ctx = await getCardCtx();
+    if (isRemoteCard(ctx) && !ctx.canEdit) {
+      throw new Error('Sign in as the card owner to edit the section heading.');
+    }
+
+    const header = normalizeMomentsHeader({ title, subtitle });
+    writeMomentsHeaderLocal(isRemoteCard(ctx) ? ctx : null, header);
+
+    if (isRemoteCard(ctx)) {
+      try {
+        const nowIso = new Date().toISOString();
+        const { error } = await window.AppAuth.getClient()
+          .from('profiles')
+          .update({
+            moments_title: header.title,
+            moments_subtitle: header.subtitle,
+            updated_at: nowIso,
+          })
+          .eq('id', ctx.profile.id);
+
+        if (error) {
+          if (isMissingColumnError(error)) {
+            console.warn('[MomentsStore] Optional columns moments_title/moments_subtitle not present yet; saved locally.');
+            return { header, persisted: true, remoteSynced: false };
+          }
+          console.warn('[MomentsStore] Could not sync moments header to Supabase; kept locally.', error);
+          return { header, persisted: true, remoteSynced: false };
+        }
+
+        window.AppCard.setProfilePatch({
+          moments_title: header.title,
+          moments_subtitle: header.subtitle,
+          updated_at: nowIso,
+        });
+        return { header, persisted: true, remoteSynced: true };
+      } catch (err) {
+        console.warn('[MomentsStore] Remote moments header save failed; kept locally.', err);
+        return { header, persisted: true, remoteSynced: false };
+      }
+    }
+
+    return { header, persisted: true, remoteSynced: false };
+  };
+
+  // Wrap GamesStore (with defense-in-depth strict per-game field sanitization)
+  const GAME_LIMIT_RULES = {
+    mlbb: { ign: { max: 24 }, userId: { max: 11, digits: true }, serverId: { max: 5, digits: true } },
+    roblox: { displayName: { max: 20 }, username: { max: 20, robloxUser: true } },
+    codm: { ign: { max: 20 }, uid: { max: 19, digits: true } },
+    valorant: { riotId: { max: 22 }, rankRegion: { max: 30 } },
+    wildrift: { riotId: { max: 22 } },
+    genshin: { ign: { max: 20 }, uid: { max: 10, digits: true } },
+    hsr: { ign: { max: 20 }, uid: { max: 10, digits: true } },
+    wuwa: { ign: { max: 20 }, uid: { max: 10, digits: true } },
+    hok: { ign: { max: 20 }, playerId: { max: 18, digits: true } },
+    pubgm: { ign: { max: 20 }, uid: { max: 12, digits: true } },
+    freefire: { ign: { max: 20 }, uid: { max: 12, digits: true } },
+    minecraft: { gamertag: { max: 16, minecraft: true } },
+    steam: { persona: { max: 32 }, friendCode: { max: 10, digits: true } },
+    coc: { village: { max: 20 }, playerTag: { max: 11, cocTag: true } },
+    custom: { customGameName: { max: 30 }, accountName: { max: 24 }, idValue: { max: 24 } },
+  };
+
+  const sanitizeGamePayload = (record) => {
+    if (!record || typeof record !== 'object') return record;
+    const key = String(record.gameKey || 'custom').toLowerCase();
+    const rules = GAME_LIMIT_RULES[key] || GAME_LIMIT_RULES.custom;
+    const nextFields = record.fields && typeof record.fields === 'object' ? { ...record.fields } : {};
+
+    Object.entries(rules).forEach(([fieldId, rule]) => {
+      if (typeof nextFields[fieldId] !== 'string') return;
+      let val = nextFields[fieldId].trim();
+      if (rule.digits) val = val.replace(/\D+/g, '');
+      if (rule.robloxUser) val = val.replace(/^@+/, '').replace(/[^A-Za-z0-9_]/g, '');
+      if (rule.minecraft) val = val.replace(/[^A-Za-z0-9_ ]/g, '');
+      if (rule.cocTag) {
+        const body = val.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+        val = body ? `#${body}` : '';
+      }
+      if (rule.max && val.length > rule.max) val = val.slice(0, rule.max);
+      nextFields[fieldId] = val;
+    });
+
+    const sanitized = { ...record, fields: nextFields };
+    if (key === 'mlbb' && nextFields.userId) {
+      const display = nextFields.serverId
+        ? `${nextFields.userId} (${nextFields.serverId})`
+        : nextFields.userId;
+      sanitized.highlightPill = display;
+      sanitized.copyValue = display;
+      if (nextFields.ign) sanitized.primaryMeta = nextFields.ign;
+    } else if (key === 'roblox' && nextFields.username) {
+      sanitized.highlightPill = `@${nextFields.username}`;
+      sanitized.copyValue = nextFields.username;
+      if (nextFields.displayName) sanitized.primaryMeta = nextFields.displayName;
+    } else if (key === 'coc' && nextFields.playerTag) {
+      sanitized.highlightPill = nextFields.playerTag;
+      sanitized.copyValue = nextFields.playerTag;
+    }
+    return sanitized;
+  };
+
   const localGames = {
     getAll: GamesStore.getAll,
     add: GamesStore.add,
@@ -2675,25 +2855,26 @@
     return (ctx.gameAccounts || []).map(mapGameRow).filter(Boolean);
   };
   GamesStore.add = async (record) => {
+    const cleanRecord = sanitizeGamePayload(record);
     const ctx = await getCardCtx();
-    if (!isRemoteCard(ctx)) return localGames.add(record);
+    if (!isRemoteCard(ctx)) return localGames.add(cleanRecord);
     if (!ctx.canEdit) throw new Error('Sign in to add game accounts.');
     const sortOrder = (ctx.gameAccounts || []).length;
     const { data, error } = await window.AppAuth.getClient()
       .from('game_accounts')
       .insert({
         profile_id: ctx.profile.id,
-        game_key: record.gameKey || 'custom',
-        game_name: record.gameName,
-        ign: record.primaryMeta || '',
-        game_id_number: record.copyValue || '',
+        game_key: cleanRecord.gameKey || 'custom',
+        game_name: cleanRecord.gameName,
+        ign: cleanRecord.primaryMeta || '',
+        game_id_number: cleanRecord.copyValue || '',
         extra_fields: {
-          shortCode: record.shortCode,
-          fields: record.fields || {},
-          primaryMeta: record.primaryMeta || '',
-          highlightPill: record.highlightPill || record.copyValue || '',
-          copyValue: record.copyValue || '',
-          copyLabel: record.copyLabel || 'Copy ID',
+          shortCode: cleanRecord.shortCode,
+          fields: cleanRecord.fields || {},
+          primaryMeta: cleanRecord.primaryMeta || '',
+          highlightPill: cleanRecord.highlightPill || cleanRecord.copyValue || '',
+          copyValue: cleanRecord.copyValue || '',
+          copyLabel: cleanRecord.copyLabel || 'Copy ID',
         },
         sort_order: sortOrder,
       })
@@ -2704,23 +2885,24 @@
     return { item: mapGameRow(data, sortOrder), items: ctx.gameAccounts.map(mapGameRow).filter(Boolean), persisted: true };
   };
   GamesStore.update = async (id, updates) => {
+    const cleanUpdates = sanitizeGamePayload(updates);
     const ctx = await getCardCtx();
-    if (!isRemoteCard(ctx)) return localGames.update(id, updates);
+    if (!isRemoteCard(ctx)) return localGames.update(id, cleanUpdates);
     if (!ctx.canEdit) throw new Error('Sign in to update game accounts.');
     const { data, error } = await window.AppAuth.getClient()
       .from('game_accounts')
       .update({
-        game_key: updates.gameKey || 'custom',
-        game_name: updates.gameName,
-        ign: updates.primaryMeta || '',
-        game_id_number: updates.copyValue || '',
+        game_key: cleanUpdates.gameKey || 'custom',
+        game_name: cleanUpdates.gameName,
+        ign: cleanUpdates.primaryMeta || '',
+        game_id_number: cleanUpdates.copyValue || '',
         extra_fields: {
-          shortCode: updates.shortCode,
-          fields: updates.fields || {},
-          primaryMeta: updates.primaryMeta || '',
-          highlightPill: updates.highlightPill || updates.copyValue || '',
-          copyValue: updates.copyValue || '',
-          copyLabel: updates.copyLabel || 'Copy ID',
+          shortCode: cleanUpdates.shortCode,
+          fields: cleanUpdates.fields || {},
+          primaryMeta: cleanUpdates.primaryMeta || '',
+          highlightPill: cleanUpdates.highlightPill || cleanUpdates.copyValue || '',
+          copyValue: cleanUpdates.copyValue || '',
+          copyLabel: cleanUpdates.copyLabel || 'Copy ID',
         },
       })
       .eq('id', id)

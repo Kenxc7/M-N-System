@@ -117,6 +117,20 @@
 
   document.addEventListener('DOMContentLoaded', async () => {
     const sectionEl = document.getElementById('moments');
+    const momentsHeadingEl = document.getElementById('moments-heading');
+    const momentsSubtitleEl = document.getElementById('moments-subtitle');
+    const openHeaderEditBtn = document.getElementById('open-edit-moments-header-btn');
+    const headerBackdropEl = document.getElementById('moments-header-backdrop');
+    const headerModalEl = document.getElementById('moments-header-modal');
+    const headerCloseBtn = document.getElementById('close-moments-header-btn');
+    const headerFormEl = document.getElementById('moments-header-form');
+    const headerTitleInput = document.getElementById('moments-header-title-input');
+    const headerSubtitleInput = document.getElementById('moments-header-subtitle-input');
+    const headerTitleCounter = document.getElementById('moments-header-title-counter');
+    const headerSubtitleCounter = document.getElementById('moments-header-subtitle-counter');
+    const headerResetBtn = document.getElementById('moments-header-reset-btn');
+    const headerCancelBtn = document.getElementById('moments-header-cancel-btn');
+    const headerSaveBtn = document.getElementById('moments-header-save-btn');
     const viewport = document.getElementById('moments-viewport') || sectionEl?.querySelector('.moments-viewport');
     const track = document.getElementById('moments-track') || viewport?.querySelector('.moments-track');
     const emptyEl = document.getElementById('moments-empty');
@@ -1621,6 +1635,10 @@
         if (!isBusy) closeMomentModal(true);
         return;
       }
+      if (isHeaderModalOpen) {
+        if (!isSavingHeader) closeHeaderModal(true);
+        return;
+      }
       const higherModalOpen = Boolean(
         document.querySelector(
           '.profile-modal.is-open, .social-modal.is-open, .add-game-dialog.is-open, .notebook-note-modal.is-open'
@@ -1724,6 +1742,146 @@
       const resizeObserver = new ResizeObserver(handleViewportResize);
       resizeObserver.observe(viewport);
     }
+
+    /* ======================================================================
+       Editable Favorite Moments Heading & Subtitle (v2.37)
+       ====================================================================== */
+    const HEADER_DEFAULT_TITLE = store?.DEFAULT_HEADER?.title || 'Favorite Moments';
+    const HEADER_DEFAULT_SUBTITLE = store?.DEFAULT_HEADER?.subtitle || 'Enjoy moments with besties • melt camera';
+    let currentHeader = { title: HEADER_DEFAULT_TITLE, subtitle: HEADER_DEFAULT_SUBTITLE };
+    let isHeaderModalOpen = false;
+    let isSavingHeader = false;
+    let headerCloseTimerId = null;
+
+    const applyHeaderToDom = (header) => {
+      const nextTitle = (header?.title || '').trim() || HEADER_DEFAULT_TITLE;
+      const nextSubtitle = typeof header?.subtitle === 'string' ? header.subtitle.trim() : HEADER_DEFAULT_SUBTITLE;
+      currentHeader = { title: nextTitle, subtitle: nextSubtitle };
+      if (momentsHeadingEl) momentsHeadingEl.textContent = nextTitle;
+      if (momentsSubtitleEl) {
+        momentsSubtitleEl.textContent = nextSubtitle;
+        momentsSubtitleEl.hidden = !nextSubtitle;
+      }
+    };
+
+    const syncHeaderCounters = () => {
+      if (headerTitleCounter && headerTitleInput) {
+        headerTitleCounter.textContent = `${headerTitleInput.value.length}/28`;
+      }
+      if (headerSubtitleCounter && headerSubtitleInput) {
+        headerSubtitleCounter.textContent = `${headerSubtitleInput.value.length}/56`;
+      }
+    };
+
+    const closeHeaderModal = (restoreFocus = false) => {
+      if (!headerModalEl || !isHeaderModalOpen) return;
+      window.clearTimeout(headerCloseTimerId);
+      isHeaderModalOpen = false;
+      headerModalEl.classList.remove('is-open');
+      headerBackdropEl?.classList.remove('is-open');
+      if (!desktopQuery.matches) {
+        document.body.classList.remove('has-sheet-open');
+        window.ProfileDock?.setHidden?.(false);
+      }
+      const delay = isReducedMotion ? 0 : 260;
+      headerCloseTimerId = window.setTimeout(() => {
+        if (!isHeaderModalOpen) {
+          headerModalEl.hidden = true;
+          if (headerBackdropEl) headerBackdropEl.hidden = true;
+        }
+        headerCloseTimerId = null;
+      }, delay);
+      if (restoreFocus && openHeaderEditBtn?.isConnected) {
+        openHeaderEditBtn.focus({ preventScroll: true });
+      }
+    };
+
+    const openHeaderModal = () => {
+      if (document.body.dataset.mode === 'view') return;
+      if (!headerModalEl) return;
+      window.clearTimeout(headerCloseTimerId);
+      window.ProfileDock?.close?.();
+      document.dispatchEvent(new CustomEvent('profile:close-dock'));
+      document.dispatchEvent(new CustomEvent('profile:close-games-sheet'));
+      document.dispatchEvent(new CustomEvent('profile:close-song-sheet'));
+      document.dispatchEvent(new CustomEvent('profile:close-photo-sheet'));
+      document.dispatchEvent(new CustomEvent('profile:close-theme-sheet'));
+      document.dispatchEvent(new CustomEvent('profile:close-profile-sheet'));
+      document.dispatchEvent(new CustomEvent('profile:close-social-sheet'));
+
+      if (headerTitleInput) headerTitleInput.value = currentHeader.title;
+      if (headerSubtitleInput) headerSubtitleInput.value = currentHeader.subtitle;
+      syncHeaderCounters();
+
+      headerModalEl.hidden = false;
+      if (headerBackdropEl) headerBackdropEl.hidden = false;
+      void headerModalEl.offsetHeight;
+      isHeaderModalOpen = true;
+      headerModalEl.classList.add('is-open');
+      headerBackdropEl?.classList.add('is-open');
+      if (!desktopQuery.matches) {
+        document.body.classList.add('has-sheet-open');
+        window.ProfileDock?.setHidden?.(true);
+      }
+      window.setTimeout(() => {
+        headerTitleInput?.focus({ preventScroll: true });
+        headerTitleInput?.select?.();
+      }, isReducedMotion ? 0 : 80);
+    };
+
+    if (store && typeof store.getHeader === 'function') {
+      try {
+        const savedHeader = await store.getHeader();
+        applyHeaderToDom(savedHeader);
+      } catch {
+        applyHeaderToDom(currentHeader);
+      }
+    }
+
+    openHeaderEditBtn?.addEventListener('click', openHeaderModal);
+    headerCloseBtn?.addEventListener('click', () => closeHeaderModal(true));
+    headerCancelBtn?.addEventListener('click', () => closeHeaderModal(true));
+    headerBackdropEl?.addEventListener('click', () => closeHeaderModal(true));
+    headerTitleInput?.addEventListener('input', syncHeaderCounters);
+    headerSubtitleInput?.addEventListener('input', syncHeaderCounters);
+
+    headerResetBtn?.addEventListener('click', () => {
+      if (headerTitleInput) headerTitleInput.value = HEADER_DEFAULT_TITLE;
+      if (headerSubtitleInput) headerSubtitleInput.value = HEADER_DEFAULT_SUBTITLE;
+      syncHeaderCounters();
+      headerTitleInput?.focus({ preventScroll: true });
+    });
+
+    headerFormEl?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isSavingHeader || document.body.dataset.mode === 'view') return;
+      isSavingHeader = true;
+      if (headerSaveBtn) {
+        headerSaveBtn.disabled = true;
+        headerSaveBtn.setAttribute('aria-busy', 'true');
+        headerSaveBtn.textContent = 'Saving...';
+      }
+      try {
+        const res = store && typeof store.saveHeader === 'function'
+          ? await store.saveHeader({
+            title: headerTitleInput?.value || '',
+            subtitle: headerSubtitleInput?.value || '',
+          })
+          : { header: { title: headerTitleInput?.value || HEADER_DEFAULT_TITLE, subtitle: headerSubtitleInput?.value || '' } };
+        applyHeaderToDom(res.header);
+        closeHeaderModal(true);
+        showToast('Moments heading updated!');
+      } catch (err) {
+        showToast(err?.message || 'Could not update heading.', 3000);
+      } finally {
+        isSavingHeader = false;
+        if (headerSaveBtn) {
+          headerSaveBtn.disabled = false;
+          headerSaveBtn.setAttribute('aria-busy', 'false');
+          headerSaveBtn.textContent = 'Save';
+        }
+      }
+    });
 
     /* ======================================================================
        Initial Render & Delayed Auto-Scroll Start (startDelay: 100ms)

@@ -79,25 +79,41 @@
     return clean.slice(0, 3).toUpperCase() || 'GM';
   };
 
+  const sanitizeDigits = (v) => String(v || '').replace(/\D+/g, '');
+  const sanitizeRobloxUser = (v) => String(v || '').replace(/^@+/, '').replace(/[^A-Za-z0-9_]/g, '');
+  const sanitizeMinecraftTag = (v) => String(v || '').replace(/[^A-Za-z0-9_ ]/g, '');
+  const sanitizeCocTag = (v) => {
+    const body = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+    return body ? `#${body}` : '';
+  };
+
   const validateRiotId = (val) => {
     const s = String(val || '').trim();
     const parts = s.split('#');
-    if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) {
-      return 'Include Name#TAG (e.g. Natsuo#PH01).';
+    if (parts.length !== 2) {
+      return 'Format: Name#TAG (e.g. Natsuo#PH01).';
+    }
+    const name = parts[0].trim();
+    const tag = parts[1].trim();
+    if (name.length < 3 || name.length > 16) {
+      return 'Game Name must be 3–16 characters before #.';
+    }
+    if (!/^[A-Za-z0-9]{3,5}$/.test(tag)) {
+      return 'Tagline must be 3–5 letters/numbers after #.';
     }
     return '';
   };
 
-  /* 14 Popular PH Game Presets (with local normalized logos) + Custom Game Fallback */
+  /* 14 Popular PH Game Presets (with strict v2.37 limits) + Custom Game Fallback */
   const GAME_PRESETS = {
     mlbb: {
       key: 'mlbb', name: 'Mobile Legends (MLBB)', chipLabel: 'MLBB', shortCode: 'ML',
       logo: 'assets/images/games/mlbb.jpg', formatHint: 'IGN · User ID · Server ID', aliases: ['ml', 'mobile legends', 'mlbb'],
       badgeBg: '#FEF3C7', badgeFg: '#92400E', copyLabel: 'Copy ID', pairKeys: ['userId', 'serverId'],
       fields: [
-        { id: 'ign', label: 'In-Game Name (IGN)', type: 'text', required: true, maxLength: 40, placeholder: 'M&N Card' },
-        { id: 'userId', label: 'User ID', type: 'text', required: true, maxLength: 24, placeholder: '482910384' },
-        { id: 'serverId', label: 'Server / Zone ID', type: 'text', required: false, maxLength: 12, placeholder: '3029' },
+        { id: 'ign', label: 'In-Game Name (IGN)', type: 'text', required: true, minLength: 1, maxLength: 24, placeholder: 'M&N Card' },
+        { id: 'userId', label: 'User ID', type: 'text', required: true, minLength: 6, maxLength: 11, inputMode: 'numeric', pattern: '[0-9]{6,11}', sanitize: sanitizeDigits, hint: '6–11 digits', placeholder: '482910384' },
+        { id: 'serverId', label: 'Server / Zone ID', type: 'text', required: false, minLength: 4, maxLength: 5, inputMode: 'numeric', pattern: '[0-9]{4,5}', sanitize: sanitizeDigits, hint: '4–5 digits', placeholder: '3029' },
       ],
       formatDisplay: (f) => ({
         primaryMeta: f.ign || 'Player',
@@ -110,20 +126,20 @@
       logo: 'assets/images/games/roblox.jpg', formatHint: 'Display Name · @Username', aliases: ['rbx', 'robl'],
       badgeBg: '#E2E8F0', badgeFg: '#1E293B', copyLabel: 'Copy @User',
       fields: [
-        { id: 'displayName', label: 'Display Name', type: 'text', required: true, maxLength: 40, placeholder: 'Natsuo' },
-        { id: 'username', label: 'Username', type: 'text', required: true, maxLength: 40, placeholder: 'natsuo_playz', hint: 'Exact @username so friends can find you' },
+        { id: 'displayName', label: 'Display Name', type: 'text', required: true, minLength: 1, maxLength: 20, placeholder: 'Natsuo' },
+        { id: 'username', label: 'Username', type: 'text', required: true, minLength: 3, maxLength: 20, sanitize: sanitizeRobloxUser, pattern: '[A-Za-z0-9_]{3,20}', placeholder: 'natsuo_playz', hint: '3–20 chars (letters, numbers, _)' },
       ],
-      normalize: (f) => ({ ...f, username: (f.username || '').trim().replace(/^@+/, '').replace(/\s+/g, '') }),
-      formatDisplay: (f) => ({ primaryMeta: f.displayName || 'Player', highlightPill: f.username ? `@${f.username.replace(/^@+/, '')}` : '@' }),
-      getCopyValue: (f) => (f.username || '').trim().replace(/^@+/, ''),
+      normalize: (f) => ({ ...f, username: sanitizeRobloxUser(f.username || '').slice(0, 20) }),
+      formatDisplay: (f) => ({ primaryMeta: f.displayName || 'Player', highlightPill: f.username ? `@${sanitizeRobloxUser(f.username)}` : '@' }),
+      getCopyValue: (f) => sanitizeRobloxUser(f.username || '').slice(0, 20),
     },
     codm: {
       key: 'codm', name: 'Call of Duty: Mobile', chipLabel: 'CODM', shortCode: 'CODM',
       logo: 'assets/images/games/codm.jpg', formatHint: 'IGN · Player UID', aliases: ['cod', 'call of duty'],
       badgeBg: '#EBF7EE', badgeFg: '#1E7E34', copyLabel: 'Copy UID',
       fields: [
-        { id: 'ign', label: 'IGN', type: 'text', required: true, maxLength: 40, placeholder: 'M&N Card' },
-        { id: 'uid', label: 'Player UID', type: 'text', required: true, maxLength: 30, placeholder: '6948201735281' },
+        { id: 'ign', label: 'IGN', type: 'text', required: true, minLength: 1, maxLength: 20, placeholder: 'M&N Card' },
+        { id: 'uid', label: 'Player UID', type: 'text', required: true, minLength: 10, maxLength: 19, inputMode: 'numeric', pattern: '[0-9]{10,19}', sanitize: sanitizeDigits, hint: '10–19 digits', placeholder: '6948201735281' },
       ],
       formatDisplay: (f) => ({ primaryMeta: f.ign || 'Player', highlightPill: f.uid }),
       getCopyValue: (f) => f.uid,
@@ -133,8 +149,8 @@
       logo: 'assets/images/games/valorant.jpg', formatHint: 'Riot ID (Name#TAG) · Rank', aliases: ['valo', 'val'],
       badgeBg: '#FEE2E2', badgeFg: '#991B1B', copyLabel: 'Copy Riot ID',
       fields: [
-        { id: 'riotId', label: 'Riot ID (Name#TAG)', type: 'text', required: true, maxLength: 48, placeholder: 'Natsuo#PH01', validate: validateRiotId },
-        { id: 'rankRegion', label: 'Region / Rank (Optional)', type: 'text', required: false, maxLength: 40, placeholder: 'APAC • Ascendant' },
+        { id: 'riotId', label: 'Riot ID (Name#TAG)', type: 'text', required: true, minLength: 7, maxLength: 22, hint: 'Name#TAG • max 22 chars', placeholder: 'Natsuo#PH01', validate: validateRiotId },
+        { id: 'rankRegion', label: 'Region / Rank (Optional)', type: 'text', required: false, maxLength: 30, placeholder: 'APAC • Ascendant' },
       ],
       formatDisplay: (f) => ({ primaryMeta: f.rankRegion || 'Riot ID', highlightPill: f.riotId }),
       getCopyValue: (f) => f.riotId,
@@ -144,7 +160,7 @@
       logo: 'assets/images/games/wildrift.jpg', formatHint: 'Riot ID · Main Role', aliases: ['lol', 'wr', 'wild rift', 'league'],
       badgeBg: '#DBEAFE', badgeFg: '#1E40AF', copyLabel: 'Copy Riot ID',
       fields: [
-        { id: 'riotId', label: 'Riot ID (Name#TAG)', type: 'text', required: true, maxLength: 48, placeholder: 'Natsuo#2026', validate: validateRiotId },
+        { id: 'riotId', label: 'Riot ID (Name#TAG)', type: 'text', required: true, minLength: 7, maxLength: 22, hint: 'Name#TAG • max 22 chars', placeholder: 'Natsuo#2026', validate: validateRiotId },
         { id: 'role', label: 'Main Role (Optional)', type: 'select', required: false, options: ['', 'Baron', 'Jungle', 'Mid', 'Dragon', 'Support'] },
       ],
       formatDisplay: (f) => ({ primaryMeta: f.role || 'Riot ID', highlightPill: f.riotId }),
@@ -155,8 +171,8 @@
       logo: 'assets/images/games/genshin.jpg', formatHint: 'IGN · UID · Server', aliases: ['gi', 'genshin'],
       badgeBg: '#EEF2FF', badgeFg: '#3730A3', copyLabel: 'Copy UID',
       fields: [
-        { id: 'ign', label: 'In-Game Name', type: 'text', required: true, maxLength: 40, placeholder: 'Traveler' },
-        { id: 'uid', label: 'UID', type: 'text', required: true, maxLength: 20, placeholder: '812345678' },
+        { id: 'ign', label: 'In-Game Name', type: 'text', required: true, minLength: 1, maxLength: 20, placeholder: 'Traveler' },
+        { id: 'uid', label: 'UID', type: 'text', required: true, minLength: 9, maxLength: 10, inputMode: 'numeric', pattern: '[0-9]{9,10}', sanitize: sanitizeDigits, hint: '9–10 digits', placeholder: '812345678' },
         { id: 'server', label: 'Server', type: 'select', required: true, defaultValue: 'Asia', options: ['Asia', 'America', 'Europe', 'TW, HK, MO'] },
       ],
       formatDisplay: (f) => ({ primaryMeta: `${f.ign || 'Traveler'} • ${f.server || 'Asia'}`, highlightPill: f.uid }),
@@ -167,8 +183,8 @@
       logo: 'assets/images/games/hsr.jpg', formatHint: 'Trailblazer · UID · Server', aliases: ['honkai', 'star rail', 'hsr'],
       badgeBg: '#EDE9FE', badgeFg: '#5B21B6', copyLabel: 'Copy UID',
       fields: [
-        { id: 'ign', label: 'Trailblazer Name', type: 'text', required: true, maxLength: 40, placeholder: 'Stelle' },
-        { id: 'uid', label: 'UID', type: 'text', required: true, maxLength: 20, placeholder: '801234567' },
+        { id: 'ign', label: 'Trailblazer Name', type: 'text', required: true, minLength: 1, maxLength: 20, placeholder: 'Stelle' },
+        { id: 'uid', label: 'UID', type: 'text', required: true, minLength: 9, maxLength: 10, inputMode: 'numeric', pattern: '[0-9]{9,10}', sanitize: sanitizeDigits, hint: '9–10 digits', placeholder: '801234567' },
         { id: 'server', label: 'Server', type: 'select', required: true, defaultValue: 'Asia', options: ['Asia', 'America', 'Europe', 'TW, HK, MO'] },
       ],
       formatDisplay: (f) => ({ primaryMeta: `${f.ign || 'Trailblazer'} • ${f.server || 'Asia'}`, highlightPill: f.uid }),
@@ -179,8 +195,8 @@
       logo: 'assets/images/games/wuwa.jpg', formatHint: 'Rover · UID · Server', aliases: ['wuwa', 'wuthering'],
       badgeBg: '#ECFEFF', badgeFg: '#155E75', copyLabel: 'Copy UID',
       fields: [
-        { id: 'ign', label: 'Rover Name', type: 'text', required: true, maxLength: 40, placeholder: 'Rover' },
-        { id: 'uid', label: 'UID', type: 'text', required: true, maxLength: 20, placeholder: '901234567' },
+        { id: 'ign', label: 'Rover Name', type: 'text', required: true, minLength: 1, maxLength: 20, placeholder: 'Rover' },
+        { id: 'uid', label: 'UID', type: 'text', required: true, minLength: 9, maxLength: 10, inputMode: 'numeric', pattern: '[0-9]{9,10}', sanitize: sanitizeDigits, hint: '9–10 digits', placeholder: '901234567' },
         { id: 'server', label: 'Server', type: 'select', required: true, defaultValue: 'SEA', options: ['SEA', 'Asia', 'America', 'Europe'] },
       ],
       formatDisplay: (f) => ({ primaryMeta: `${f.ign || 'Rover'} • ${f.server || 'SEA'}`, highlightPill: f.uid }),
@@ -191,8 +207,8 @@
       logo: 'assets/images/games/hok.jpg', formatHint: 'IGN · Player ID', aliases: ['hok', 'honor'],
       badgeBg: '#FFEDD5', badgeFg: '#9A3412', copyLabel: 'Copy ID',
       fields: [
-        { id: 'ign', label: 'IGN', type: 'text', required: true, maxLength: 40, placeholder: 'Natsuo' },
-        { id: 'playerId', label: 'Player ID', type: 'text', required: true, maxLength: 24, placeholder: '90482173' },
+        { id: 'ign', label: 'IGN', type: 'text', required: true, minLength: 1, maxLength: 20, placeholder: 'Natsuo' },
+        { id: 'playerId', label: 'Player ID', type: 'text', required: true, minLength: 6, maxLength: 18, inputMode: 'numeric', pattern: '[0-9]{6,18}', sanitize: sanitizeDigits, hint: '6–18 digits', placeholder: '90482173' },
       ],
       formatDisplay: (f) => ({ primaryMeta: f.ign || 'Player', highlightPill: f.playerId }),
       getCopyValue: (f) => f.playerId,
@@ -202,8 +218,8 @@
       logo: 'assets/images/games/pubgm.jpg', formatHint: 'IGN · Player UID', aliases: ['pubg', 'pubgm'],
       badgeBg: '#FEF9C3', badgeFg: '#854D0E', copyLabel: 'Copy UID',
       fields: [
-        { id: 'ign', label: 'IGN', type: 'text', required: true, maxLength: 40, placeholder: 'NatsuoPH' },
-        { id: 'uid', label: 'Player UID', type: 'text', required: true, maxLength: 24, placeholder: '5192837461' },
+        { id: 'ign', label: 'IGN', type: 'text', required: true, minLength: 1, maxLength: 20, placeholder: 'NatsuoPH' },
+        { id: 'uid', label: 'Player UID', type: 'text', required: true, minLength: 7, maxLength: 12, inputMode: 'numeric', pattern: '[0-9]{7,12}', sanitize: sanitizeDigits, hint: '7–12 digits', placeholder: '5192837461' },
       ],
       formatDisplay: (f) => ({ primaryMeta: f.ign || 'Player', highlightPill: f.uid }),
       getCopyValue: (f) => f.uid,
@@ -213,8 +229,8 @@
       logo: 'assets/images/games/freefire.jpg', formatHint: 'IGN · Player UID', aliases: ['ff', 'free fire', 'freefire'],
       badgeBg: '#FCE7F3', badgeFg: '#9D174D', copyLabel: 'Copy UID',
       fields: [
-        { id: 'ign', label: 'IGN', type: 'text', required: true, maxLength: 40, placeholder: 'Natsuo' },
-        { id: 'uid', label: 'Player UID', type: 'text', required: true, maxLength: 24, placeholder: '2847193051' },
+        { id: 'ign', label: 'IGN', type: 'text', required: true, minLength: 1, maxLength: 20, placeholder: 'Natsuo' },
+        { id: 'uid', label: 'Player UID', type: 'text', required: true, minLength: 7, maxLength: 12, inputMode: 'numeric', pattern: '[0-9]{7,12}', sanitize: sanitizeDigits, hint: '7–12 digits', placeholder: '2847193051' },
       ],
       formatDisplay: (f) => ({ primaryMeta: f.ign || 'Player', highlightPill: f.uid }),
       getCopyValue: (f) => f.uid,
@@ -224,7 +240,7 @@
       logo: 'assets/images/games/minecraft.jpg', formatHint: 'Gamertag · Edition', aliases: ['mc', 'minecraft'],
       badgeBg: '#DCFCE7', badgeFg: '#166534', copyLabel: 'Copy Tag',
       fields: [
-        { id: 'gamertag', label: 'Gamertag / Username', type: 'text', required: true, maxLength: 40, placeholder: 'NatsuoCraft' },
+        { id: 'gamertag', label: 'Gamertag / Username', type: 'text', required: true, minLength: 3, maxLength: 16, sanitize: sanitizeMinecraftTag, hint: '3–16 chars', placeholder: 'NatsuoCraft' },
         { id: 'edition', label: 'Edition', type: 'select', required: true, defaultValue: 'Bedrock', options: ['Bedrock', 'Java'] },
       ],
       formatDisplay: (f) => ({ primaryMeta: `${f.edition || 'Bedrock'} Edition`, highlightPill: f.gamertag }),
@@ -235,8 +251,8 @@
       logo: 'assets/images/games/steam.jpg', formatHint: 'Persona · Friend Code', aliases: ['dota', 'steam', 'dota2'],
       badgeBg: '#E0E7FF', badgeFg: '#1E3A8A', copyLabel: 'Copy Code',
       fields: [
-        { id: 'persona', label: 'Persona Name', type: 'text', required: true, maxLength: 40, placeholder: 'Natsuo' },
-        { id: 'friendCode', label: 'Friend Code', type: 'text', required: true, maxLength: 24, placeholder: '109283746' },
+        { id: 'persona', label: 'Persona Name', type: 'text', required: true, minLength: 1, maxLength: 32, placeholder: 'Natsuo' },
+        { id: 'friendCode', label: 'Friend Code', type: 'text', required: true, minLength: 6, maxLength: 10, inputMode: 'numeric', pattern: '[0-9]{6,10}', sanitize: sanitizeDigits, hint: '6–10 digits', placeholder: '109283746' },
       ],
       formatDisplay: (f) => ({ primaryMeta: f.persona || 'Player', highlightPill: f.friendCode }),
       getCopyValue: (f) => f.friendCode,
@@ -246,30 +262,28 @@
       logo: 'assets/images/games/coc.jpg', formatHint: 'Village · #Player Tag', aliases: ['coc', 'clash'],
       badgeBg: '#F3E8FF', badgeFg: '#6B21A8', copyLabel: 'Copy Tag',
       fields: [
-        { id: 'village', label: 'Village Name', type: 'text', required: true, maxLength: 40, placeholder: 'Natsuo Base' },
-        { id: 'playerTag', label: 'Player Tag', type: 'text', required: true, maxLength: 24, placeholder: '#2PP09Q8L' },
+        { id: 'village', label: 'Village Name', type: 'text', required: true, minLength: 1, maxLength: 20, placeholder: 'Natsuo Base' },
+        { id: 'playerTag', label: 'Player Tag', type: 'text', required: true, minLength: 5, maxLength: 11, sanitize: sanitizeCocTag, hint: '#TAG, max 10', placeholder: '#2PP09Q8L', validate: (val) => {
+          const body = String(val || '').replace(/^#+/, '');
+          if (body.length < 4 || body.length > 10) return 'Enter 4–10 characters after #.';
+          return '';
+        } },
       ],
-      normalize: (f) => {
-        const tag = (f.playerTag || '').trim().replace(/^#+/, '').toUpperCase();
-        return { ...f, playerTag: tag ? `#${tag}` : '' };
-      },
+      normalize: (f) => ({ ...f, playerTag: sanitizeCocTag(f.playerTag || '') }),
       formatDisplay: (f) => {
-        const tag = (f.playerTag || '').trim().replace(/^#+/, '').toUpperCase();
-        return { primaryMeta: f.village || 'Village', highlightPill: tag ? `#${tag}` : '#TAG' };
+        const tag = sanitizeCocTag(f.playerTag || '');
+        return { primaryMeta: f.village || 'Village', highlightPill: tag || '#TAG' };
       },
-      getCopyValue: (f) => {
-        const tag = (f.playerTag || '').trim().replace(/^#+/, '').toUpperCase();
-        return tag ? `#${tag}` : '';
-      },
+      getCopyValue: (f) => sanitizeCocTag(f.playerTag || ''),
     },
     custom: {
       key: 'custom', name: 'Other / Custom Game', chipLabel: 'Other', shortCode: 'GM',
       logo: null, formatHint: 'Custom Game · IGN · ID', aliases: ['other', 'custom'],
       badgeBg: '#F3EFE9', badgeFg: '#1A1A1A', copyLabel: 'Copy ID',
       fields: [
-        { id: 'customGameName', label: 'Game Name', type: 'text', required: true, maxLength: 50, placeholder: 'e.g. Rules of Survival, Farlight 84' },
-        { id: 'accountName', label: 'Account / IGN', type: 'text', required: true, maxLength: 40, placeholder: 'Your IGN' },
-        { id: 'idValue', label: 'ID / Username / Tag', type: 'text', required: true, maxLength: 50, placeholder: '123456789' },
+        { id: 'customGameName', label: 'Game Name', type: 'text', required: true, minLength: 1, maxLength: 30, placeholder: 'e.g. Rules of Survival' },
+        { id: 'accountName', label: 'Account / IGN', type: 'text', required: true, minLength: 1, maxLength: 24, placeholder: 'Your IGN' },
+        { id: 'idValue', label: 'ID / Username / Tag', type: 'text', required: true, minLength: 1, maxLength: 24, placeholder: '123456789' },
       ],
       formatDisplay: (f) => ({ primaryMeta: f.accountName || 'Player', highlightPill: f.idValue }),
       getCopyValue: (f) => f.idValue,
@@ -543,11 +557,23 @@
       wrap.className = 'form-field';
 
       const inputId = `game-dyn-${field.id}`;
+      const labelRow = document.createElement('div');
+      labelRow.className = 'game-field-label-row';
+
       const label = document.createElement('label');
       label.className = 'form-label';
       label.setAttribute('for', inputId);
       label.textContent = field.label;
-      wrap.appendChild(label);
+      labelRow.appendChild(label);
+
+      let counterEl = null;
+      if (field.type !== 'select' && field.maxLength) {
+        counterEl = document.createElement('span');
+        counterEl.className = 'game-field-counter';
+        counterEl.setAttribute('aria-live', 'polite');
+        labelRow.appendChild(counterEl);
+      }
+      wrap.appendChild(labelRow);
 
       let control;
       if (field.type === 'select') {
@@ -566,12 +592,31 @@
         control.className = 'form-input';
         control.placeholder = field.placeholder || '';
         control.maxLength = field.maxLength || 50;
+        if (field.inputMode) control.setAttribute('inputmode', field.inputMode);
+        if (field.pattern) control.setAttribute('pattern', field.pattern);
         control.autocomplete = 'off';
-        control.value = initialVal || '';
+        const seeded = typeof field.sanitize === 'function'
+          ? field.sanitize(initialVal || '')
+          : String(initialVal || '');
+        control.value = seeded.slice(0, control.maxLength);
       }
       control.id = inputId;
       control.required = Boolean(field.required);
       wrap.appendChild(control);
+
+      const syncCounter = (pulse = false) => {
+        if (!counterEl || !field.maxLength) return;
+        const len = control.value.length;
+        counterEl.textContent = `${len}/${field.maxLength}`;
+        const atLimit = len >= field.maxLength;
+        counterEl.classList.toggle('is-at-limit', atLimit);
+        if (pulse && atLimit) {
+          counterEl.classList.remove('is-pulsing');
+          void counterEl.offsetWidth;
+          counterEl.classList.add('is-pulsing');
+        }
+      };
+      syncCounter(false);
 
       if (field.hint) {
         const hint = document.createElement('p');
@@ -585,7 +630,36 @@
       errEl.setAttribute('aria-live', 'polite');
       wrap.appendChild(errEl);
 
+      const applySanitizedValue = (rawVal, wasTruncated = false) => {
+        if (field.type === 'select') return;
+        let next = typeof field.sanitize === 'function' ? field.sanitize(rawVal) : rawVal;
+        const max = field.maxLength || 50;
+        let hitLimit = wasTruncated;
+        if (next.length > max) {
+          next = next.slice(0, max);
+          hitLimit = true;
+        }
+        if (control.value !== next) {
+          control.value = next;
+        }
+        syncCounter(hitLimit || next.length >= max);
+      };
+
       control.addEventListener('input', () => {
+        applySanitizedValue(control.value, false);
+        control.removeAttribute('aria-invalid');
+        errEl.textContent = '';
+        updatePreviewStrip();
+      });
+      control.addEventListener('paste', (e) => {
+        if (field.type === 'select') return;
+        const pasted = e.clipboardData?.getData('text');
+        if (typeof pasted !== 'string') return;
+        e.preventDefault();
+        const start = control.selectionStart ?? control.value.length;
+        const end = control.selectionEnd ?? control.value.length;
+        const merged = control.value.slice(0, start) + pasted + control.value.slice(end);
+        applySanitizedValue(merged, merged.length > (field.maxLength || 50));
         control.removeAttribute('aria-invalid');
         errEl.textContent = '';
         updatePreviewStrip();
@@ -770,11 +844,20 @@
       backdropEl?.classList.add('is-open');
       syncBodyScrollLock();
 
+      window.requestAnimationFrame(() => {
+        gameChipScrollCtrl?.update?.();
+      });
+
       window.setTimeout(() => {
         const firstInput = Object.values(currentFieldEls)[0];
         firstInput?.focus({ preventScroll: true });
       }, reducedMotionQuery.matches ? 0 : 80);
     };
+
+    const quickChipsWrapEl = quickChipsEl?.closest('.game-quick-chips-wrap') || null;
+    const gameChipScrollCtrl = window.enableHorizontalChipScroll
+      ? window.enableHorizontalChipScroll(quickChipsEl, quickChipsWrapEl)
+      : null;
 
     const moveGame = async (id, delta) => {
       const idx = games.findIndex((g) => g.id === id);
@@ -1066,6 +1149,12 @@
         let msg = '';
         if (field.required && !val) {
           msg = `Please enter ${field.label}.`;
+        } else if (val && field.minLength && val.length < field.minLength) {
+          msg = field.inputMode === 'numeric'
+            ? `Enter at least ${field.minLength} digits.`
+            : `Enter at least ${field.minLength} characters.`;
+        } else if (val && field.maxLength && val.length > field.maxLength) {
+          msg = `Maximum ${field.maxLength} characters allowed.`;
         } else if (val && typeof field.validate === 'function') {
           msg = field.validate(val) || '';
         }
