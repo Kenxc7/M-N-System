@@ -11012,14 +11012,15 @@ body[data-mode="view"] .moments-title-edit-btn {
   border-top-color: rgba(255, 255, 255, 0.12);
 }
 
-/* Bottom Row: Live Inline Stats (Middot Separated) + Compact Edit Pill */
+/* Bottom Row: Option 1 Interactive Micro-Glass Pills + Compact Edit Pill */
 .hero-bottom-row {
   position: relative;
   z-index: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
   padding: 12px 24px 16px;
   min-width: 0;
 }
@@ -11027,8 +11028,8 @@ body[data-mode="view"] .moments-title-edit-btn {
 .hero-card .hero-stats {
   display: flex;
   align-items: center;
-  flex-wrap: nowrap;
-  gap: 0;
+  flex-wrap: wrap;
+  gap: 6px 8px;
   margin: 0;
   min-width: 0;
 }
@@ -11039,55 +11040,172 @@ body[data-mode="view"] .moments-title-edit-btn {
   display: inline-flex;
   flex-direction: row;
   align-items: center;
-  gap: 4px;
-  min-height: 28px;
-  height: 28px;
-  padding: 0;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  gap: 6px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  background: rgba(var(--hero-wash-rgb), 0.72);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 6px rgba(0, 0, 0, 0.04);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--text-main);
+  font-size: 0.8rem;
+  line-height: 1;
   white-space: nowrap;
+  transition: transform 0.16s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.hero-card .hero-stat-pill:hover,
-.hero-card .hero-stat-pill[aria-pressed="true"] {
-  background: transparent;
-  border: none;
+[data-theme="midnight-velvet"] .hero-card .hero-stat-readonly,
+[data-theme="midnight-velvet"] .hero-card .hero-stat-pill {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 8px rgba(0, 0, 0, 0.22);
 }
 
-.hero-card .hero-stat-pill[aria-pressed="true"] .hero-stat-value,
-.hero-card .hero-stat-pill[aria-pressed="true"] .hero-stat-label {
-  color: var(--accent-warm-text);
+.hero-card .hero-stat-readonly {
+  cursor: default;
 }
 
+.hero-card .hero-stat-pill {
+  cursor: pointer;
+}
+
+/* Remove middot separators between sculpted micro-glass pills */
 .hero-card .hero-stat-pill + .hero-stat-pill::before,
 .hero-card .hero-stat-readonly + .hero-stat-pill::before {
-  content: "·";
+  content: none;
+  margin: 0;
+}
+
+.hero-card .hero-stat-icon {
+  display: block;
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
   color: var(--text-muted);
-  opacity: 0.65;
-  margin: 0 7px;
-  font-size: 0.85rem;
-  font-weight: 700;
+  transition: color 0.18s ease, fill 0.18s ease, stroke 0.18s ease;
 }
 
 .hero-card .hero-stat-value {
-  font-size: 0.98rem;
+  font-size: 0.8rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;
   color: var(--text-main);
-  text-shadow: 0 1px 10px rgba(var(--hero-wash-rgb), 0.72);
+  text-shadow: none;
 }
 
 .hero-card .hero-stat-label {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 500;
   line-height: 1;
   color: var(--text-muted);
-  text-shadow: 0 1px 10px rgba(var(--hero-wash-rgb), 0.72);
+  opacity: 0.85;
+  text-shadow: none;
+}
+
+.hero-card .hero-stat__delta {
+  position: static;
+  margin-left: 1px;
+  padding: 2px 5px;
+  border-radius: 9999px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--accent-warm-soft);
+  color: var(--accent-warm-text);
+  transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-card .hero-stat-pill:hover {
+    transform: translateY(-1px);
+    background: rgba(var(--hero-wash-rgb), 0.90);
+    border-color: rgba(0, 0, 0, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 4px 10px rgba(0, 0, 0, 0.07);
+  }
+
+  [data-theme="midnight-velvet"] .hero-card .hero-stat-pill:hover {
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 12px rgba(0, 0, 0, 0.30);
+  }
+}
+
+.hero-card .hero-stat-pill:active {
+  transform: scale(0.97);
+}
+
+.hero-card .hero-stat-pill:focus-visible {
+  outline: 2px solid var(--accent-warm);
+  outline-offset: 2px;
+}
+
+/* Active State: Followers (warm bronze/accent glass wash) */
+.hero-card .hero-stat-pill--follow[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent-warm) 14%, transparent);
+  border-color: color-mix(in srgb, var(--accent-warm) 42%, transparent);
+}
+
+.hero-card .hero-stat-pill--follow[aria-pressed="true"] .hero-stat-icon,
+.hero-card .hero-stat-pill--follow[aria-pressed="true"] .hero-stat-value,
+.hero-card .hero-stat-pill--follow[aria-pressed="true"] .hero-stat-label {
+  color: var(--accent-warm-text);
+}
+
+.hero-card .hero-stat-pill--follow .icon-follow-check {
+  display: none;
+}
+
+.hero-card .hero-stat-pill--follow[aria-pressed="true"] .icon-follow-add {
+  display: none;
+}
+
+.hero-card .hero-stat-pill--follow[aria-pressed="true"] .icon-follow-check {
+  display: block;
+}
+
+/* Active State: Likes (soft rose-blush glass wash + filled heart pop) */
+.hero-card .hero-stat-pill--like[aria-pressed="true"] {
+  background: rgba(244, 63, 94, 0.10);
+  border-color: rgba(244, 63, 94, 0.36);
+}
+
+.hero-card .hero-stat-pill--like[aria-pressed="true"] .icon-stat-heart {
+  fill: #E11D48;
+  stroke: #E11D48;
+}
+
+.hero-card .hero-stat-pill--like[aria-pressed="true"] .hero-stat-value,
+.hero-card .hero-stat-pill--like[aria-pressed="true"] .hero-stat-label {
+  color: #BE123C;
+}
+
+[data-theme="midnight-velvet"] .hero-card .hero-stat-pill--like[aria-pressed="true"] {
+  background: rgba(251, 113, 133, 0.15);
+  border-color: rgba(251, 113, 133, 0.42);
+}
+
+[data-theme="midnight-velvet"] .hero-card .hero-stat-pill--like[aria-pressed="true"] .icon-stat-heart {
+  fill: #FB7185;
+  stroke: #FB7185;
+}
+
+[data-theme="midnight-velvet"] .hero-card .hero-stat-pill--like[aria-pressed="true"] .hero-stat-value,
+[data-theme="midnight-velvet"] .hero-card .hero-stat-pill--like[aria-pressed="true"] .hero-stat-label {
+  color: #FECDD3;
+}
+
+@keyframes mnHeroLikePop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+.hero-card .hero-stat-pill--like.is-popping .icon-stat-heart {
+  animation: mnHeroLikePop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero-card .edit-profile-btn {
@@ -11190,24 +11308,28 @@ body[data-mode="view"] .moments-title-edit-btn {
     gap: 8px;
   }
 
+  .hero-card .hero-stats {
+    gap: 6px;
+  }
+
+  .hero-card .hero-stat-readonly,
+  .hero-card .hero-stat-pill {
+    height: 30px;
+    min-height: 30px;
+    padding: 0 9px;
+    gap: 4px;
+    font-size: 0.74rem;
+  }
+
+  .hero-card .hero-stat-value,
+  .hero-card .hero-stat-label {
+    font-size: 0.74rem;
+  }
+
   .hero-card .hero-stat-pill::after {
     content: "";
     position: absolute;
-    inset: -8px -2px;
-  }
-
-  .hero-card .hero-stat-pill + .hero-stat-pill::before,
-  .hero-card .hero-stat-readonly + .hero-stat-pill::before {
-    margin: 0 5px;
-    font-size: 0.78rem;
-  }
-
-  .hero-card .hero-stat-value {
-    font-size: 0.9rem;
-  }
-
-  .hero-card .hero-stat-label {
-    font-size: 0.75rem;
+    inset: -7px -2px;
   }
 
   .hero-card .edit-profile-btn::after {
@@ -11217,22 +11339,31 @@ body[data-mode="view"] .moments-title-edit-btn {
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 380px) {
   .hero-card .avatar-frame {
     width: 68px;
     height: 68px;
   }
 
-  .hero-card .hero-stat-pill + .hero-stat-pill::before,
-  .hero-card .hero-stat-readonly + .hero-stat-pill::before {
-    margin: 0 4px;
+  .hero-card .hero-stat-readonly,
+  .hero-card .hero-stat-pill {
+    padding: 0 8px;
+    font-size: 0.71rem;
   }
 
-  .hero-card .hero-stat-value {
-    font-size: 0.84rem;
-  }
-
+  .hero-card .hero-stat-value,
   .hero-card .hero-stat-label {
     font-size: 0.71rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-card .hero-stat-pill,
+  .hero-card .hero-stat-pill:hover,
+  .hero-card .hero-stat-pill:active,
+  .hero-card .hero-stat-pill--like.is-popping .icon-stat-heart {
+    transition: none;
+    transform: none;
+    animation: none;
   }
 }

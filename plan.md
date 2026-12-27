@@ -9,6 +9,12 @@
 
 ---
 
+## v2.38.1 Patch — Interactive Micro-Glass Hero Stat Pills
+
+- **Hero Card Stats Row (`#home` / `.hero-stats`) (`index.html`, `css/style.css`):** Upgraded `Visits`, `Followers`, and `Likes` from middot-separated plain text into 3 theme-aware rounded micro-glass pills with inline `13×13px` SVGs (`eye`, `user-plus`/`user-check`, outline/`filled` rose `heart` pop), calm read-only `Visits` surface + `+1` delta hook, tactile hover lift/press states, distinct bronze/rose `aria-pressed="true"` glass washes across all 4 themes, `>= 44px` mobile hit areas via `::after`, and responsive wrap safety down to `360px`. `js/stats.js` and all other sections unchanged.
+
+---
+
 ## v2.38 Changelog — Compact Hero Card Redesign & Removed Duplicate Player Bar
 
 - **Hero Card (`#home`) Strictly Scoped Redesign (`index.html`, `css/style.css`, `js/main.js`):** Removed the duplicate `NOW PLAYING` bar (`.hero-player-wrap` / `.hero-player`) and its unused CSS rules while keeping the `Flow's note` music player (`js/music.js`) intact and null-safe. Scaled Hero typography smaller/cleaner, kept the full-bleed feathered banner with `Change` pill top-right, right circular avatar + camera badge, added a theme-aware hairline `.hero-divider`, and moved live `Visits · Followers · Likes` inline beside the compact `Edit` pill in `.hero-bottom-row` across all 4 themes (`data-mode="view"` gating preserved).

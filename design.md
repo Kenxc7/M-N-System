@@ -7,6 +7,12 @@
 
 ---
 
+## v2.38.1 Patch — Option 1 Interactive Micro-Glass Hero Stat Pills
+
+- **Sculpted Stat Capsules (`#home` / `.hero-bottom-row`):** Replaced middot separators with 3 single-line frosted pearl/obsidian glass pills (`32px` desktop / `30px` mobile, `>= 44px` mobile tap target via `::after`), inline `13px` SVGs, calm read-only `Visits` pill, warm accent `Followers` active tint + check icon swap, soft rose `Likes` active tint + `scale(1 → 1.22 → 1)` heart pop, and `prefers-reduced-motion` static fallback across all 4 themes.
+
+---
+
 ## v2.38 Changelog — Compact Hero Card Redesign (`#home`)
 
 - **Sleek Player-Free Hero Layout:** Removed the duplicate `NOW PLAYING` liquid glass bar from inside `#home` (leaving `Flow's note` player untouched), refined display name/handle scaling (`clamp(1.25rem, 5vw, 1.55rem)` mobile / `clamp(1.5rem, 2.6vw, 1.85rem)` desktop), simplified top-right frosted `Change` pill, paired circular avatar (`72px` mobile / `100px` desktop) with camera badge, added subtle hairline `.hero-divider`, and placed middot-separated `Visits · Followers · Likes` inline beside the compact frosted `Edit` pill across all 4 themes.
