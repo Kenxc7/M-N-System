@@ -341,7 +341,7 @@
         }
         controlsWrap?.classList.toggle('is-busy', busy);
         if (changeLabel) {
-          changeLabel.textContent = busy ? 'Saving...' : 'Change Banner';
+          changeLabel.textContent = busy ? 'Saving...' : 'Change';
         }
       };
 

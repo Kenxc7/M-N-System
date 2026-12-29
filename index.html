@@ -265,7 +265,7 @@
   <script src="js/theme.js" defer></script>
 </head>
 
-<body>
+<body data-profile-type="personal">
   <!-- v2.13 Branded Breathing Aura Loading Curtain -->
   <div id="mn-curtain" class="mn-curtain" role="status" aria-live="polite" aria-label="Loading M&amp;N Card">
     <span class="mn-curtain__orb" aria-hidden="true"></span>
@@ -588,8 +588,77 @@
       </div>
     </section>
 
+    <!-- v2.41 Business Profile Info Card (hidden in Personal Mode) -->
+    <section id="business-info" class="card biz-info-card biz-only" aria-labelledby="biz-info-heading">
+      <div class="biz-info-header">
+        <div class="biz-info-copy">
+          <div class="biz-info-title-row">
+            <h2 id="biz-info-heading" class="section-heading">Business Profile</h2>
+            <span id="biz-category-pill" class="biz-category-pill" hidden></span>
+          </div>
+          <p id="biz-tagline" class="section-subtitle" hidden></p>
+        </div>
+        <div class="biz-controls-inline" data-role="business-controls">
+          <button type="button" id="open-biz-info-btn" class="btn btn-secondary biz-edit-btn"
+            aria-label="Edit business details" aria-haspopup="dialog" aria-controls="business-modal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+            <span>Edit</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="biz-meta-chips" class="biz-meta-chips" hidden></div>
+
+      <div id="biz-quick-actions" class="biz-quick-actions" hidden>
+        <a id="biz-primary-cta" class="btn btn-primary biz-primary-cta" href="#" target="_blank"
+          rel="noopener noreferrer" hidden>
+          <span>Book / Inquire</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a id="biz-call-cta" class="btn btn-secondary biz-secondary-cta" href="#" hidden>Call</a>
+        <a id="biz-email-cta" class="btn btn-secondary biz-secondary-cta" href="#" hidden>Email</a>
+        <a id="biz-web-cta" class="btn btn-secondary biz-secondary-cta" href="#" target="_blank"
+          rel="noopener noreferrer" hidden>Website</a>
+      </div>
+    </section>
+
+    <!-- v2.41.1 Business Mode: Services & Price List Bento Card (hidden in Personal Mode) -->
+    <section id="business-services" class="card biz-services-card biz-only" aria-labelledby="biz-services-title">
+      <div class="biz-section-header">
+        <div class="biz-section-heading-group">
+          <div class="biz-services-title-row">
+            <h2 id="biz-services-title" class="biz-services-eyebrow">Services &amp; Price List</h2>
+            <span id="biz-services-count" class="biz-count-pill">0</span>
+          </div>
+        </div>
+        <div class="biz-controls-inline" data-role="business-controls">
+          <button type="button" id="open-biz-services-btn" class="btn btn-secondary biz-edit-btn"
+            aria-label="Edit services and price list" aria-haspopup="dialog" aria-controls="business-modal">
+            <span id="biz-services-edit-label">+ Add</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="biz-services-cats" class="biz-services-cats" role="tablist" aria-label="Filter services by category" hidden></div>
+
+      <div id="biz-services-list" class="biz-service-list"></div>
+
+      <button type="button" id="biz-services-toggle" class="biz-collapse-btn" aria-expanded="false" hidden>
+        View all services
+      </button>
+
+      <div id="biz-services-empty" class="biz-empty-state" data-role="business-controls" hidden>
+        <p class="biz-empty-state__text">Showcase your rates, packages, or menu items.</p>
+        <button type="button" id="empty-add-service-btn" class="btn btn-primary">+ Add Service or Price Item</button>
+      </div>
+    </section>
+
     <!-- ROW 2: Equal-Height 2-Column Split (Desktop 1.38fr / 1fr) -->
-    <div class="bento-grid">
+    <div class="bento-grid" data-personal-only="true">
       <!-- Left: "Flow's note" -->
       <article id="about" class="card note-card" aria-labelledby="note-heading">
         <div class="note-top">
@@ -1020,7 +1089,7 @@
     </div>
 
     <!-- v2.35 Mobile Slim Dark Music Strip Mount Slot (moved cleanly across 768px) -->
-    <div id="flow-player-mobile-slot" class="flow-player-mobile-slot" hidden></div>
+    <div id="flow-player-mobile-slot" class="flow-player-mobile-slot" data-personal-only="true" hidden></div>
 
     <!-- ROW 3: Full-Width "My Socials & Links" Card -->
     <section id="socials" class="card socials-card" aria-labelledby="socials-heading">
@@ -1264,7 +1333,7 @@
     </section>
 
     <!-- ROW 5: Full-Width "Game IDs & Accounts" Card -->
-    <section id="games" class="card games-card" aria-labelledby="games-heading">
+    <section id="games" class="card games-card" data-personal-only="true" aria-labelledby="games-heading">
       <div class="games-header">
         <div>
           <h2 id="games-heading" class="section-heading">Game IDs &amp; Accounts</h2>
@@ -1351,6 +1420,40 @@
             </div>
           </div>
         </form>
+      </div>
+    </section>
+
+    <!-- v2.41 Business Mode: Payment & QR Card (hidden in Personal Mode) -->
+    <section id="business-payments" class="card biz-payments-card biz-only" aria-labelledby="biz-payments-heading">
+      <div class="biz-section-header">
+        <div>
+          <h2 id="biz-payments-heading" class="section-heading">Payment &amp; QR</h2>
+          <p class="section-subtitle">Tap to copy account details or scan to pay</p>
+        </div>
+        <div class="biz-controls-inline" data-role="business-controls">
+          <button type="button" id="open-biz-payments-btn" class="btn btn-secondary biz-edit-btn"
+            aria-label="Edit payment methods and QR" aria-haspopup="dialog" aria-controls="business-modal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+            <span>Edit</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="biz-payments-layout" class="biz-payments-layout" hidden>
+        <div id="biz-payments-list" class="biz-payments-list"></div>
+        <div id="biz-qr-card" class="biz-qr-card" hidden>
+          <img id="biz-qr-img" class="biz-qr-img" src="" alt="Payment QR code" loading="lazy" decoding="async">
+          <span class="biz-qr-caption">Scan to Pay</span>
+        </div>
+      </div>
+
+      <div id="biz-payments-empty" class="biz-empty-state" data-role="business-controls" hidden>
+        <p class="biz-empty-state__text">Add GCash, Maya, bank accounts, or a payment QR code.</p>
+        <button type="button" id="empty-add-payment-btn" class="btn btn-primary">+ Add Payment Method</button>
       </div>
     </section>
 
@@ -1541,6 +1644,183 @@
         </div>
       </div>
     </form>
+  </div>
+
+  <!-- Business Profile 3-Tab Editor Modal (v2.41 + v2.41.1 — Static Same-Root Sibling) -->
+  <div id="business-backdrop" class="dialog-backdrop business-backdrop" hidden></div>
+  <div id="business-modal" class="business-modal" role="dialog" aria-modal="true"
+    aria-labelledby="business-modal-title" hidden>
+    <div class="business-modal__handle" aria-hidden="true"></div>
+    <div class="dialog-header business-modal__header">
+      <h2 id="business-modal-title" class="dialog-title">Manage Business Card</h2>
+      <button type="button" id="close-business-modal-btn" class="dialog-close-btn"
+        aria-label="Close business editor">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="biz-tab-bar" role="tablist" aria-label="Business editor sections">
+      <button type="button" id="biz-tab-info" class="biz-tab-btn is-active" role="tab" aria-selected="true"
+        aria-controls="biz-panel-info" data-biz-tab="info">Business Info</button>
+      <button type="button" id="biz-tab-services" class="biz-tab-btn" role="tab" aria-selected="false"
+        aria-controls="biz-panel-services" data-biz-tab="services">Services &amp; Prices</button>
+      <button type="button" id="biz-tab-payments" class="biz-tab-btn" role="tab" aria-selected="false"
+        aria-controls="biz-panel-payments" data-biz-tab="payments">Payment &amp; QR</button>
+    </div>
+
+    <div class="business-modal__body">
+      <!-- Tab 1: Business Info -->
+      <div id="biz-panel-info" class="biz-tab-panel" role="tabpanel" aria-labelledby="biz-tab-info">
+        <div class="biz-form-grid">
+          <div class="form-field biz-span-2">
+            <label class="form-label" for="biz-in-name">Business Name</label>
+            <input id="biz-in-name" class="form-input" type="text" maxlength="60" placeholder="e.g. M&amp;N Coffee Bar">
+          </div>
+          <div class="form-field biz-span-2">
+            <label class="form-label" for="biz-in-tagline">Tagline</label>
+            <input id="biz-in-tagline" class="form-input" type="text" maxlength="120"
+              placeholder="Short description of what you offer">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="biz-in-category">Category</label>
+            <input id="biz-in-category" class="form-input" type="text" maxlength="36" placeholder="e.g. Cafe &amp; Catering">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="biz-in-hours">Operating Hours</label>
+            <input id="biz-in-hours" class="form-input" type="text" maxlength="60" placeholder="e.g. Daily · 9 AM – 7 PM">
+          </div>
+          <div class="form-field biz-span-2">
+            <label class="form-label" for="biz-in-location">Location / Service Area</label>
+            <input id="biz-in-location" class="form-input" type="text" maxlength="80" placeholder="e.g. Quezon City, PH">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="biz-in-phone">Phone / Mobile</label>
+            <input id="biz-in-phone" class="form-input" type="tel" maxlength="28" placeholder="+63 917 555 0148">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="biz-in-email">Email</label>
+            <input id="biz-in-email" class="form-input" type="email" maxlength="80" placeholder="hello@business.com">
+          </div>
+          <div class="form-field biz-span-2">
+            <label class="form-label" for="biz-in-booking">Booking / Messenger / WhatsApp URL</label>
+            <input id="biz-in-booking" class="form-input" type="url" maxlength="240"
+              placeholder="https://m.me/yourpage or https://wa.me/63917...">
+            <p class="biz-field-hint">Used for Book / Inquire and 1-tap Service inquiries.</p>
+          </div>
+          <div class="form-field biz-span-2">
+            <label class="form-label" for="biz-in-website">Website (optional)</label>
+            <input id="biz-in-website" class="form-input" type="url" maxlength="240" placeholder="https://yourwebsite.com">
+          </div>
+        </div>
+        <p id="biz-info-error" class="biz-form-error" role="alert" hidden></p>
+      </div>
+
+      <!-- Tab 2: Services & Prices (v2.41.1) -->
+      <div id="biz-panel-services" class="biz-tab-panel" role="tabpanel" aria-labelledby="biz-tab-services" hidden>
+        <div class="form-field biz-section-title-field">
+          <label class="form-label" for="biz-in-services-title">Section Title</label>
+          <input id="biz-in-services-title" class="form-input" type="text" maxlength="40"
+            placeholder="e.g. Menu &amp; Packages, Rates &amp; Offers">
+        </div>
+
+        <div class="biz-subform">
+          <div class="biz-subform__head">
+            <h3 id="biz-svc-subform-title" class="biz-subform__title">Add Service or Price Item</h3>
+          </div>
+          <div class="biz-form-grid">
+            <div class="form-field">
+              <label class="form-label" for="biz-svc-name">Service / Item Name *</label>
+              <input id="biz-svc-name" class="form-input" type="text" maxlength="60"
+                placeholder="e.g. Coffee Cart Catering">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="biz-svc-price">Price *</label>
+              <input id="biz-svc-price" class="form-input" type="text" maxlength="28"
+                placeholder="e.g. ₱6,500+ or Free Quote">
+            </div>
+            <div class="form-field biz-span-2">
+              <label class="form-label" for="biz-svc-desc">Short Description (optional)</label>
+              <input id="biz-svc-desc" class="form-input" type="text" maxlength="140"
+                placeholder="Brief details, inclusions, or duration">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="biz-svc-cat">Category (optional)</label>
+              <input id="biz-svc-cat" class="form-input" type="text" maxlength="24" placeholder="e.g. Events">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="biz-svc-badge">Highlight Badge (optional)</label>
+              <input id="biz-svc-badge" class="form-input" type="text" maxlength="18" placeholder="e.g. Popular">
+            </div>
+          </div>
+          <p id="biz-svc-error" class="biz-form-error" role="alert" hidden></p>
+          <div class="biz-subform__actions">
+            <button type="button" id="biz-svc-save-btn" class="btn btn-primary">+ Add Item</button>
+            <button type="button" id="biz-svc-cancel-edit-btn" class="btn btn-secondary" hidden>Cancel Edit</button>
+          </div>
+        </div>
+
+        <div class="biz-editor-list-head">
+          <span class="form-label">Added Items (<span id="biz-svc-editor-count">0</span>/24)</span>
+        </div>
+        <div id="biz-svc-editor-list" class="biz-editor-list"></div>
+      </div>
+
+      <!-- Tab 3: Payment & QR -->
+      <div id="biz-panel-payments" class="biz-tab-panel" role="tabpanel" aria-labelledby="biz-tab-payments" hidden>
+        <div class="biz-subform">
+          <div class="biz-subform__head">
+            <h3 id="biz-pay-subform-title" class="biz-subform__title">Add Payment Account</h3>
+          </div>
+          <div class="biz-form-grid">
+            <div class="form-field">
+              <label class="form-label" for="biz-pay-method">Method *</label>
+              <input id="biz-pay-method" class="form-input" type="text" maxlength="28"
+                placeholder="GCash, Maya, BPI...">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="biz-pay-number">Account Number *</label>
+              <input id="biz-pay-number" class="form-input" type="text" maxlength="48" placeholder="0917 555 0148">
+            </div>
+            <div class="form-field biz-span-2">
+              <label class="form-label" for="biz-pay-name">Account Name (optional)</label>
+              <input id="biz-pay-name" class="form-input" type="text" maxlength="60" placeholder="Account holder name">
+            </div>
+            <div class="form-field biz-span-2">
+              <label class="form-label" for="biz-pay-notes">Instructions / Notes (optional)</label>
+              <input id="biz-pay-notes" class="form-input" type="text" maxlength="120"
+                placeholder="e.g. Send screenshot after transfer">
+            </div>
+          </div>
+          <p id="biz-pay-error" class="biz-form-error" role="alert" hidden></p>
+          <div class="biz-subform__actions">
+            <button type="button" id="biz-pay-save-btn" class="btn btn-primary">+ Add Account</button>
+            <button type="button" id="biz-pay-cancel-edit-btn" class="btn btn-secondary" hidden>Cancel Edit</button>
+          </div>
+        </div>
+
+        <div id="biz-pay-editor-list" class="biz-editor-list"></div>
+
+        <div class="biz-qr-editor">
+          <label class="form-label" for="biz-in-qr-url">Payment QR Image URL (optional)</label>
+          <input id="biz-in-qr-url" class="form-input" type="url" maxlength="500"
+            placeholder="https://... or upload below">
+          <div class="biz-qr-editor__actions">
+            <label class="btn btn-secondary biz-qr-upload-btn" for="biz-qr-file-input">Upload QR Image</label>
+            <input id="biz-qr-file-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+            <button type="button" id="biz-qr-clear-btn" class="btn btn-secondary" hidden>Remove QR</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="moment-modal__footer business-modal__footer">
+      <button type="button" id="biz-modal-cancel-btn" class="btn btn-secondary moment-cancel-btn">Cancel</button>
+      <button type="button" id="biz-modal-save-btn" class="btn btn-primary moment-submit-btn">Save Changes</button>
+    </div>
   </div>
 
   <!-- Memory Book Focus Mode Overlay (v2.31 — Static Same-Root Sibling, Single-Node FLIP Zoom) -->
@@ -1952,6 +2232,7 @@
   <script src="js/profile.js" defer></script>
   <script src="js/socials.js" defer></script>
   <script src="js/stats.js" defer></script>
+  <script src="js/business.js" defer></script>
   <script src="js/loader.js" defer></script>
 </body>
 

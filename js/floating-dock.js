@@ -117,6 +117,74 @@
     },
   ];
 
+  /* Business Profile Mode Dock Items (v2.41.1 — 5 balanced items + divider + Theme Orb) */
+  const BUSINESS_DOCK_ITEMS = [
+    {
+      title: 'Home',
+      href: '#home',
+      sectionId: 'home',
+      iconSvg: DOCK_ITEMS[0].iconSvg,
+    },
+    {
+      title: 'Services',
+      href: '#business-services',
+      sectionId: 'business-services',
+      iconSvg:
+        '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="3" y="7" width="18" height="14" rx="2" />' +
+        '<path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />' +
+        '<path d="M3 13h18" />' +
+        '</svg>',
+    },
+    {
+      title: 'Channels',
+      href: '#socials',
+      sectionId: 'socials',
+      iconSvg: DOCK_ITEMS[2].iconSvg,
+    },
+    {
+      title: 'Portfolio',
+      href: '#moments',
+      sectionId: 'moments',
+      iconSvg: DOCK_ITEMS[3].iconSvg,
+    },
+    {
+      title: 'Payment',
+      href: '#business-payments',
+      sectionId: 'business-payments',
+      iconSvg:
+        '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="2" y="5" width="20" height="14" rx="2" />' +
+        '<line x1="2" y1="10" x2="22" y2="10" />' +
+        '</svg>',
+    },
+  ];
+
+  const isBusinessMode = () => {
+    if (document.body?.dataset?.profileType === 'business') return true;
+    try {
+      return window.BusinessStore?.getProfileType?.() === 'business';
+    } catch {
+      return false;
+    }
+  };
+
+  const getActiveDesktopItems = () => {
+    if (!isBusinessMode()) return DOCK_ITEMS;
+    return BUSINESS_DOCK_ITEMS.filter((item) => {
+      if (item.sectionId === 'business-services' || item.sectionId === 'business-payments') {
+        const el = document.getElementById(item.sectionId);
+        return !(el && el.hidden);
+      }
+      return true;
+    });
+  };
+
+  const getActiveMobileItems = () => {
+    if (!isBusinessMode()) return MOBILE_TABS;
+    return getActiveDesktopItems();
+  };
+
   /* Physics Constants (mass: 0.1, stiffness: 150, damping: 12) */
   const SPRING_MASS = 0.1;
   const SPRING_STIFFNESS = 150;
@@ -128,9 +196,20 @@
   const SUB_STEP_DT = 0.004;
   const MAX_FRAME_DT = 0.05;
 
+  let dockAbortCtrl = null;
+  let dockObserver = null;
+
   const initFloatingDock = () => {
     const mount = document.getElementById('floating-dock');
     if (!mount) return;
+
+    if (dockAbortCtrl) dockAbortCtrl.abort();
+    if (dockObserver) {
+      dockObserver.disconnect();
+      dockObserver = null;
+    }
+    dockAbortCtrl = new AbortController();
+    const { signal } = dockAbortCtrl;
 
     const desktopQuery = window.matchMedia('(min-width: 768px)');
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -144,7 +223,10 @@
     const desktopBar = document.createElement('div');
     desktopBar.className = 'dock-desktop';
 
-    const desktopStates = DOCK_ITEMS.map((item) => {
+    const activeDesktopItems = getActiveDesktopItems();
+    const activeMobileItems = getActiveMobileItems();
+
+    const desktopStates = activeDesktopItems.map((item) => {
       const link = document.createElement('a');
       link.className = 'dock-item';
       link.href = item.href;
@@ -225,7 +307,7 @@
 
     const mobileStates = [];
 
-    const mobileTabs = MOBILE_TABS.map((item, index) => {
+    const mobileTabs = activeMobileItems.map((item, index) => {
       const link = document.createElement('a');
       link.className = 'dock-mobile-link';
       link.href = item.href;
@@ -820,13 +902,13 @@
 
     document.addEventListener('profile:close-dock', () => {
       setDockHidden(true);
-    });
+    }, { signal });
 
     document.addEventListener('profile:open-dock', () => {
       setDockHidden(false);
-    });
+    }, { signal });
 
-    const observedSections = MOBILE_TABS
+    const observedSections = activeMobileItems
       .map((item) => document.getElementById(item.sectionId))
       .filter(Boolean);
 
@@ -863,6 +945,7 @@
       );
 
       observedSections.forEach((sec) => observer.observe(sec));
+      dockObserver = observer;
     }
 
     const handleDockLinkClick = (event) => {
@@ -887,7 +970,7 @@
       }
     };
 
-    mount.addEventListener('click', handleDockLinkClick);
+    mount.addEventListener('click', handleDockLinkClick, { signal });
 
     /* ----------------------------------------------------------------------
        Viewport Resize, Tab Visibility & Reduced Motion Guards
@@ -906,8 +989,8 @@
       }
     };
 
-    desktopQuery.addEventListener?.('change', handleEnvironmentChange);
-    reducedMotionQuery.addEventListener?.('change', handleEnvironmentChange);
+    desktopQuery.addEventListener?.('change', handleEnvironmentChange, { signal });
+    reducedMotionQuery.addEventListener?.('change', handleEnvironmentChange, { signal });
     window.addEventListener('resize', () => {
       if (!desktopQuery.matches) {
         mouseX = Infinity;
@@ -920,10 +1003,10 @@
         resetMobileTransforms();
         setDockHidden(false);
       }
-    });
+    }, { signal });
     window.addEventListener('orientationchange', () => {
       window.requestAnimationFrame(positionMobileIndicator);
-    });
+    }, { signal });
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
@@ -934,12 +1017,35 @@
         stopMobileLoop();
         resetMobileTransforms();
       }
-    });
+    }, { signal });
+  };
+
+  let lastDockSignature = '';
+  const syncDockForBusiness = () => {
+    const type = isBusinessMode() ? 'business' : 'personal';
+    const svcEl = document.getElementById('business-services');
+    const payEl = document.getElementById('business-payments');
+    const sig = `${type}:${svcEl?.hidden ? 0 : 1}:${payEl?.hidden ? 0 : 1}`;
+    if (sig === lastDockSignature) return;
+    lastDockSignature = sig;
+    initFloatingDock();
+    try {
+      window.dispatchEvent(new CustomEvent('mn:dock-rebuilt'));
+    } catch {
+      // Ignore
+    }
+  };
+
+  const bootDock = () => {
+    lastDockSignature = `${isBusinessMode() ? 'business' : 'personal'}:${document.getElementById('business-services')?.hidden ? 0 : 1}:${document.getElementById('business-payments')?.hidden ? 0 : 1}`;
+    initFloatingDock();
+    window.addEventListener('mn:profile-type-changed', syncDockForBusiness);
+    window.addEventListener('mn:business-rendered', syncDockForBusiness);
   };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initFloatingDock);
+    document.addEventListener('DOMContentLoaded', bootDock);
   } else {
-    initFloatingDock();
+    bootDock();
   }
 })();

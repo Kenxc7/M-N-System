@@ -7,6 +7,12 @@
 
 ---
 
+## v2.41.1 Changelog — Business Profile Mode & Services / Price List Bento Card
+
+- **Theme-Aware Business Bento System:** Added `#business-info`, `#business-services`, `#business-payments`, and the static 3-tab `#business-modal` (`max-height: 92dvh` mobile bottom sheet, `16px` inputs, `>= 44px` hit areas) strictly scoped to `body[data-profile-type="business"]` using existing `--bg-card`, `--bg-subtle`, `--bg-pill`, `--text-main`, `--text-muted`, `--accent-warm-text`, `--accent-warm-soft`, `--accent-dark`, and `--hero-wash-rgb` tokens for automatic WCAG AA contrast across **Pastel Aura**, **Midnight Velvet**, **Matcha Cream**, and **Rose Quartz**.
+
+---
+
 ## v2.40.3 Mobile UX Polish — 3-Zone Rhythm, Proportioned CTAs & Scroll-Safe Order Panel (`shop.html`)
 
 - **Mobile Viewport Polish (`360px–899px`):** Eliminated the inflated `Order via Messenger →` oval (`48px` / `44px` locked pills), added a compact `60px` gradient-scrimmed top header, unified the mobile bottom bar (dots + `Order Now →`, centered on Scene 4), compacted mobile Scene 4 with an unobstructed upper 3D flip-card window, hidden stray spheres, single-row `QUANTITY` stepper, `16px` inputs, and balanced Scene 1–3 typography & `44px` orbiting feature tiles.

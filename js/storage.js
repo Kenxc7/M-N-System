@@ -3093,6 +3093,299 @@
     }
   });
 
+  /* ========================================================================
+     Business Profile Mode Adapter (window.BusinessStore — v2.41 + v2.41.1)
+     Persists inside profiles.business_meta JSONB with localStorage fallback.
+     ======================================================================== */
+  const BUSINESS_STORAGE_KEY = 'mn_business_meta_v1';
+  const DEFAULT_SERVICES_TITLE = 'Services & Price List';
+
+  const STARTER_BUSINESS_META = {
+    businessName: 'M&N Coffee Bar',
+    tagline: 'Specialty espresso, mobile carts & fresh small-batch roasts.',
+    category: 'Cafe & Catering',
+    location: 'Quezon City, Metro Manila',
+    hours: 'Daily · 8:00 AM – 8:00 PM',
+    phone: '+63 917 555 0148',
+    email: 'hello@mncoffeebar.ph',
+    bookingUrl: 'https://m.me/61596858306428',
+    website: '',
+    servicesTitle: DEFAULT_SERVICES_TITLE,
+    services: [
+      {
+        id: 'svc-1',
+        name: 'Coffee Cart Catering',
+        price: '₱6,500+',
+        description: 'Mobile espresso bar for weddings, birthdays & corporate events',
+        category: 'Events',
+        badge: 'Popular',
+      },
+      {
+        id: 'svc-2',
+        name: 'Wholesale Roasted Beans',
+        price: '₱850 / kg',
+        description: 'Freshly roasted single-origin & house espresso blends',
+        category: 'Products',
+        badge: '',
+      },
+      {
+        id: 'svc-3',
+        name: 'Cold Brew Party Bottles',
+        price: '₱1,200',
+        description: 'Set of 6 × 350ml house-steeped iced coffee bottles',
+        category: 'Products',
+        badge: 'New',
+      },
+    ],
+    payments: [
+      {
+        id: 'pay-1',
+        method: 'GCash',
+        accountName: 'M&N Coffee Bar',
+        accountNumber: '0917 555 0148',
+        notes: 'Send screenshot after transfer',
+      },
+      {
+        id: 'pay-2',
+        method: 'Maya',
+        accountName: 'M&N Coffee Bar',
+        accountNumber: '0917 555 0148',
+        notes: '',
+      },
+    ],
+    qrImageUrl: '',
+  };
+
+  const EMPTY_REMOTE_BUSINESS_META = {
+    businessName: '',
+    tagline: '',
+    category: '',
+    location: '',
+    hours: '',
+    phone: '',
+    email: '',
+    bookingUrl: '',
+    website: '',
+    servicesTitle: DEFAULT_SERVICES_TITLE,
+    services: [],
+    payments: [],
+    qrImageUrl: '',
+  };
+
+  const clampStr = (val, max) => (typeof val === 'string' ? val.trim().slice(0, max) : '');
+
+  const sanitizeBusinessUrl = (raw, { allowContact = true } = {}) => {
+    const val = typeof raw === 'string' ? raw.trim().slice(0, 240) : '';
+    if (!val) return '';
+    if (/[\u0000-\u001F\u007F]/.test(val)) return '';
+    try {
+      const parsed = new URL(val);
+      const proto = parsed.protocol.toLowerCase();
+      if (proto === 'https:' || proto === 'http:') return parsed.href;
+      if (allowContact && (proto === 'mailto:' || proto === 'tel:')) return val;
+      return '';
+    } catch {
+      return '';
+    }
+  };
+
+  const sanitizeQrImageUrl = (raw) => {
+    const val = typeof raw === 'string' ? raw.trim() : '';
+    if (!val) return '';
+    if (/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(val) && val.length <= 2_000_000) {
+      return val;
+    }
+    return sanitizeBusinessUrl(val, { allowContact: false });
+  };
+
+  const makeItemId = (prefix) => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+
+  const normalizeServiceItem = (raw, idx) => {
+    if (!raw || typeof raw !== 'object') return null;
+    const name = clampStr(raw.name, 60);
+    const price = clampStr(raw.price, 28);
+    if (!name || !price) return null;
+    return {
+      id: clampStr(raw.id, 48) || `svc-${idx + 1}`,
+      name,
+      price,
+      description: clampStr(raw.description, 140),
+      category: clampStr(raw.category, 24),
+      badge: clampStr(raw.badge, 18),
+    };
+  };
+
+  const normalizePaymentItem = (raw, idx) => {
+    if (!raw || typeof raw !== 'object') return null;
+    const method = clampStr(raw.method, 28);
+    const accountNumber = clampStr(raw.accountNumber, 48);
+    if (!method && !accountNumber) return null;
+    return {
+      id: clampStr(raw.id, 48) || `pay-${idx + 1}`,
+      method: method || 'Bank Transfer',
+      accountName: clampStr(raw.accountName, 60),
+      accountNumber,
+      notes: clampStr(raw.notes, 120),
+    };
+  };
+
+  const normalizeBusinessMeta = (raw, { isRemote = false } = {}) => {
+    const base = isRemote ? EMPTY_REMOTE_BUSINESS_META : STARTER_BUSINESS_META;
+    const src = raw && typeof raw === 'object' ? raw : {};
+
+    const servicesTitle = clampStr(src.servicesTitle, 40) || DEFAULT_SERVICES_TITLE;
+    const services = Array.isArray(src.services)
+      ? src.services.map(normalizeServiceItem).filter(Boolean).slice(0, 24)
+      : (isRemote ? [] : base.services.map((s) => ({ ...s })));
+
+    const payments = Array.isArray(src.payments)
+      ? src.payments.map(normalizePaymentItem).filter(Boolean).slice(0, 12)
+      : (isRemote ? [] : base.payments.map((p) => ({ ...p })));
+
+    return {
+      businessName: Object.prototype.hasOwnProperty.call(src, 'businessName') ? clampStr(src.businessName, 60) : base.businessName,
+      tagline: Object.prototype.hasOwnProperty.call(src, 'tagline') ? clampStr(src.tagline, 120) : base.tagline,
+      category: Object.prototype.hasOwnProperty.call(src, 'category') ? clampStr(src.category, 36) : base.category,
+      location: Object.prototype.hasOwnProperty.call(src, 'location') ? clampStr(src.location, 80) : base.location,
+      hours: Object.prototype.hasOwnProperty.call(src, 'hours') ? clampStr(src.hours, 60) : base.hours,
+      phone: Object.prototype.hasOwnProperty.call(src, 'phone') ? clampStr(src.phone, 28) : base.phone,
+      email: Object.prototype.hasOwnProperty.call(src, 'email') ? clampStr(src.email, 80) : base.email,
+      bookingUrl: Object.prototype.hasOwnProperty.call(src, 'bookingUrl')
+        ? sanitizeBusinessUrl(src.bookingUrl, { allowContact: true })
+        : base.bookingUrl,
+      website: Object.prototype.hasOwnProperty.call(src, 'website')
+        ? sanitizeBusinessUrl(src.website, { allowContact: false })
+        : base.website,
+      servicesTitle,
+      services,
+      payments,
+      qrImageUrl: Object.prototype.hasOwnProperty.call(src, 'qrImageUrl')
+        ? sanitizeQrImageUrl(src.qrImageUrl)
+        : base.qrImageUrl,
+    };
+  };
+
+  const getBusinessStorageKey = (ctx) => {
+    if (ctx?.isSupabaseMode && ctx.slug) {
+      return `${BUSINESS_STORAGE_KEY}_${ctx.slug}`;
+    }
+    return BUSINESS_STORAGE_KEY;
+  };
+
+  const readBusinessLocal = (ctx, isRemote) => {
+    try {
+      const raw = window.localStorage.getItem(getBusinessStorageKey(ctx));
+      if (!raw) return null;
+      return normalizeBusinessMeta(JSON.parse(raw), { isRemote });
+    } catch {
+      return null;
+    }
+  };
+
+  const writeBusinessLocal = (ctx, meta) => {
+    try {
+      window.localStorage.setItem(getBusinessStorageKey(ctx), JSON.stringify(meta));
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const isMissingBusinessColError = (err) => {
+    if (!err) return false;
+    const code = String(err.code || '');
+    const msg = String(err.message || '').toLowerCase();
+    return code === '42703' || msg.includes('business_meta') || msg.includes('profile_type') || msg.includes('schema cache');
+  };
+
+  const getQueryProfileType = () => {
+    try {
+      const raw = (new URLSearchParams(window.location.search).get('type') || '').trim().toLowerCase();
+      return raw === 'business' ? 'business' : raw === 'personal' ? 'personal' : '';
+    } catch {
+      return '';
+    }
+  };
+
+  const BusinessStore = {
+    DEFAULT_SERVICES_TITLE,
+    sanitizeUrl: sanitizeBusinessUrl,
+    makeId: makeItemId,
+    getProfileType: (ctxArg) => {
+      const ctx = ctxArg || window.AppCard?.state;
+      if (ctx?.isSupabaseMode && ctx.profile) {
+        return ctx.profile.profile_type === 'business' ? 'business' : 'personal';
+      }
+      return getQueryProfileType() === 'business' ? 'business' : 'personal';
+    },
+    get: async () => {
+      const ctx = await getCardCtx();
+      if (isRemoteCard(ctx)) {
+        const hasCol = Object.prototype.hasOwnProperty.call(ctx.profile, 'business_meta');
+        if (hasCol && ctx.profile.business_meta && typeof ctx.profile.business_meta === 'object' && Object.keys(ctx.profile.business_meta).length > 0) {
+          return normalizeBusinessMeta(ctx.profile.business_meta, { isRemote: true });
+        }
+        const local = readBusinessLocal(ctx, true);
+        if (local) return local;
+        return normalizeBusinessMeta({}, { isRemote: true });
+      }
+      const local = readBusinessLocal(null, false);
+      if (local) return local;
+      return normalizeBusinessMeta(STARTER_BUSINESS_META, { isRemote: false });
+    },
+    save: async (patch = {}) => {
+      const ctx = await getCardCtx();
+      const remote = isRemoteCard(ctx);
+      if (remote && !ctx.canEdit) {
+        throw new Error('Sign in as the card owner to edit business details.');
+      }
+
+      const current = await BusinessStore.get();
+      const merged = { ...current, ...(patch && typeof patch === 'object' ? patch : {}) };
+      const normalized = normalizeBusinessMeta(merged, { isRemote: remote });
+
+      writeBusinessLocal(remote ? ctx : null, normalized);
+
+      let remoteSynced = false;
+      if (remote) {
+        try {
+          const nowIso = new Date().toISOString();
+          const { error } = await window.AppAuth.getClient()
+            .from('profiles')
+            .update({
+              business_meta: normalized,
+              updated_at: nowIso,
+            })
+            .eq('id', ctx.profile.id);
+
+          if (error) {
+            if (isMissingBusinessColError(error)) {
+              console.warn('[BusinessStore] Column business_meta not found yet (run 002_business_mode.sql); saved locally.');
+            } else {
+              console.warn('[BusinessStore] Could not sync business_meta to Supabase; kept locally.', error);
+            }
+          } else {
+            window.AppCard.setProfilePatch({
+              business_meta: normalized,
+              updated_at: nowIso,
+            });
+            remoteSynced = true;
+          }
+        } catch (err) {
+          console.warn('[BusinessStore] Remote save failed; kept locally.', err);
+        }
+      }
+
+      try {
+        window.dispatchEvent(new CustomEvent('mn:business-updated', { detail: normalized }));
+      } catch {
+        // Ignore
+      }
+
+      return { data: normalized, persisted: true, remoteSynced };
+    },
+  };
+
   window.BannerStore = BannerStore;
   window.NotebookStore = NotebookStore;
   window.ThemeStore = ThemeStore;
@@ -3102,4 +3395,5 @@
   window.AudioStore = AudioStore;
   window.StatsStore = StatsStore;
   window.GamesStore = GamesStore;
+  window.BusinessStore = BusinessStore;
 })();

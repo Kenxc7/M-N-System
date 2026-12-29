@@ -9,6 +9,12 @@
 
 ---
 
+## v2.41.1 Changelog — Business Profile Mode + Services & Price List (`index.html`, `js/business.js`, `002_business_mode.sql`)
+
+- **Full Business Mode Foundation (`v2.41`) + Services & Price List (`v2.41.1`):** Added `supabase/migrations/002_business_mode.sql` (`profile_type` `'personal' | 'business'` protected from non-admin self-updates + `business_meta jsonb` on `profiles`), `window.BusinessStore` in `js/storage.js` (with `?type=business` local demo starter seed, `[]` default on remote profiles, field clamping, URL validation, and graceful local fallback), Business Mode Bento cards (`#business-info`, `#business-services`, `#business-payments`) strictly hidden in Personal Mode (`data-profile-type="personal"`), optional category filter chips (2+ categories only), 4-item auto-collapse (`View all X services` / `Show less`), 1-tap pre-filled `Inquire ->` Messenger/WhatsApp/email/phone handoff, static same-root 3-tab `#business-modal` (`Business Info` | `Services & Prices` | `Payment & QR`) with reorderable `↑`/`↓`/`Edit`/`Delete` controls, and 5-item Business Mode Floating Dock sync (`Home`, `Services`, `Channels`, `Portfolio`, `Payment` + Theme Orb). Zero impact on Personal cards or `shop.html`.
+
+---
+
 ## v2.40.3 Mobile UX Polish — Fixed CTA Heights, Header Scrim & Scene 4 Card Window (`shop.html`)
 
 - **Mobile Layout Fixes (`shop.html`, `css/shop.css`, `js/shop.js`):** Fixed the stretched mobile `Order via Messenger →` oval caused by `flex: 1 1 200px` in column direction by locking `.order-submit-btn` (`48px`) and `.order-demo-btn` (`44px`) to `flex: 0 0 auto`; gave `.shop-header` a compact `60px` height with top dark gradient scrim (`rgba(7,7,13,0.88) → transparent`) and `>= 44px` hit areas; redesigned mobile Scene 4 with a dedicated upper `.order-card-spacer` window (`clamp(190px, 28dvh, 240px)`), dynamically projected `cardGroup` Y-position tracking `scrollTop` 1:1, hidden `accentsGroup` spheres/torus on mobile Scene 4, single-row `QUANTITY` stepper, and scroll-safe downward-only swipe back to Scene 3; balanced the 3-zone mobile stack for Scenes 1–3 with a unified `.shop-bottom-bar` (pagination dots + `Order Now →`, centered dots on Scene 4) and compact `44px` Scene 2 feature tiles. Desktop (`>= 900px`) and `v2.40.2` 3D phone remain intact.
