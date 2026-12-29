@@ -1,9 +1,15 @@
-# Design Specification — Clean White Bento Digital Diary (`design.md` v2.38)
+# Design Specification — Clean White Bento Digital Diary (`design.md` v2.39)
 
 - **Project:** Personal Profile, Social Links Hub & Game IDs Directory (*"Tambayan ng Social Links"*) — **M&N Card**
 - **Aesthetic Direction:** *"Clean White with Soft Shadows"* modern Bento Grid over a 4-theme aura engine (`Pastel Aura`, `Midnight Velvet`, `Matcha Cream`, `Rose Quartz`)
 - **Companion Implementation Plan:** [plan.md](./plan.md) · **Supabase Setup:** [supabase/SETUP.md](./supabase/SETUP.md)
 - **Target Stack:** Pure Vanilla HTML5, CSS3 Custom Properties, ES6+ JavaScript + pinned `@supabase/supabase-js@2` UMD script (zero build tools)
+
+---
+
+## v2.39 Changelog — Standalone Dark-Space Card Showcase (`shop.html`)
+
+- **Cosmic 4-Scene Aesthetic (`css/shop.css`):** Deep `#07070D → #120E1E` radial space backdrop with champagne-violet aura, subtle starfield canvas, frosted glass top pills & overlay menu, desktop left nav rail / mobile bottom pagination dots, 3D CSS `preserve-3d` hardware card tilt & front/back flip, 5-tile orbiting phone feature stage, luminous concentric NFC tap ripples + slide-down detection banner, bottom-bordered `16px` mobile order form, and `prefers-reduced-motion` calm crossfade fallbacks.
 
 ---
 

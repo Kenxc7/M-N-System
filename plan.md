@@ -1,4 +1,4 @@
-# Project Implementation Plan — Tambayan ng Social Links (`plan.md` v2.38)
+# Project Implementation Plan — Tambayan ng Social Links (`plan.md` v2.39)
 
 - **Project Name / Theme:** Personal Profile, Social Links Hub & Game IDs Directory (*"Tambayan ng Social Links"*) — **M&N Card**
 - **Tech Stack:** Pure Vanilla HTML5, CSS3, ES6+ JavaScript + pinned `@supabase/supabase-js@2` UMD script (single approved external SDK for Auth, Postgres, Storage & Edge Functions; zero React, Tailwind, Vite, or build step)
@@ -6,6 +6,12 @@
 - **Companion Specification:** All CSS custom properties, typography rules, Bento Grid tracks, shadow tokens, and component details defer to [design.md](./design.md)
 - **Supabase Rollout Guide:** [supabase/SETUP.md](./supabase/SETUP.md)
 - **Primary Hosting Target:** GitHub Pages (100% free static hosting)
+
+---
+
+## v2.39 Changelog — Standalone 4-Scene Dark-Space Promotional & Order Showcase (`shop.html`)
+
+- **Isolated Promotional Landing Page (`shop.html`, `css/shop.css`, `js/shop.js`):** Added a 100% standalone, zero-dependency 4-scene cosmic showcase using the actual matte black `assets/images/mn-card-front.jpg` & `mn-card-back.jpg` artwork (with built-in CSS/SVG fallbacks), DPR-capped starfield canvas, left vertical nav rail + pagination dots, 4-dot glass menu with optional `Auto-Tour` toggle, hash deep-linking (`#overview`, `#features`, `#nfc`, `#order`), Scene 1 3D tilt hero + floating cube/spheres, Scene 2 smartphone + 5 orbiting feature tiles with tooltips, Scene 3 replayable NFC contactless tap demo with concentric ripples & `M&N Card Detected` banner, and Scene 4 interactive 3D front/back card flip + Messenger pre-filled order flow (`https://m.me/61596858306428`). Zero edits to the existing profile card, auth, admin, or Supabase files.
 
 ---
 
