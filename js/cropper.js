@@ -493,7 +493,7 @@
     const anyParentSheetOpen = Boolean(
       isMobileHost &&
       document.querySelector(
-        '.add-game-dialog.is-open, .song-search-dialog.is-open, .add-photo-dialog.is-open, .theme-picker-dialog.is-open, .moment-modal.is-open, .profile-modal.is-open, .social-modal.is-open'
+        '.add-game-dialog.is-open, .song-search-dialog.is-open, .add-photo-dialog.is-open, .theme-picker-dialog.is-open, .moment-modal.is-open, .profile-modal.is-open, .social-modal.is-open, .business-modal.is-open'
       )
     );
     document.body.classList.toggle('has-sheet-open', anyParentSheetOpen);
@@ -832,15 +832,53 @@
     }
 
     let img;
+    let loadErr = null;
     try {
       img = await loadHtmlImage(srcUrl);
     } catch (err) {
+      loadErr = err;
+    }
+
+    let readability = img ? testCanvasReadable(img) : { ok: false, securityError: false, error: loadErr };
+
+    // Blob fetch fallback for cross-origin URLs (e.g. Supabase Storage) before giving up on CORS
+    if (!readability.ok && !isLocalInput && typeof fetch === 'function') {
+      try {
+        const resp = await fetch(srcUrl, { mode: 'cors' });
+        if (resp.ok) {
+          const blob = await resp.blob();
+          if (myToken !== session.openToken) return null;
+          if (!blob.type || /^image\/(png|jpeg|jpg|webp)$/i.test(blob.type)) {
+            const fetched = await readFileAsDataUrl(blob);
+            if (myToken !== session.openToken) {
+              if (fetched.createdObjectUrl) URL.revokeObjectURL(fetched.createdObjectUrl);
+              return null;
+            }
+            if (fetched.srcUrl) {
+              if (createdObjectUrl) URL.revokeObjectURL(createdObjectUrl);
+              createdObjectUrl = fetched.createdObjectUrl;
+              const fallbackImg = await loadHtmlImage(fetched.srcUrl);
+              const fallbackRead = testCanvasReadable(fallbackImg);
+              if (fallbackRead.ok) {
+                img = fallbackImg;
+                readability = fallbackRead;
+                loadErr = null;
+              }
+            }
+          }
+        }
+      } catch {
+        // Ignore CORS fetch errors and show friendly toast below
+      }
+    }
+
+    if (!img || !readability.ok) {
       if (createdObjectUrl) URL.revokeObjectURL(createdObjectUrl);
       if (myToken !== session.openToken) return null;
-      if (err?.isRemote) {
+      if (loadErr?.isRemote || readability.securityError || !isLocalInput) {
         notify('Choose a local photo to crop or adjust');
       } else {
-        console.warn('[ImageCropper]', err);
+        console.warn('[ImageCropper]', loadErr || readability.error);
         notify("Couldn't open that image — try a JPG, PNG, or WEBP file");
       }
       return null;
@@ -848,18 +886,6 @@
 
     if (myToken !== session.openToken) {
       if (createdObjectUrl) URL.revokeObjectURL(createdObjectUrl);
-      return null;
-    }
-
-    const readability = testCanvasReadable(img);
-    if (!readability.ok) {
-      if (createdObjectUrl) URL.revokeObjectURL(createdObjectUrl);
-      if (readability.securityError || !isLocalInput) {
-        notify('Choose a local photo to crop or adjust');
-      } else {
-        console.warn('[ImageCropper]', readability.error);
-        notify("Couldn't open that image — try a JPG, PNG, or WEBP file");
-      }
       return null;
     }
 

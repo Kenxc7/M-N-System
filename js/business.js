@@ -50,9 +50,15 @@
   let editingContactId = null;
   let draftServices = [];
   let draftServicePhotoUrl = '';
+  let draftServicePhotoFile = null;
+  let draftServiceOrigSource = null;
+  let draftServiceObjectUrl = '';
   let draftContacts = [];
   let draftPayments = [];
   let draftPayQrUrl = '';
+  let draftPayQrFile = null;
+  let draftPayOrigSource = null;
+  let draftPayQrObjectUrl = '';
   let lastTriggerEl = null;
   let lastQrTriggerEl = null;
   let activeQrAccount = null;
@@ -839,8 +845,17 @@
       $('biz-qr-modal-img').src = acc.qrUrl;
       $('biz-qr-modal-img').alt = `${title} payment QR code`;
     }
-    if ($('biz-qr-modal-name')) $('biz-qr-modal-name').textContent = acc.accountName || title;
-    if ($('biz-qr-modal-number')) $('biz-qr-modal-number').textContent = acc.accountNumber || '';
+    if ($('biz-qr-modal-name')) {
+      $('biz-qr-modal-name').textContent = acc.accountName || title;
+      $('biz-qr-modal-name').hidden = !(acc.accountName || title);
+    }
+    if ($('biz-qr-modal-number')) {
+      $('biz-qr-modal-number').textContent = acc.accountNumber || '';
+      $('biz-qr-modal-number').hidden = !acc.accountNumber;
+    }
+    if ($('biz-qr-modal-copy-btn')) {
+      $('biz-qr-modal-copy-btn').hidden = !acc.accountNumber;
+    }
     if ($('biz-qr-modal-note')) {
       $('biz-qr-modal-note').textContent = acc.note || '';
       $('biz-qr-modal-note').hidden = !acc.note;
@@ -1141,115 +1156,116 @@
     topRow.append(badge, nfcWrap);
     content.appendChild(topRow);
 
-    // Middle row: account number + name/note + tactile Copy pill
-    const midRow = document.createElement('div');
-    midRow.className = 'wallet-card__mid';
-
-    const numCol = document.createElement('div');
-    numCol.className = 'wallet-card__info';
-
-    const numEl = document.createElement('div');
-    numEl.className = 'wallet-card__number';
-    numEl.textContent = acc.accountNumber || acc.accountName || title;
-    numCol.appendChild(numEl);
-
+    const hasNumber = Boolean(acc.accountNumber);
     const subParts = [acc.accountName, acc.note].filter(Boolean);
-    if (subParts.length > 0 && acc.accountNumber) {
-      const subEl = document.createElement('div');
-      subEl.className = 'wallet-card__holder';
-      subEl.textContent = subParts.join(' · ');
-      numCol.appendChild(subEl);
+    const hasSub = subParts.length > 0;
+    const hasQr = Boolean(acc.qrUrl);
+
+    if (!hasNumber && hasQr) {
+      cardEl.classList.add('wallet-card--qr-only');
     }
 
-    midRow.appendChild(numCol);
+    // Middle row: adaptively render ONLY filled fields (no empty number/Copy or stray separators)
+    if (hasNumber || hasSub) {
+      const midRow = document.createElement('div');
+      midRow.className = 'wallet-card__mid';
 
-    if (acc.accountNumber) {
-      const copyBtn = document.createElement('button');
-      copyBtn.type = 'button';
-      copyBtn.className = 'wallet-copy-btn';
-      copyBtn.textContent = 'Copy';
-      copyBtn.setAttribute('aria-label', `Copy ${title} account number`);
-      copyBtn.addEventListener('click', async (e) => {
+      const numCol = document.createElement('div');
+      numCol.className = 'wallet-card__info';
+
+      if (hasNumber) {
+        const numEl = document.createElement('div');
+        numEl.className = 'wallet-card__number';
+        numEl.textContent = acc.accountNumber;
+        numCol.appendChild(numEl);
+      }
+
+      if (hasSub) {
+        const subEl = document.createElement('div');
+        subEl.className = hasNumber
+          ? 'wallet-card__holder'
+          : 'wallet-card__holder wallet-card__holder--lead';
+        subEl.textContent = subParts.join(' · ');
+        numCol.appendChild(subEl);
+      }
+
+      midRow.appendChild(numCol);
+
+      if (hasNumber) {
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'wallet-copy-btn';
+        copyBtn.textContent = 'Copy';
+        copyBtn.setAttribute('aria-label', `Copy ${title} account number`);
+        copyBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          if (cardEl.dataset.depth !== '0') {
+            switchWalletTo(idx);
+            return;
+          }
+          const ok = await copySafe(acc.accountNumber);
+          if (ok) {
+            copyBtn.textContent = 'Copied ✓';
+            copyBtn.classList.add('is-copied');
+            window.setTimeout(() => {
+              if (copyBtn.isConnected) {
+                copyBtn.textContent = 'Copy';
+                copyBtn.classList.remove('is-copied');
+              }
+            }, 1800);
+            showToast(`${title} account copied!`);
+          } else {
+            showToast('Please select and copy manually.');
+          }
+        });
+        midRow.appendChild(copyBtn);
+      }
+
+      content.appendChild(midRow);
+    }
+
+    // Bottom strip: render strictly when a QR image is attached (zero dead buttons on number-only cards)
+    if (hasQr) {
+      const botRow = document.createElement('div');
+      botRow.className = 'wallet-card__bottom';
+
+      const qrPassBtn = document.createElement('button');
+      qrPassBtn.type = 'button';
+      qrPassBtn.className = 'wallet-qr-pass-btn';
+      qrPassBtn.textContent = 'Show Full QR Pass ↻';
+      qrPassBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (cardEl.dataset.depth !== '0') {
           switchWalletTo(idx);
           return;
         }
-        const ok = await copySafe(acc.accountNumber);
-        if (ok) {
-          copyBtn.textContent = 'Copied ✓';
-          copyBtn.classList.add('is-copied');
-          window.setTimeout(() => {
-            if (copyBtn.isConnected) {
-              copyBtn.textContent = 'Copy';
-              copyBtn.classList.remove('is-copied');
-            }
-          }, 1800);
-          showToast(`${title} account copied!`);
-        } else {
-          showToast('Please select and copy manually.');
-        }
+        openQrModal(acc, qrPassBtn);
       });
-      midRow.appendChild(copyBtn);
-    }
+      botRow.appendChild(qrPassBtn);
 
-    content.appendChild(midRow);
-
-    // Bottom strip: Show Full QR Pass pill + locked 48x48 QR thumbnail
-    const hasQr = Boolean(acc.qrUrl);
-    if (hasQr || !viewOnly) {
-      const botRow = document.createElement('div');
-      botRow.className = 'wallet-card__bottom';
-
-      if (hasQr) {
-        const qrPassBtn = document.createElement('button');
-        qrPassBtn.type = 'button';
-        qrPassBtn.className = 'wallet-qr-pass-btn';
-        qrPassBtn.textContent = 'Show Full QR Pass ↻';
-        qrPassBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (cardEl.dataset.depth !== '0') {
-            switchWalletTo(idx);
-            return;
-          }
-          openQrModal(acc, qrPassBtn);
-        });
-        botRow.appendChild(qrPassBtn);
-
-        const qrThumbBtn = document.createElement('button');
-        qrThumbBtn.type = 'button';
-        qrThumbBtn.className = 'wallet-qr-thumb';
-        qrThumbBtn.setAttribute('aria-label', `Open full ${title} QR scanner pass`);
-        const thumbImg = document.createElement('img');
-        thumbImg.src = acc.qrUrl;
-        thumbImg.alt = '';
-        thumbImg.loading = 'lazy';
-        thumbImg.decoding = 'async';
-        thumbImg.addEventListener('error', () => {
-          thumbImg.remove();
-          qrThumbBtn.appendChild(createQrGlyphSvg());
-        });
-        qrThumbBtn.appendChild(thumbImg);
-        qrThumbBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (cardEl.dataset.depth !== '0') {
-            switchWalletTo(idx);
-            return;
-          }
-          openQrModal(acc, qrThumbBtn);
-        });
-        botRow.appendChild(qrThumbBtn);
-      } else if (!viewOnly) {
-        const addQrBtn = document.createElement('button');
-        addQrBtn.type = 'button';
-        addQrBtn.className = 'wallet-add-qr-btn';
-        addQrBtn.textContent = '+ Add QR';
-        addQrBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          openBusinessModal('payments', addQrBtn);
-        });
-        botRow.appendChild(addQrBtn);
-      }
+      const qrThumbBtn = document.createElement('button');
+      qrThumbBtn.type = 'button';
+      qrThumbBtn.className = 'wallet-qr-thumb';
+      qrThumbBtn.setAttribute('aria-label', `Open full ${title} QR scanner pass`);
+      const thumbImg = document.createElement('img');
+      thumbImg.src = acc.qrUrl;
+      thumbImg.alt = '';
+      thumbImg.loading = 'lazy';
+      thumbImg.decoding = 'async';
+      thumbImg.addEventListener('error', () => {
+        thumbImg.remove();
+        qrThumbBtn.appendChild(createQrGlyphSvg());
+      });
+      qrThumbBtn.appendChild(thumbImg);
+      qrThumbBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (cardEl.dataset.depth !== '0') {
+          switchWalletTo(idx);
+          return;
+        }
+        openQrModal(acc, qrThumbBtn);
+      });
+      botRow.appendChild(qrThumbBtn);
 
       content.appendChild(botRow);
     }
@@ -1337,7 +1353,7 @@
     });
 
     const nextSig = `${viewOnly ? 'v' : 'e'}|` + accounts
-      .map((a) => `${a.id}:${a.provider}:${a.customLabel}:${a.accountNumber}:${a.accountName}:${a.note}:${a.qrUrl ? a.qrUrl.length : 0}`)
+      .map((a) => `${a.id}:${a.provider}:${a.customLabel}:${a.accountNumber}:${a.accountName}:${a.note}:${a.qrUrl ? `${a.qrUrl.length}:${a.qrUrl.slice(-40)}` : ''}`)
       .join('|');
 
     if (!forceRebuild && nextSig === walletCardsSignature && walletCardEls.length === accounts.length) {
@@ -1517,11 +1533,44 @@
     });
   };
 
+  const SVC_CROP_OPTIONS = {
+    title: 'Adjust Item Photo',
+    mask: 'rect',
+    aspectPresets: [{ id: 'square', label: 'Square 1:1', ratio: 1 }],
+    defaultPresetId: 'square',
+    outputMaxWidth: 500,
+    outputQuality: 0.85,
+  };
+
+  const QR_CROP_OPTIONS = {
+    title: 'Adjust Payment QR',
+    mask: 'rect',
+    aspectPresets: [
+      { id: 'square', label: 'Square 1:1', ratio: 1 },
+      { id: 'portrait', label: 'Portrait 3:4', ratio: 3 / 4 },
+    ],
+    defaultPresetId: 'square',
+    outputMaxWidth: 900,
+    outputQuality: 0.92,
+  };
+
+  const setDraftServicePreview = (url, isObjectUrl = false) => {
+    if (draftServiceObjectUrl && draftServiceObjectUrl !== url) {
+      URL.revokeObjectURL(draftServiceObjectUrl);
+      draftServiceObjectUrl = '';
+    }
+    draftServicePhotoUrl = url || '';
+    if (isObjectUrl && url) draftServiceObjectUrl = url;
+  };
+
   const syncServiceThumbPreview = () => {
     const img = $('biz-svc-photo-preview');
+    const cropBtn = $('biz-svc-crop-btn');
     const clearBtn = $('biz-svc-photo-clear-btn');
+    const labelEl = $('biz-svc-photo-label');
+    const hasPhoto = Boolean(draftServicePhotoUrl);
     if (img) {
-      if (draftServicePhotoUrl) {
+      if (hasPhoto) {
         img.src = draftServicePhotoUrl;
         img.hidden = false;
       } else {
@@ -1529,12 +1578,18 @@
         img.hidden = true;
       }
     }
-    if (clearBtn) clearBtn.hidden = !draftServicePhotoUrl;
+    if (cropBtn) cropBtn.hidden = !hasPhoto;
+    if (clearBtn) clearBtn.hidden = !hasPhoto;
+    if (labelEl) labelEl.textContent = hasPhoto ? 'Change Photo' : '+ Add Photo';
   };
 
   const resetServiceForm = () => {
     editingServiceId = null;
-    draftServicePhotoUrl = '';
+    draftServicePhotoFile = null;
+    draftServiceOrigSource = null;
+    setDraftServicePreview('', false);
+    const inputEl = $('biz-svc-photo-input');
+    if (inputEl) inputEl.value = '';
     if ($('biz-svc-subform-title')) $('biz-svc-subform-title').textContent = 'Add Service or Price Item';
     if ($('biz-svc-name')) $('biz-svc-name').value = '';
     if ($('biz-svc-price')) $('biz-svc-price').value = '';
@@ -1562,11 +1617,23 @@
     }
   };
 
+  const setDraftPayQrPreview = (url, isObjectUrl = false) => {
+    if (draftPayQrObjectUrl && draftPayQrObjectUrl !== url) {
+      URL.revokeObjectURL(draftPayQrObjectUrl);
+      draftPayQrObjectUrl = '';
+    }
+    draftPayQrUrl = url || '';
+    if (isObjectUrl && url) draftPayQrObjectUrl = url;
+  };
+
   const syncPayQrPreview = () => {
     const img = $('biz-pay-qr-preview');
+    const cropBtn = $('biz-pay-crop-btn');
     const clearBtn = $('biz-qr-clear-btn');
+    const labelEl = $('biz-qr-upload-label');
+    const hasQr = Boolean(draftPayQrUrl);
     if (img) {
-      if (draftPayQrUrl) {
+      if (hasQr) {
         img.src = draftPayQrUrl;
         img.hidden = false;
       } else {
@@ -1574,12 +1641,18 @@
         img.hidden = true;
       }
     }
-    if (clearBtn) clearBtn.hidden = !draftPayQrUrl;
+    if (cropBtn) cropBtn.hidden = !hasQr;
+    if (clearBtn) clearBtn.hidden = !hasQr;
+    if (labelEl) labelEl.textContent = hasQr ? 'Change QR' : 'Upload QR';
   };
 
   const resetPaymentForm = () => {
     editingPaymentId = null;
-    draftPayQrUrl = '';
+    draftPayQrFile = null;
+    draftPayOrigSource = null;
+    setDraftPayQrPreview('', false);
+    const inputEl = $('biz-qr-file-input');
+    if (inputEl) inputEl.value = '';
     if ($('biz-pay-subform-title')) $('biz-pay-subform-title').textContent = 'Add Payment Card';
     if ($('biz-pay-provider')) $('biz-pay-provider').value = 'gcash';
     if ($('biz-pay-custom-label')) $('biz-pay-custom-label').value = '';
@@ -1677,7 +1750,11 @@
         }),
         mkBtn(`Edit ${svc.name}`, 'Edit', false, () => {
           editingServiceId = svc.id;
-          draftServicePhotoUrl = svc.imageUrl || '';
+          draftServicePhotoFile = null;
+          draftServiceOrigSource = svc.imageUrl || null;
+          setDraftServicePreview(svc.imageUrl || '', false);
+          const inputEl = $('biz-svc-photo-input');
+          if (inputEl) inputEl.value = '';
           if ($('biz-svc-subform-title')) $('biz-svc-subform-title').textContent = 'Edit Item';
           if ($('biz-svc-name')) $('biz-svc-name').value = svc.name;
           if ($('biz-svc-price')) $('biz-svc-price').value = svc.price;
@@ -1770,7 +1847,11 @@
         }),
         mkBtn(`Edit ${getAccountTitle(acc)}`, 'Edit', false, () => {
           editingPaymentId = acc.id;
-          draftPayQrUrl = acc.qrUrl || '';
+          draftPayQrFile = null;
+          draftPayOrigSource = acc.qrUrl || null;
+          setDraftPayQrPreview(acc.qrUrl || '', false);
+          const inputEl = $('biz-qr-file-input');
+          if (inputEl) inputEl.value = '';
           if ($('biz-pay-subform-title')) $('biz-pay-subform-title').textContent = 'Edit Payment Card';
           if ($('biz-pay-provider')) $('biz-pay-provider').value = PAYMENT_BRANDS[acc.provider] ? acc.provider : 'custom';
           if ($('biz-pay-custom-label')) $('biz-pay-custom-label').value = acc.customLabel || '';
@@ -1914,8 +1995,11 @@
     document.body.classList.remove('modal-open');
     document.dispatchEvent(new CustomEvent('profile:open-dock'));
     window.setTimeout(() => {
+      if (modal.classList.contains('is-open')) return;
       modal.hidden = true;
       backdrop.hidden = true;
+      resetServiceForm();
+      resetPaymentForm();
       if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
         lastTriggerEl.focus();
       }
@@ -2055,6 +2139,7 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
+      if (document.body.classList.contains('crop-modal-open')) return;
       if ($('biz-qr-modal') && !$('biz-qr-modal').hidden) {
         closeQrModal();
         return;
@@ -2073,7 +2158,7 @@
       if (currentMeta) renderServicesCard(currentMeta);
     });
 
-    // Service thumbnail upload (<= 400px JPEG)
+    // Service thumbnail upload -> auto-open ImageCropper (non-destructive original File kept)
     $('biz-svc-photo-input')?.addEventListener('change', async (e) => {
       const file = e.target?.files?.[0];
       e.target.value = '';
@@ -2082,12 +2167,24 @@
         showToast('Please choose a PNG, JPG, or WebP image.');
         return;
       }
+      if (window.ImageCropper?.open) {
+        const cropped = await window.ImageCropper.open(file, SVC_CROP_OPTIONS);
+        if (!cropped) return;
+        draftServiceOrigSource = file;
+        draftServicePhotoFile = cropped;
+        setDraftServicePreview(URL.createObjectURL(cropped), true);
+        syncServiceThumbPreview();
+        showToast('Photo cropped — click Add/Update Item to save.');
+        return;
+      }
       try {
-        draftServicePhotoUrl = await uploadOrInlineMedia(file, 'business-services', {
-          maxDim: 400,
-          quality: 0.84,
+        draftServiceOrigSource = file;
+        draftServicePhotoFile = null;
+        setDraftServicePreview(await uploadOrInlineMedia(file, 'business-services', {
+          maxDim: 500,
+          quality: 0.85,
           preservePng: false,
-        });
+        }), false);
         syncServiceThumbPreview();
         showToast('Photo ready — click Add/Update Item to save.');
       } catch {
@@ -2095,8 +2192,23 @@
       }
     });
 
+    $('biz-svc-crop-btn')?.addEventListener('click', async () => {
+      const source = draftServiceOrigSource || draftServicePhotoUrl;
+      if (!source || !window.ImageCropper?.open) return;
+      const cropped = await window.ImageCropper.open(source, SVC_CROP_OPTIONS);
+      if (!cropped) return;
+      draftServicePhotoFile = cropped;
+      setDraftServicePreview(URL.createObjectURL(cropped), true);
+      syncServiceThumbPreview();
+      showToast('Photo updated — click Add/Update Item to save.');
+    });
+
     $('biz-svc-photo-clear-btn')?.addEventListener('click', () => {
-      draftServicePhotoUrl = '';
+      draftServicePhotoFile = null;
+      draftServiceOrigSource = null;
+      setDraftServicePreview('', false);
+      const inputEl = $('biz-svc-photo-input');
+      if (inputEl) inputEl.value = '';
       syncServiceThumbPreview();
     });
 
@@ -2108,6 +2220,7 @@
       const category = ($('biz-svc-cat')?.value || '').trim().slice(0, 24);
       const badge = ($('biz-svc-badge')?.value || '').trim().slice(0, 18);
       const errEl = $('biz-svc-error');
+      const saveBtn = $('biz-svc-save-btn');
 
       if (!name || !price) {
         if (errEl) {
@@ -2126,7 +2239,23 @@
         return;
       }
 
-      const imageUrl = draftServicePhotoUrl || '';
+      let imageUrl = draftServicePhotoUrl || '';
+      if (draftServicePhotoFile) {
+        if (saveBtn) saveBtn.disabled = true;
+        try {
+          imageUrl = await uploadOrInlineMedia(draftServicePhotoFile, 'business-services', {
+            maxDim: 500,
+            quality: 0.85,
+            preservePng: false,
+          });
+        } catch {
+          showToast('Could not process photo.');
+          if (saveBtn) saveBtn.disabled = false;
+          return;
+        } finally {
+          if (saveBtn) saveBtn.disabled = false;
+        }
+      }
       if (editingServiceId) {
         draftServices = draftServices.map((s) => (
           s.id === editingServiceId ? { ...s, name, price, description, category, badge, imageUrl } : s
@@ -2152,7 +2281,7 @@
     $('biz-pay-provider')?.addEventListener('change', syncPayBrandPreview);
     $('biz-pay-custom-label')?.addEventListener('input', syncPayBrandPreview);
 
-    // Per-account QR upload (<= 800px crisp PNG preserving scanner accuracy)
+    // Per-account QR upload -> auto-open ImageCropper (non-destructive original File kept)
     $('biz-qr-file-input')?.addEventListener('change', async (e) => {
       const file = e.target?.files?.[0];
       e.target.value = '';
@@ -2161,11 +2290,24 @@
         showToast('Please choose a PNG, JPG, or WebP QR image.');
         return;
       }
+      if (window.ImageCropper?.open) {
+        const cropped = await window.ImageCropper.open(file, QR_CROP_OPTIONS);
+        if (!cropped) return;
+        draftPayOrigSource = file;
+        draftPayQrFile = cropped;
+        setDraftPayQrPreview(URL.createObjectURL(cropped), true);
+        syncPayQrPreview();
+        showToast('QR cropped — click Add/Update Card to save.');
+        return;
+      }
       try {
-        draftPayQrUrl = await uploadOrInlineMedia(file, 'business-qr', {
-          maxDim: 800,
-          preservePng: true,
-        });
+        draftPayOrigSource = file;
+        draftPayQrFile = null;
+        setDraftPayQrPreview(await uploadOrInlineMedia(file, 'business-qr', {
+          maxDim: 900,
+          quality: 0.92,
+          preservePng: false,
+        }), false);
         syncPayQrPreview();
         showToast('QR ready — click Add/Update Card to save.');
       } catch {
@@ -2173,12 +2315,27 @@
       }
     });
 
+    $('biz-pay-crop-btn')?.addEventListener('click', async () => {
+      const source = draftPayOrigSource || draftPayQrUrl;
+      if (!source || !window.ImageCropper?.open) return;
+      const cropped = await window.ImageCropper.open(source, QR_CROP_OPTIONS);
+      if (!cropped) return;
+      draftPayQrFile = cropped;
+      setDraftPayQrPreview(URL.createObjectURL(cropped), true);
+      syncPayQrPreview();
+      showToast('QR updated — click Add/Update Card to save.');
+    });
+
     $('biz-qr-clear-btn')?.addEventListener('click', () => {
-      draftPayQrUrl = '';
+      draftPayQrFile = null;
+      draftPayOrigSource = null;
+      setDraftPayQrPreview('', false);
+      const inputEl = $('biz-qr-file-input');
+      if (inputEl) inputEl.value = '';
       syncPayQrPreview();
     });
 
-    // Add / Update wallet card
+    // Add / Update wallet card (minimal flexible validation: Provider + Number OR QR)
     $('biz-pay-save-btn')?.addEventListener('click', async () => {
       const providerRaw = $('biz-pay-provider')?.value || 'gcash';
       const provider = PAYMENT_BRANDS[providerRaw] ? providerRaw : 'custom';
@@ -2187,6 +2344,7 @@
       const accountName = ($('biz-pay-name')?.value || '').trim().slice(0, 60);
       const note = ($('biz-pay-notes')?.value || '').trim().slice(0, 120);
       const errEl = $('biz-pay-error');
+      const saveBtn = $('biz-pay-save-btn');
 
       if (provider === 'custom' && !customLabel) {
         if (errEl) {
@@ -2197,12 +2355,12 @@
         return;
       }
 
-      if (!accountNumber || !accountName) {
+      if (!accountNumber && !draftPayQrUrl) {
         if (errEl) {
-          errEl.textContent = 'Please enter both an Account Number and Account Name.';
+          errEl.textContent = 'Add an Account Number or upload a QR Pass.';
           errEl.hidden = false;
         }
-        (!accountNumber ? $('biz-pay-number') : $('biz-pay-name'))?.focus();
+        $('biz-pay-number')?.focus();
         return;
       }
 
@@ -2214,7 +2372,23 @@
         return;
       }
 
-      const qrUrl = draftPayQrUrl || '';
+      let qrUrl = draftPayQrUrl || '';
+      if (draftPayQrFile) {
+        if (saveBtn) saveBtn.disabled = true;
+        try {
+          qrUrl = await uploadOrInlineMedia(draftPayQrFile, 'business-qr', {
+            maxDim: 900,
+            quality: 0.92,
+            preservePng: false,
+          });
+        } catch {
+          showToast('Could not process QR image.');
+          if (saveBtn) saveBtn.disabled = false;
+          return;
+        } finally {
+          if (saveBtn) saveBtn.disabled = false;
+        }
+      }
       if (editingPaymentId) {
         draftPayments = draftPayments.map((p) => (
           p.id === editingPaymentId ? { ...p, provider, customLabel, accountName, accountNumber, note, qrUrl } : p

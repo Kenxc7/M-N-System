@@ -9,6 +9,17 @@
 
 ---
 
+## v2.42.3 Changelog — Flexible Payment Card Form, Google Reviews & Business ImageCropper
+
+- **Editing & Channel Polish (`index.html`, `css/style.css`, `js/storage.js`, `js/business.js`, `js/socials.js`, `js/cropper.js`):**
+  - Made the Payment Card editor minimal and flexible: only `Payment Provider *` (plus `Custom Label *` for `custom`) is required, `Account Number`, `Account Name`, `Short Note`, and `Account QR Pass` are individually optional, and `+ Add Card` / `Update Card` enforces at least one of `Account Number` OR `Account QR Pass` (`"Add an Account Number or upload a QR Pass."`). Updated `BusinessStore` `normalizePaymentAccount` to preserve QR-only cards and drop only records missing both number and QR.
+  - Added strict progressive disclosure and stale-preview cleanup (file input reset, `img.removeAttribute('src')`, object URL revocation): empty photo/QR states show only `+ Add Photo` / `Upload QR`; attached states reveal preview thumbnail, `Change`, `Crop / Adjust`, and `Remove` controls.
+  - Made 3D Rolodex wallet cards and `#biz-qr-modal` adaptive: omitting number & `Copy` on QR-only cards, omitting subtitle when both name and note are empty (no stray `·`), and omitting the bottom QR strip on number-only cards.
+  - Added `google_reviews` (`Google Reviews` with multicolor 4-arc Google ring + amber star SVG, search aliases, and `g.page/r/` detection) to `PLATFORM_MAP` and `ALLOWED_PLATFORMS`, plus Business Mode quick-pick pills (`facebook`, `instagram`, `tiktok`, `google_reviews`, `website`) while leaving Personal Mode pills unchanged.
+  - Wired `window.ImageCropper.open(...)` + non-destructive `Crop / Adjust` into Services `Item Photo` (`Square 1:1`, `500px`, `0.85`) and Payment `Account QR Pass` (`Square 1:1` / `Portrait 3:4`, `900px`, `0.92`) with raised `#crop-modal` z-index (`2600`), Escape layering guard, `.business-modal.is-open` mobile dock retention, and cross-origin blob fetch fallback before showing the local-photo toast.
+
+---
+
 ## v2.42.2 Changelog — Direct Contact & Info Card, 2-Button Hero, Auto-Scroll Moments & 3-Band Desktop Grid
 
 - **Executive Web Cleanup & Contact Hub (`index.html`, `css/style.css`, `js/storage.js`, `js/business.js`, `js/moments.js`, `js/socials.js`):** Removed circular icon buttons from the Business Hero keeping strictly `Save Contact` (`.vcf` exporting all `contactNumbers[]` with CRLF sanitization) + `Book / Inquire →`; replaced `#business-quick-info` with the unified **`DIRECT CONTACT & INFO`** Bento card (`contactNumbers[]` synthesized from legacy `phone`, `Call`/`Copy` pills, Email, Website, merged 2-col Location/Hours bottom strip, and Tab 1 `Contact Numbers` mini-editor up to 5 numbers); restored the Personal-style alternating **`40%/80%` (`44%/82%` mobile) Infinite Auto-Scroll Carousel** for Business `FEATURED MOMENTS` in full-width Band 3 (hiding personal subtitle/default captions/heart stickers); defensively stripped raw `"Description:"` / `"Category:"` prefixes on `#business-services`; made `#socials` `Official Channels` full-width `1fr` when `<= 2` links (odd last spans cleanly when `>= 3`); balanced Band 2 (`repeat(2, minmax(0, 1fr))`) with strict `v2.42.1` 3D Rolodex Wallet containment and exact mobile order via `display: contents`. Zero SQL migrations or Personal Mode regressions.

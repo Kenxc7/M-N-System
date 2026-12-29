@@ -64,7 +64,7 @@
   const ALLOWED_PLATFORMS = new Set([
     'instagram', 'tiktok', 'facebook', 'x', 'youtube', 'pinterest',
     'spotify', 'github', 'linkedin', 'threads', 'discord', 'twitch',
-    'telegram', 'website',
+    'telegram', 'google_reviews', 'website',
   ]);
   const ALLOWED_MIME_TYPES = new Set([
     'image/jpeg',
@@ -3277,7 +3277,8 @@
     const customLabel = clampStr(raw.customLabel, 28) || (provider === 'custom' ? legacyMethod : '');
     const accountNumber = clampStr(raw.accountNumber, 48);
     const accountName = clampStr(raw.accountName, 60);
-    if (!accountNumber && !accountName) return null;
+    const qrUrl = sanitizeQrImageUrl(raw.qrUrl);
+    if (!accountNumber && !qrUrl) return null;
     return {
       id: clampStr(raw.id, 48) || `pay-${idx + 1}`,
       provider,
@@ -3285,7 +3286,7 @@
       accountName,
       accountNumber,
       note: clampStr(raw.note ?? raw.notes, 120),
-      qrUrl: sanitizeQrImageUrl(raw.qrUrl),
+      qrUrl,
     };
   };
 

@@ -1924,8 +1924,9 @@
               <div class="biz-thumb-picker">
                 <img id="biz-svc-photo-preview" class="biz-thumb-preview" src="" alt="Service thumbnail preview" hidden>
                 <div class="biz-thumb-picker__actions">
-                  <label class="btn btn-secondary biz-qr-upload-btn" for="biz-svc-photo-input" id="biz-svc-photo-label">Add / Change Photo</label>
+                  <label class="btn btn-secondary biz-qr-upload-btn" for="biz-svc-photo-input" id="biz-svc-photo-label">+ Add Photo</label>
                   <input id="biz-svc-photo-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                  <button type="button" id="biz-svc-crop-btn" class="btn btn-secondary" hidden>Crop / Adjust</button>
                   <button type="button" id="biz-svc-photo-clear-btn" class="btn btn-secondary" hidden>Remove Photo</button>
                 </div>
               </div>
@@ -1976,11 +1977,11 @@
                 placeholder="e.g. RCBC, Landbank, Cash on Pickup">
             </div>
             <div class="form-field">
-              <label class="form-label" for="biz-pay-number">Account Number *</label>
+              <label class="form-label" for="biz-pay-number">Account Number</label>
               <input id="biz-pay-number" class="form-input" type="text" maxlength="48" placeholder="+63 917 555 0148">
             </div>
             <div class="form-field">
-              <label class="form-label" for="biz-pay-name">Account Name *</label>
+              <label class="form-label" for="biz-pay-name">Account Name</label>
               <input id="biz-pay-name" class="form-input" type="text" maxlength="60" placeholder="Account holder name">
             </div>
             <div class="form-field biz-span-2">
@@ -1994,8 +1995,9 @@
                 <img id="biz-pay-qr-preview" class="biz-thumb-preview biz-thumb-preview--qr" src=""
                   alt="Account QR preview" hidden>
                 <div class="biz-thumb-picker__actions">
-                  <label class="btn btn-secondary biz-qr-upload-btn" for="biz-qr-file-input">Upload / Replace QR</label>
+                  <label class="btn btn-secondary biz-qr-upload-btn" for="biz-qr-file-input" id="biz-qr-upload-label">Upload QR</label>
                   <input id="biz-qr-file-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                  <button type="button" id="biz-pay-crop-btn" class="btn btn-secondary" hidden>Crop / Adjust</button>
                   <button type="button" id="biz-qr-clear-btn" class="btn btn-secondary" hidden>Remove QR</button>
                 </div>
               </div>

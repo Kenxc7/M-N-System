@@ -7,6 +7,12 @@
 
 ---
 
+## v2.42.3 Changelog — Flexible Payment Editor, Google Reviews Squircle & Crop Layering
+
+- **Modal & Visual Polish (`css/style.css`):** Added `google_reviews` amber-gold squircle brand tokens for light themes (`#B45309`, WCAG AA) and `Midnight Velvet` (`#FBBF24`); raised `#crop-modal` z-index (`2595` backdrop / `2600` modal / `2650` toast) above `#business-modal`; enforced `[hidden]` suppression and `object-fit: cover` white-framed QR preview styling with `>= 44px` wrapping mobile button rows; added `.wallet-card--qr-only` balanced typography for QR-only Rolodex cards.
+
+---
+
 ## v2.42.2 Changelog — 3-Band Desktop Bento, Direct Contact Hub & Auto-Scroll Moments
 
 - **Layout Rhythm & Containment (`css/style.css`):** Balanced Business Mode into Band 1 (Full-width Hero, 2 CTA pills), Band 2 (Symmetric `1fr / 1fr` Bento grid: `Services` + `Official Channels` left, `Direct Contact & Info` + contained `3D Rolodex Wallet` right), and Band 3 (Full-width `FEATURED MOMENTS` infinite auto-scroll carousel) with uniform `20px 22px` desktop / `16px 18px` mobile card padding and crisp `white-space: nowrap` single-row headers.

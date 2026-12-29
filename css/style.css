@@ -5469,6 +5469,12 @@ select option {
   --plat-border: rgba(38, 165, 228, 0.26);
 }
 
+.social-platform-badge[data-platform="google_reviews"] {
+  --plat-bg: rgba(245, 158, 11, 0.14);
+  --plat-fg: #B45309;
+  --plat-border: rgba(245, 158, 11, 0.34);
+}
+
 /* Midnight Velvet high-contrast adaptation for dark marks */
 [data-theme="midnight-velvet"] .social-platform-badge[data-platform="tiktok"],
 [data-theme="midnight-velvet"] .social-platform-badge[data-platform="x"],
@@ -5513,6 +5519,12 @@ select option {
 
 [data-theme="midnight-velvet"] .social-platform-badge[data-platform="telegram"] {
   --plat-fg: #7DD3FC;
+}
+
+[data-theme="midnight-velvet"] .social-platform-badge[data-platform="google_reviews"] {
+  --plat-bg: rgba(251, 191, 36, 0.14);
+  --plat-fg: #FBBF24;
+  --plat-border: rgba(251, 191, 36, 0.34);
 }
 
 /* Quick-Pick Popular Platform Chips */
@@ -8275,7 +8287,7 @@ body.has-sheet-open .dock-mobile,
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 2495;
+  z-index: 2595;
   background: rgba(10, 10, 14, 0.62);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
@@ -8287,7 +8299,7 @@ body.has-sheet-open .dock-mobile,
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 2500;
+  z-index: 2600;
   width: 100%;
   max-width: 100%;
   max-height: 94vh;
@@ -8617,7 +8629,7 @@ body.crop-modal-open .dock-mobile {
 
 body:has(.crop-modal.is-open) .toast,
 body.crop-modal-open .toast {
-  z-index: 2600;
+  z-index: 2650;
 }
 
 @media (min-width: 768px) {
@@ -12741,17 +12753,42 @@ body[data-profile-type="business"] .hero-card .avatar-frame {
   object-fit: cover;
   border: var(--border-subtle);
   background: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.biz-thumb-preview[hidden],
+.biz-thumb-picker__actions .btn[hidden] {
+  display: none !important;
 }
 
 .biz-thumb-preview--qr {
-  padding: 4px;
-  object-fit: contain;
+  padding: 3px;
+  object-fit: cover;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
 .biz-thumb-picker__actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .biz-thumb-picker {
+    gap: 10px;
+  }
+
+  .biz-thumb-picker__actions {
+    width: 100%;
+  }
+
+  .biz-thumb-picker__actions .btn {
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 0.78rem;
+  }
 }
 
 .biz-editor-thumb {
@@ -13444,6 +13481,23 @@ body[data-profile-type="business"] .hero-card .avatar-frame {
 .wallet-copy-btn.is-copied {
   background: rgba(255, 255, 255, 0.92);
   color: #111116;
+}
+
+.wallet-card--qr-only .wallet-card__mid {
+  align-items: flex-start;
+}
+
+.wallet-card--qr-only .wallet-card__holder--lead {
+  margin-top: 0;
+  font-size: 0.86rem;
+  letter-spacing: 0.03em;
+  color: rgba(255, 255, 255, 0.94);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.wallet-card--qr-only .wallet-card__bottom {
+  margin-top: auto;
 }
 
 .wallet-card__bottom {

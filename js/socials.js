@@ -13,8 +13,12 @@
   };
 
   const QUICK_PICK_KEYS = ['instagram', 'tiktok', 'facebook', 'youtube', 'github'];
+  const BUSINESS_QUICK_PICK_KEYS = ['facebook', 'instagram', 'tiktok', 'google_reviews', 'website'];
+  const getQuickPickKeys = () => (
+    document.body.dataset.profileType === 'business' ? BUSINESS_QUICK_PICK_KEYS : QUICK_PICK_KEYS
+  );
 
-  /* 14 Built-In Inline SVG Platform Brand Marks (Zero CDN Dependencies) */
+  /* 15 Built-In Inline SVG Platform Brand Marks (Zero CDN Dependencies) */
   const PLATFORM_MAP = {
     instagram: {
       name: 'Instagram',
@@ -175,6 +179,26 @@
         return svg;
       },
     },
+    google_reviews: {
+      name: 'Google Reviews',
+      urlHint: 'g.page/r/... or Google Maps link',
+      hint: 'https://g.page/r/... or Google Maps link',
+      handlePlaceholder: 'e.g. 5.0 ★ · Leave us a review',
+      aliases: ['google', 'review', 'reviews', 'rating', 'stars', 'maps', 'gmb'],
+      buildIcon: () => {
+        const svg = createSvgEl('svg', { viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': 'true' });
+        // Four Google-tinted outer badge arcs framing a crisp amber-gold star
+        svg.appendChild(createSvgEl('path', { d: 'M12 2.5a9.5 9.5 0 0 0-7.76 4.02', stroke: '#EA4335', 'stroke-width': '2.2', 'stroke-linecap': 'round' }));
+        svg.appendChild(createSvgEl('path', { d: 'M4.24 6.52a9.5 9.5 0 0 0 0 10.96', stroke: '#FBBC05', 'stroke-width': '2.2', 'stroke-linecap': 'round' }));
+        svg.appendChild(createSvgEl('path', { d: 'M4.24 17.48A9.5 9.5 0 0 0 16.5 20.38', stroke: '#34A853', 'stroke-width': '2.2', 'stroke-linecap': 'round' }));
+        svg.appendChild(createSvgEl('path', { d: 'M16.5 20.38A9.5 9.5 0 0 0 12 2.5', stroke: '#4285F4', 'stroke-width': '2.2', 'stroke-linecap': 'round' }));
+        svg.appendChild(createSvgEl('path', {
+          d: 'M12 6.4l1.62 3.3 3.63.52-2.63 2.56.62 3.62L12 14.69l-3.24 1.71.62-3.62-2.63-2.56 3.63-.52L12 6.4z',
+          fill: '#F59E0B',
+        }));
+        return svg;
+      },
+    },
     website: {
       name: 'Website / Email',
       urlHint: 'https://yourwebsite.com',
@@ -222,6 +246,12 @@
   const detectPlatformFromCard = (label, href) => {
     const l = String(label || '').toLowerCase();
     const h = String(href || '').toLowerCase();
+    if (
+      h.includes('g.page/r/') ||
+      h.includes('search.google.com/local/writereview') ||
+      (l.includes('google') && l.includes('review')) ||
+      (h.includes('google.') && h.includes('review'))
+    ) return 'google_reviews';
     if (l.includes('instagram') || h.includes('instagram.com')) return 'instagram';
     if (l.includes('pinterest') || h.includes('pinterest.com')) return 'pinterest';
     if (l.includes('tiktok') || h.includes('tiktok.com')) return 'tiktok';
@@ -450,7 +480,7 @@
     const renderQuickPicks = () => {
       if (!quickPicksEl) return;
       quickPicksEl.textContent = '';
-      QUICK_PICK_KEYS.forEach((key) => {
+      getQuickPickKeys().forEach((key) => {
         const entry = PLATFORM_MAP[key];
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -1090,8 +1120,9 @@
       }
     });
 
-    // Re-sync Official Channels presentation when profile type is resolved
+    // Re-sync Official Channels presentation & quick-pick pills when profile type is resolved
     window.addEventListener('mn:profile-type-changed', () => {
+      renderQuickPicks();
       renderSocials();
     });
   });
