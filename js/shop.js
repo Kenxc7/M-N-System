@@ -416,12 +416,12 @@ async function initThreeStage(perf, onFallback) {
   backMesh.position.z = -faceZ;
   backMesh.rotation.y = Math.PI;
   cardGroup.add(frontMesh, backMesh);
-
-  cardGroup.position.set(0, 0.25, 0);
+  cardGroup.renderOrder = 4;
+  cardGroup.position.set(0, 0.5, 0);
   cardGroup.rotation.set(0.14, -0.22, 0.06);
   scene.add(cardGroup);
 
-  /* Persistent 3D Smartphone (`phoneGroup`) */
+  /* Persistent 3D Smartphone (`phoneGroup`) — Brushed Silver-Titanium Rim + Self-Lit Screen */
   const phoneGroup = new THREE.Group();
   const phoneW = 1.48;
   const phoneH = 3.02;
@@ -439,7 +439,7 @@ async function initThreeStage(perf, onFallback) {
 
   const phoneBody = new THREE.Mesh(
     phoneGeo,
-    new THREE.MeshStandardMaterial({ color: 0x1c1b24, metalness: 0.9, roughness: 0.2 }),
+    new THREE.MeshStandardMaterial({ color: 0x6a6e7e, metalness: 0.82, roughness: 0.25 }),
   );
   phoneGroup.add(phoneBody);
 
@@ -454,21 +454,26 @@ async function initThreeStage(perf, onFallback) {
 
   const screenMat = new THREE.MeshStandardMaterial({
     map: screenTex,
+    emissiveMap: screenTex,
+    emissive: new THREE.Color(0xffffff),
+    emissiveIntensity: 0.85,
     roughness: 0.2,
-    metalness: 0.1,
-    emissive: new THREE.Color(0x161224),
-    emissiveIntensity: 0.45,
+    metalness: 0.06,
   });
   const screenMesh = new THREE.Mesh(screenGeo, screenMat);
   screenMesh.position.z = phoneDepth / 2 + 0.019;
   phoneGroup.add(screenMesh);
 
+  phoneGroup.renderOrder = 2;
   phoneGroup.position.set(0, -6.5, -0.4);
   phoneGroup.scale.setScalar(0.7);
+  phoneGroup.visible = false;
   scene.add(phoneGroup);
 
-  /* Floating 3D Geometric Accents (`accentsGroup`) */
+  /* Floating 3D Geometric Accents (`accentsGroup`) — STRICTLY BEHIND card & phone */
   const accentsGroup = new THREE.Group();
+  accentsGroup.renderOrder = 1;
+  accentsGroup.position.set(0, 0.35, -1.85);
 
   const cubeGeo = new THREE.BoxGeometry(0.46, 0.46, 0.46);
   const cubeMat = perf.tier === 'high'
@@ -489,7 +494,7 @@ async function initThreeStage(perf, onFallback) {
       transparent: true,
     });
   const crystalCube = new THREE.Mesh(cubeGeo, cubeMat);
-  crystalCube.position.set(2.25, 1.15, -0.35);
+  crystalCube.position.set(2.55, 1.32, -0.35);
   accentsGroup.add(crystalCube);
 
   const sphereMat = new THREE.MeshStandardMaterial({
@@ -497,11 +502,12 @@ async function initThreeStage(perf, onFallback) {
     metalness: 0.92,
     roughness: 0.14,
   });
+  // Strictly outside card silhouette (r >= 2.55) and local z <= 0
   const spheres = [
-    { r: 0.18, x: -2.35, y: 1.05, z: -0.25 },
-    { r: 0.11, x: -1.95, y: -0.95, z: 0.45 },
-    { r: 0.09, x: 1.95, y: -0.78, z: 0.32 },
-    { r: 0.07, x: 1.32, y: 1.38, z: -0.6 },
+    { r: 0.18, x: -2.72, y: 1.12, z: -0.2 },
+    { r: 0.12, x: -2.58, y: -1.08, z: -0.35 },
+    { r: 0.10, x: 2.62, y: -0.92, z: -0.28 },
+    { r: 0.08, x: 1.55, y: 2.08, z: -0.55 },
   ].map((s) => {
     const m = new THREE.Mesh(new THREE.SphereGeometry(s.r, 24, 24), sphereMat);
     m.position.set(s.x, s.y, s.z);
@@ -509,19 +515,21 @@ async function initThreeStage(perf, onFallback) {
     return { mesh: m, baseY: s.y, phase: Math.random() * Math.PI * 2 };
   });
 
-  const torusGeo = new THREE.TorusGeometry(2.55, 0.012, 12, perf.tier === 'high' ? 120 : 64);
+  const torusGeo = new THREE.TorusGeometry(2.65, 0.014, 12, perf.tier === 'high' ? 120 : 64);
   const torusMat = new THREE.MeshBasicMaterial({
     color: 0xe8d5c4,
     transparent: true,
-    opacity: 0.32,
+    opacity: 0.30,
   });
   const orbitTorus = new THREE.Mesh(torusGeo, torusMat);
-  orbitTorus.rotation.set(1.22, 0.14, -0.22);
+  // Subtle tilt keeps entire torus strictly behind cardGroup.z - 0.9
+  orbitTorus.rotation.set(0.32, 0.08, -0.22);
   accentsGroup.add(orbitTorus);
   scene.add(accentsGroup);
 
-  /* 3D Concentric NFC Signal Ripple Rings (Scene 3) */
+  /* 3D Concentric NFC Signal Ripple Rings (Scene 3 — behind card edge) */
   const nfcRipplesGroup = new THREE.Group();
+  nfcRipplesGroup.renderOrder = 3;
   const nfcRipples = [0, 1, 2].map(() => {
     const rMat = new THREE.MeshBasicMaterial({
       color: 0xf4e3cf,
@@ -535,15 +543,15 @@ async function initThreeStage(perf, onFallback) {
     nfcRipplesGroup.add(ring);
     return ring;
   });
-  nfcRipplesGroup.position.set(0.28, 0.62, 0.68);
+  nfcRipplesGroup.position.set(0.15, 0.62, 0.28);
   scene.add(nfcRipplesGroup);
 
-  /* Layered Cosmic Starfield (`Points`) */
+  /* Deep Background Cosmic Starfield (STRICTLY z between -14 and -3.5) */
   const starPositions = new Float32Array(perf.starCount * 3);
   for (let i = 0; i < perf.starCount; i += 1) {
     starPositions[i * 3] = (Math.random() - 0.5) * 34;
     starPositions[i * 3 + 1] = (Math.random() - 0.5) * 22;
-    starPositions[i * 3 + 2] = -2 - Math.random() * 24;
+    starPositions[i * 3 + 2] = -3.5 - Math.random() * 10.5;
   }
   const starGeo = new THREE.BufferGeometry();
   starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
@@ -553,17 +561,57 @@ async function initThreeStage(perf, onFallback) {
     transparent: true,
     opacity: 0.78,
     sizeAttenuation: true,
+    depthWrite: false,
   });
   const starField = new THREE.Points(starGeo, starMat);
+  starField.renderOrder = 0;
   scene.add(starField);
 
-  /* Responsive Camera Framing (zero horizontal clipping at 360px–1440px) */
+  /* Aspect-Aware Responsive Camera & Layout Metrics */
   const getCameraZ = () => {
     const w = window.innerWidth;
     const h = window.innerHeight;
     const aspect = w / Math.max(1, h);
     if (w >= 900) return 7.4;
-    return Math.min(11.6, Math.max(8.3, 4.75 / Math.max(0.44, aspect)));
+    return Math.min(11.6, Math.max(8.4, 4.9 / Math.max(0.44, aspect)));
+  };
+
+  const getVisibleWidth = () => {
+    const fovRad = (camera.fov * Math.PI) / 180;
+    return 2 * Math.tan(fovRad / 2) * camera.position.z * camera.aspect;
+  };
+
+  const getSceneLayout = () => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const isMob = w < 900;
+    const isShort = h < 740;
+    const visW = getVisibleWidth();
+    // Safe left-column X for Scene 4 so card clears left nav rail cleanly
+    const orderCardX = isMob ? 0 : -Math.max(1.55, Math.min(1.98, visW * 0.21));
+    const orderCardScale = isMob ? 0.68 : (w < 1220 ? 0.80 : 0.86);
+    const orderCardY = isMob ? 1.88 : (isShort ? 0.42 : 0.52);
+
+    return {
+      isMob,
+      heroCardY: isMob ? 0.55 : (isShort ? 0.42 : 0.50),
+      heroCardScale: isMob ? 0.78 : (isShort ? 0.86 : 0.92),
+      featPhoneY: isMob ? 0.55 : (isShort ? 0.42 : 0.48),
+      featPhoneScale: isMob ? 0.88 : (isShort ? 0.94 : 1.02),
+      nfcPhoneX: isMob ? -0.44 : -0.78,
+      nfcPhoneY: isMob ? 0.48 : 0.45,
+      nfcPhoneScale: isMob ? 0.80 : 1.0,
+      nfcCardX: isMob ? 0.54 : 0.92,
+      nfcCardY: isMob ? 0.46 : 0.48,
+      nfcCardZ: isMob ? 0.44 : 0.48,
+      nfcCardScale: isMob ? 0.58 : 0.72,
+      nfcRippleX: isMob ? 0.12 : 0.15,
+      nfcRippleY: 0.62,
+      nfcRippleZ: 0.26,
+      orderCardX,
+      orderCardY,
+      orderCardScale,
+    };
   };
 
   const applyResize = () => {
@@ -581,11 +629,11 @@ async function initThreeStage(perf, onFallback) {
     sceneIndex: 0,
     pointerX: 0,
     pointerY: 0,
+    cardBaseY: 0.5,
     cardBaseRotX: 0.14,
     cardBaseRotY: -0.22,
     cardBaseRotZ: 0.06,
     cardFloatEnabled: true,
-    orderScrollYOffset: 0,
   };
 
   let lastTime = performance.now();
@@ -607,23 +655,23 @@ async function initThreeStage(perf, onFallback) {
     rimViolet.position.x = 3.8 + Math.cos(elapsed * 0.4) * 1.1;
     rimViolet.position.y = -0.8 + Math.sin(elapsed * 0.32) * 0.6;
 
-    // Floating crystal cube & spheres
+    // Floating crystal cube & spheres (strictly behind card/phone)
     crystalCube.rotation.x = elapsed * 0.28;
     crystalCube.rotation.y = elapsed * 0.42;
-    orbitTorus.rotation.z = -0.22 + Math.sin(elapsed * 0.25) * 0.06;
+    orbitTorus.rotation.z = -0.22 + Math.sin(elapsed * 0.25) * 0.05;
     spheres.forEach((s) => {
-      s.mesh.position.y = s.baseY + Math.sin(elapsed * 0.8 + s.phase) * 0.14;
+      s.mesh.position.y = s.baseY + Math.sin(elapsed * 0.8 + s.phase) * 0.12;
     });
 
-    // Subtle cosmic star drift + pointer parallax
-    starField.rotation.y = elapsed * 0.012 + runtime.pointerX * 0.03;
-    starField.rotation.x = runtime.pointerY * 0.025;
+    // Subtle deep-star drift + gentle parallax (stays strictly behind z = -3.0)
+    starField.rotation.y = elapsed * 0.008 + runtime.pointerX * 0.015;
+    starField.rotation.x = runtime.pointerY * 0.012;
 
-    // Scene 1 real-time hover bob + pointer parallax tilt
+    // Scene 1 hover bob + pointer parallax tilt
     if (runtime.sceneIndex === 0 && runtime.cardFloatEnabled) {
-      cardGroup.position.y = 0.25 + Math.sin(elapsed * 1.25) * 0.12;
-      const targetRX = runtime.cardBaseRotX + runtime.pointerY * 0.24;
-      const targetRY = runtime.cardBaseRotY + runtime.pointerX * 0.28;
+      cardGroup.position.y = runtime.cardBaseY + Math.sin(elapsed * 1.25) * 0.10;
+      const targetRX = runtime.cardBaseRotX + runtime.pointerY * 0.22;
+      const targetRY = runtime.cardBaseRotY + runtime.pointerX * 0.25;
       cardGroup.rotation.x += (targetRX - cardGroup.rotation.x) * Math.min(1, dt * 6);
       cardGroup.rotation.y += (targetRY - cardGroup.rotation.y) * Math.min(1, dt * 6);
     }
@@ -649,11 +697,13 @@ async function initThreeStage(perf, onFallback) {
     cardGroup,
     phoneGroup,
     accentsGroup,
+    torusMat,
     nfcRipples,
     nfcRipplesGroup,
     screenMat,
     runtime,
     applyResize,
+    getSceneLayout,
   };
 }
 
@@ -698,6 +748,8 @@ let currentIndex = 0;
 let lastWheelTime = 0;
 let autoTourTimer = null;
 let isAutoTourOn = false;
+let activeSceneTl = null;
+let nfcLoopTl = null;
 let nfcLoopTimer = null;
 let nfcContactTimer = null;
 let toastTimer = null;
@@ -761,70 +813,121 @@ const triggerWarpRing = () => {
 };
 
 const stopNfcLoop = () => {
-  window.clearInterval(nfcLoopTimer);
+  window.clearTimeout(nfcLoopTimer);
   window.clearTimeout(nfcContactTimer);
   nfcLoopTimer = null;
   nfcContactTimer = null;
+  if (nfcLoopTl) {
+    nfcLoopTl.kill();
+    nfcLoopTl = null;
+  }
+  nfcStage?.classList.remove('is-contact');
+  if (stage3d) {
+    stage3d.nfcRipples.forEach((r) => {
+      r.scale.setScalar(0.35);
+      r.material.opacity = 0;
+    });
+  }
+};
+
+const killAllStageTweens = () => {
+  if (activeSceneTl) {
+    activeSceneTl.kill();
+    activeSceneTl = null;
+  }
+  if (nfcLoopTl) {
+    nfcLoopTl.kill();
+    nfcLoopTl = null;
+  }
+  const g = gsapRef();
+  if (!stage3d || !g) return;
+  const { cardGroup, phoneGroup, accentsGroup, torusMat, nfcRipples, screenMat } = stage3d;
+  g.killTweensOf([
+    cardGroup.position,
+    cardGroup.rotation,
+    cardGroup.scale,
+    phoneGroup.position,
+    phoneGroup.rotation,
+    phoneGroup.scale,
+    accentsGroup.position,
+    accentsGroup.rotation,
+    accentsGroup.scale,
+    torusMat,
+    screenMat,
+    ...nfcRipples.map((r) => r.scale),
+    ...nfcRipples.map((r) => r.material),
+  ]);
 };
 
 const playNfcTapSequence = () => {
   if (!nfcStage) return;
-  window.clearTimeout(nfcContactTimer);
-  nfcStage.classList.remove('is-contact');
+  stopNfcLoop();
 
   const g = gsapRef();
   if (stage3d && g) {
-    const { cardGroup, phoneGroup, nfcRipples, screenMat } = stage3d;
-    const isMob = window.innerWidth < 900;
+    const { cardGroup, phoneGroup, nfcRipples, nfcRipplesGroup, screenMat, getSceneLayout } = stage3d;
+    const L = getSceneLayout();
 
-    g.killTweensOf(cardGroup.position);
-    g.killTweensOf(cardGroup.rotation);
-    g.killTweensOf(phoneGroup.position);
-    nfcRipples.forEach((r) => {
-      g.killTweensOf(r.scale);
-      g.killTweensOf(r.material);
-      r.scale.setScalar(0.35);
-      r.material.opacity = 0;
-    });
+    // Ensure smartphone is unmistakably visible on left-center beside the tapping card
+    phoneGroup.visible = true;
+    cardGroup.visible = true;
+    nfcRipplesGroup.position.set(L.nfcRippleX, L.nfcRippleY, L.nfcRippleZ);
 
-    cardGroup.position.set(isMob ? 3.8 : 5.2, isMob ? 0.95 : 0.72, 0.7);
-    cardGroup.rotation.set(0.08, 1.05, -0.18);
-    cardGroup.scale.setScalar(isMob ? 0.62 : 0.78);
+    g.killTweensOf([
+      cardGroup.position,
+      cardGroup.rotation,
+      cardGroup.scale,
+      ...nfcRipples.map((r) => r.scale),
+      ...nfcRipples.map((r) => r.material),
+    ]);
+
+    cardGroup.position.set(L.isMob ? 3.8 : 4.8, L.nfcCardY + 0.14, L.nfcCardZ + 0.18);
+    cardGroup.rotation.set(0.06, 0.92, -0.16);
+    cardGroup.scale.setScalar(L.nfcCardScale);
 
     const tl = g.timeline();
+    nfcLoopTl = tl;
+
     tl.to(cardGroup.position, {
-      x: isMob ? 0.34 : 0.52,
-      y: isMob ? 0.62 : 0.35,
-      z: 0.58,
+      x: L.nfcCardX,
+      y: L.nfcCardY,
+      z: L.nfcCardZ,
       duration: 0.78,
       ease: 'power3.inOut',
     }, 0.08);
     tl.to(cardGroup.rotation, {
-      x: 0.08,
-      y: -0.25,
-      z: -0.14,
+      x: 0.06,
+      y: -0.22,
+      z: -0.10,
       duration: 0.78,
       ease: 'power3.inOut',
     }, 0.08);
 
     tl.call(() => {
+      if (currentIndex !== 2) return;
       nfcStage.classList.add('is-contact');
-      g.fromTo(phoneGroup.position, { z: -0.15 }, { z: 0, duration: 0.35, ease: 'back.out(2)' });
-      g.fromTo(screenMat, { emissiveIntensity: 1.05 }, { emissiveIntensity: 0.45, duration: 0.85, ease: 'power2.out' });
+      g.fromTo(phoneGroup.position, { z: -0.12 }, { z: 0, duration: 0.34, ease: 'back.out(2)' });
+      g.fromTo(screenMat, { emissiveIntensity: 1.35 }, { emissiveIntensity: 0.85, duration: 0.85, ease: 'power2.out' });
       nfcRipples.forEach((ring, i) => {
-        g.fromTo(ring.scale, { x: 0.35, y: 0.35 }, { x: 3.1, y: 3.1, duration: 1.15, delay: i * 0.16, ease: 'power2.out' });
-        g.fromTo(ring.material, { opacity: 0.88 }, { opacity: 0, duration: 1.15, delay: i * 0.16, ease: 'power2.out' });
+        g.fromTo(ring.scale, { x: 0.35, y: 0.35 }, { x: 3.0, y: 3.0, duration: 1.15, delay: i * 0.16, ease: 'power2.out' });
+        g.fromTo(ring.material, { opacity: 0.85 }, { opacity: 0, duration: 1.15, delay: i * 0.16, ease: 'power2.out' });
       });
-    }, null, 0.82);
+    }, null, 0.84);
 
     tl.to(cardGroup.position, {
-      x: isMob ? 3.4 : 4.2,
-      y: 0.7,
-      z: 0.85,
+      x: L.isMob ? 3.5 : 4.3,
+      y: L.nfcCardY + 0.18,
+      z: L.nfcCardZ + 0.28,
       duration: 0.72,
       ease: 'power2.inOut',
     }, 3.15);
     tl.call(() => nfcStage.classList.remove('is-contact'), null, 3.2);
+
+    if (perf.tier !== 'fallback') {
+      nfcLoopTimer = window.setTimeout(() => {
+        if (currentIndex === 2 && !document.hidden) playNfcTapSequence();
+      }, NFC_LOOP_MS);
+    }
   } else {
     nfcContactTimer = window.setTimeout(() => {
       nfcStage.classList.add('is-contact');
@@ -833,81 +936,91 @@ const playNfcTapSequence = () => {
 };
 
 const startNfcLoop = () => {
-  stopNfcLoop();
   playNfcTapSequence();
-  if (perf.tier !== 'fallback') {
-    nfcLoopTimer = window.setInterval(() => {
-      if (currentIndex === 2 && !document.hidden) playNfcTapSequence();
-    }, NFC_LOOP_MS);
-  }
 };
 
 const animateScene3D = (nextIdx, wrapped) => {
   if (!stage3d) return;
-  const { cardGroup, phoneGroup, accentsGroup, runtime } = stage3d;
+  const { cardGroup, phoneGroup, accentsGroup, torusMat, runtime, getSceneLayout } = stage3d;
   const g = gsapRef();
-  const isMob = window.innerWidth < 900;
+  const L = getSceneLayout();
+
   runtime.sceneIndex = nextIdx;
   runtime.cardFloatEnabled = nextIdx === 0;
 
   if (!g) return;
 
-  g.killTweensOf(cardGroup.position);
-  g.killTweensOf(cardGroup.rotation);
-  g.killTweensOf(cardGroup.scale);
-  g.killTweensOf(phoneGroup.position);
-  g.killTweensOf(phoneGroup.rotation);
-  g.killTweensOf(phoneGroup.scale);
-  g.killTweensOf(accentsGroup.scale);
-  g.killTweensOf(accentsGroup.position);
+  const tl = g.timeline();
+  activeSceneTl = tl;
 
   if (nextIdx === 0) {
-    isFlipped = false;
-    flipTrigger?.setAttribute('aria-pressed', 'false');
-    flipPill?.setAttribute('aria-pressed', 'false');
-    if (flipLabel) flipLabel.textContent = 'Flip Card';
+    runtime.cardBaseY = L.heroCardY;
     runtime.cardBaseRotX = 0.14;
     runtime.cardBaseRotY = -0.22;
     runtime.cardBaseRotZ = 0.06;
 
-    g.to(cardGroup.position, { x: 0, y: 0.25, z: 0, duration: wrapped ? 1.0 : 0.9, ease: 'power3.inOut' });
-    g.to(cardGroup.rotation, {
+    cardGroup.visible = true;
+    tl.to(cardGroup.position, { x: 0, y: L.heroCardY, z: 0, duration: wrapped ? 1.0 : 0.85, ease: 'power3.inOut' }, 0);
+    tl.to(cardGroup.rotation, {
       x: 0.14,
       y: wrapped ? -0.22 + Math.PI * 2 : -0.22,
       z: 0.06,
-      duration: wrapped ? 1.0 : 0.9,
+      duration: wrapped ? 1.0 : 0.85,
       ease: 'power3.inOut',
       onComplete: () => { cardGroup.rotation.y = -0.22; },
-    });
-    g.to(cardGroup.scale, { x: isMob ? 0.88 : 1, y: isMob ? 0.88 : 1, z: 1, duration: 0.85, ease: 'power3.out' });
-    g.to(phoneGroup.position, { x: 0, y: -6.5, z: -0.4, duration: 0.8, ease: 'power3.in' });
-    g.to(phoneGroup.scale, { x: 0.7, y: 0.7, z: 0.7, duration: 0.75 });
-    g.to(accentsGroup.scale, { x: 1, y: 1, z: 1, duration: 0.9, ease: 'expo.out' });
+    }, 0);
+    tl.to(cardGroup.scale, { x: L.heroCardScale, y: L.heroCardScale, z: L.heroCardScale, duration: 0.8, ease: 'power3.out' }, 0);
+
+    tl.to(phoneGroup.position, { x: 0, y: -6.8, z: -0.6, duration: 0.72, ease: 'power3.in' }, 0);
+    tl.to(phoneGroup.scale, { x: 0.7, y: 0.7, z: 0.7, duration: 0.72 }, 0);
+    tl.call(() => { if (currentIndex === 0) phoneGroup.visible = false; }, null, 0.72);
+
+    tl.to(accentsGroup.position, { x: 0, y: 0.35, z: -1.85, duration: 0.85, ease: 'expo.out' }, 0);
+    tl.to(accentsGroup.scale, { x: 1, y: 1, z: 1, duration: 0.85, ease: 'expo.out' }, 0);
+    tl.to(torusMat, { opacity: 0.30, duration: 0.7 }, 0);
   } else if (nextIdx === 1) {
-    g.to(cardGroup.position, { x: 0, y: 5.8, z: -0.6, duration: 0.85, ease: 'power3.inOut' });
-    g.to(cardGroup.rotation, { x: -0.6, y: 0.8, z: 0.18, duration: 0.85, ease: 'power3.inOut' });
-    g.to(phoneGroup.position, { x: 0, y: 0.28, z: 0, duration: 0.95, ease: 'back.out(1.2)' });
-    g.to(phoneGroup.rotation, { x: 0.08, y: -0.26, z: 0, duration: 0.9, ease: 'power3.out' });
-    g.to(phoneGroup.scale, { x: isMob ? 0.92 : 1.04, y: isMob ? 0.92 : 1.04, z: 1, duration: 0.9, ease: 'back.out(1.2)' });
-    g.to(accentsGroup.scale, { x: 0.65, y: 0.65, z: 0.65, duration: 0.8 });
+    // Explicitly show smartphone BEFORE animating in (fixes reverse-swipe disappearing phone)
+    phoneGroup.visible = true;
+    cardGroup.visible = true;
+
+    tl.to(cardGroup.position, { x: 0, y: 6.2, z: -0.8, duration: 0.8, ease: 'power3.inOut' }, 0);
+    tl.to(cardGroup.rotation, { x: -0.55, y: 0.7, z: 0.16, duration: 0.8, ease: 'power3.inOut' }, 0);
+
+    tl.to(phoneGroup.position, { x: 0, y: L.featPhoneY, z: 0, duration: 0.9, ease: 'back.out(1.15)' }, 0);
+    tl.to(phoneGroup.rotation, { x: 0.06, y: -0.22, z: 0, duration: 0.85, ease: 'power3.out' }, 0);
+    tl.to(phoneGroup.scale, { x: L.featPhoneScale, y: L.featPhoneScale, z: L.featPhoneScale, duration: 0.85, ease: 'back.out(1.15)' }, 0);
+
+    tl.to(accentsGroup.position, { x: 0, y: 0.3, z: -2.2, duration: 0.75 }, 0);
+    tl.to(accentsGroup.scale, { x: 0.75, y: 0.75, z: 0.75, duration: 0.75 }, 0);
+    tl.to(torusMat, { opacity: 0.20, duration: 0.6 }, 0);
   } else if (nextIdx === 2) {
-    g.to(phoneGroup.position, { x: isMob ? -0.18 : -0.25, y: isMob ? 0.35 : 0.28, z: 0, duration: 0.85, ease: 'power3.inOut' });
-    g.to(phoneGroup.rotation, { x: 0.06, y: 0.22, z: 0, duration: 0.85, ease: 'power3.inOut' });
-    g.to(phoneGroup.scale, { x: isMob ? 0.86 : 1.0, y: isMob ? 0.86 : 1.0, z: 1, duration: 0.85 });
-    g.to(accentsGroup.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.6 });
+    // Side-by-side Scene 3 composition: smartphone clearly visible left-center
+    phoneGroup.visible = true;
+    cardGroup.visible = true;
+
+    tl.to(phoneGroup.position, { x: L.nfcPhoneX, y: L.nfcPhoneY, z: 0, duration: 0.8, ease: 'power3.inOut' }, 0);
+    tl.to(phoneGroup.rotation, { x: 0.04, y: 0.24, z: 0, duration: 0.8, ease: 'power3.inOut' }, 0);
+    tl.to(phoneGroup.scale, { x: L.nfcPhoneScale, y: L.nfcPhoneScale, z: L.nfcPhoneScale, duration: 0.8 }, 0);
+
+    tl.to(accentsGroup.position, { x: 0, y: 0.3, z: -2.8, duration: 0.6 }, 0);
+    tl.to(accentsGroup.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.55 }, 0);
+    tl.to(torusMat, { opacity: 0, duration: 0.4 }, 0);
   } else if (nextIdx === 3) {
-    const targetRotY = isFlipped ? Math.PI + (isMob ? 0.1 : 0.28) : (isMob ? 0.1 : 0.28);
-    g.to(phoneGroup.position, { x: 0, y: -6.8, z: -0.8, duration: 0.78, ease: 'power3.in' });
-    g.to(cardGroup.position, {
-      x: isMob ? 0 : -2.05,
-      y: isMob ? 1.55 : 0.15,
-      z: 0.2,
-      duration: 0.92,
-      ease: 'power3.inOut',
-    });
-    g.to(cardGroup.rotation, { x: 0.08, y: targetRotY, z: 0, duration: 0.92, ease: 'power3.inOut' });
-    g.to(cardGroup.scale, { x: isMob ? 0.72 : 0.94, y: isMob ? 0.72 : 0.94, z: 1, duration: 0.9, ease: 'power3.out' });
-    g.to(accentsGroup.scale, { x: 0.52, y: 0.52, z: 0.52, duration: 0.8 });
+    cardGroup.visible = true;
+    const baseAngle = L.isMob ? 0.1 : 0.24;
+    const targetRotY = isFlipped ? Math.PI + baseAngle : baseAngle;
+
+    tl.to(phoneGroup.position, { x: 0, y: -7.0, z: -0.9, duration: 0.72, ease: 'power3.in' }, 0);
+    tl.call(() => { if (currentIndex === 3) phoneGroup.visible = false; }, null, 0.72);
+
+    tl.to(cardGroup.position, { x: L.orderCardX, y: L.orderCardY, z: 0.2, duration: 0.88, ease: 'power3.inOut' }, 0);
+    tl.to(cardGroup.rotation, { x: 0.06, y: targetRotY, z: 0, duration: 0.88, ease: 'power3.inOut' }, 0);
+    tl.to(cardGroup.scale, { x: L.orderCardScale, y: L.orderCardScale, z: L.orderCardScale, duration: 0.85, ease: 'power3.out' }, 0);
+
+    // Push accents deeply behind and soften ring opacity so Order card is 100% unobstructed
+    tl.to(accentsGroup.position, { x: L.orderCardX * 0.45, y: 0.2, z: -2.6, duration: 0.85, ease: 'power3.out' }, 0);
+    tl.to(accentsGroup.scale, { x: 0.82, y: 0.82, z: 0.82, duration: 0.85 }, 0);
+    tl.to(torusMat, { opacity: 0.16, duration: 0.6 }, 0);
   }
 };
 
@@ -920,6 +1033,19 @@ const goToScene = (targetIdx, { updateHash = true, fromAutoTour = false } = {}) 
 
   if (!fromAutoTour && isAutoTourOn) stopAutoTour();
   if (wrapped) triggerWarpRing();
+
+  // Deterministic teardown BEFORE starting any new transition
+  stopNfcLoop();
+  killAllStageTweens();
+
+  // Reset card flip cleanly whenever leaving Scene 4
+  if (next !== 3 && isFlipped) {
+    isFlipped = false;
+    flipTrigger?.setAttribute('aria-pressed', 'false');
+    flipPill?.setAttribute('aria-pressed', 'false');
+    if (flipLabel) flipLabel.textContent = 'Flip Card';
+    flipInner?.classList.remove('is-flipped');
+  }
 
   currentIndex = next;
   scenes.forEach((sec, idx) => {
@@ -946,7 +1072,7 @@ const goToScene = (targetIdx, { updateHash = true, fromAutoTour = false } = {}) 
   const g = gsapRef();
   const activeCopy = scenes[currentIndex]?.querySelector('.scene-copy');
   if (activeCopy && g && perf.tier !== 'fallback') {
-    g.fromTo(activeCopy, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65, delay: 0.14, ease: 'expo.out' });
+    g.fromTo(activeCopy, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, delay: 0.12, ease: 'expo.out' });
   }
 
   if (liveRegion) {
@@ -956,8 +1082,6 @@ const goToScene = (targetIdx, { updateHash = true, fromAutoTour = false } = {}) 
   animateScene3D(currentIndex, wrapped);
 
   if (currentIndex === 2) startNfcLoop();
-  else stopNfcLoop();
-
   if (currentIndex === 3) stopAutoTour();
 
   if (updateHash) {
@@ -1081,8 +1205,9 @@ window.addEventListener('touchend', (e) => {
 // Keep Scene 4 mobile card gracefully synced when scrolling the Order panel
 scenes[3]?.addEventListener('scroll', () => {
   if (!stage3d || currentIndex !== 3 || window.innerWidth >= 900) return;
-  const offset = scenes[3].scrollTop * 0.008;
-  stage3d.cardGroup.position.y = 1.55 + offset;
+  const L = stage3d.getSceneLayout();
+  const offset = scenes[3].scrollTop * 0.009;
+  stage3d.cardGroup.position.y = L.orderCardY + offset;
 }, { passive: true });
 
 // Quantity stepper & Messenger Order handoff
@@ -1143,5 +1268,8 @@ if (perf.tier !== 'fallback') {
 }
 goToScene(startIdx, { updateHash: false });
 window.addEventListener('resize', () => {
-  if (stage3d) animateScene3D(currentIndex, false);
+  if (stage3d) {
+    stage3d.applyResize();
+    animateScene3D(currentIndex, false);
+  }
 });

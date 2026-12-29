@@ -9,6 +9,12 @@
 
 ---
 
+## v2.40.1 Hotfix — WebGL Z-Depth, Reverse-Swipe Phone Visibility & Button Spacing (`shop.html`)
+
+- **4 Targeted Fixes (`shop.html`, `css/shop.css`, `js/shop.js`):** Separated starfield (`z ∈ [-14, -3.5]`) and `accentsGroup` (`z = -1.85`, `-2.6` in Scene 4, spheres `r >= 2.55`, torus `rotX: 0.32`, explicit `renderOrder`) strictly behind the card/phone plane; added deterministic `activeSceneTl` / `nfcLoopTl` / `nfcLoopTimer` kill & reset on every `goToScene()`, absolute coordinates, flip reset on leaving Scene 4, brushed silver-titanium phone rim + self-lit `emissiveMap` screen, and side-by-side Scene 3 tap framing (`phoneGroup.x = -0.78`, `cardGroup.x = 0.92`) leaving ~65–70% of the screen visible; moved `Replay Tap` cleanly into `.scene-copy--nfc` and reserved clear bottom space for `Flip Card` / `Show Front` below the card on both desktop and mobile with frustum-clamped Scene 4 X-offset away from the left nav.
+
+---
+
 ## v2.40 Changelog — Smart-Adaptive Level 2 WebGL + GSAP Showcase (`shop.html`)
 
 - **Three.js + GSAP Shared-Stage Upgrade (`shop.html`, `css/shop.css`, `js/shop.js`):** Upgraded the standalone promotional showcase with a native ES `<script type="importmap">` loading **Three.js `0.170.0`** + **GSAP `3.12.5`** (zero build step) and a 3-tier `window.PERF_TIER` engine (`high` / `lite` / `fallback` with dynamic `import('three')` safety net for offline/blocked networks). Built one persistent volumetric rounded metallic **M&N Card** with `RoomEnvironment` PMREM studio lighting, dual orbiting rim lights, UV-normalized `mn-card-front.jpg` / `mn-card-back.jpg` artwork (with procedural `<canvas>` fallback textures), persistent 3D smartphone with stylized canvas profile screen, floating crystal cube/spheres/torus, `3` concentric 3D NFC ripple rings, deep starfield (`1100` High / `320` Lite), warp-ring circular wrap transition, crisp DOM `M&N Card Detected` banner, interactive front/back card flip, and preserved Messenger pre-filled order flow. Zero edits to the existing profile card, auth, admin, or Supabase files.

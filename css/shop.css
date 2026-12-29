@@ -567,8 +567,8 @@ body[data-perf-tier="fallback"] .shop-webgl {
 
 .nfc-hud-banner {
   position: absolute;
-  top: clamp(18px, 8vh, 72px);
-  left: 50%;
+  top: clamp(16px, 6vh, 52px);
+  left: calc(50% - 76px);
   transform: translate(-50%, -18px) scale(0.95);
   opacity: 0;
   z-index: 20;
@@ -577,8 +577,8 @@ body[data-perf-tier="fallback"] .shop-webgl {
   gap: 10px;
   padding: 10px 16px 10px 11px;
   border-radius: 18px;
-  background: rgba(20, 20, 30, 0.84);
-  border: 1px solid rgba(232, 213, 196, 0.42);
+  background: rgba(20, 20, 30, 0.88);
+  border: 1px solid rgba(232, 213, 196, 0.45);
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58), 0 0 28px rgba(232, 213, 196, 0.16);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -622,15 +622,23 @@ body[data-perf-tier="fallback"] .shop-webgl {
   color: var(--champagne);
 }
 
+.scene-copy--nfc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
 .shop-replay-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 38px;
+  margin-bottom: 14px;
   padding: 0 15px;
   border-radius: 9999px;
   border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(20, 20, 30, 0.65);
+  background: rgba(20, 20, 30, 0.72);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   color: var(--ink-muted);
@@ -638,6 +646,7 @@ body[data-perf-tier="fallback"] .shop-webgl {
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
+  pointer-events: auto;
   transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
@@ -663,19 +672,25 @@ body[data-perf-tier="fallback"] .shop-webgl {
 }
 
 .order-card-col {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 18px;
-  min-height: 300px;
+  justify-content: flex-end;
+  gap: 24px;
+  min-height: clamp(360px, 56vh, 470px);
+  padding-bottom: clamp(18px, 4vh, 48px);
+  pointer-events: none;
 }
 
 .flip-stage {
   position: relative;
-  width: min(390px, 100%);
+  width: min(370px, 100%);
   aspect-ratio: 1.586 / 1;
   perspective: 1400px;
+  margin-bottom: auto;
+  margin-top: clamp(12px, 5vh, 44px);
+  pointer-events: none;
 }
 
 .flip-card-btn {
@@ -687,6 +702,13 @@ body[data-perf-tier="fallback"] .shop-webgl {
   border-radius: 18px;
   background: transparent;
   cursor: pointer;
+  pointer-events: auto;
+}
+
+.shop-flip-pill {
+  pointer-events: auto;
+  position: relative;
+  z-index: 5;
 }
 
 /* Order Form Glass Panel */
@@ -1089,13 +1111,28 @@ body[data-perf-tier="fallback"] .shop-webgl {
   }
 
   .order-card-col {
-    min-height: clamp(208px, 31vh, 260px);
+    height: auto;
+    min-height: 0;
     justify-content: flex-end;
-    gap: 10px;
+    gap: 0;
+    padding-bottom: 0;
   }
 
   .flip-stage {
-    width: min(268px, 76vw);
+    width: min(280px, 80vw);
+    height: 36dvh;
+    min-height: 220px;
+    aspect-ratio: auto;
+    margin: 0 auto;
+  }
+
+  .shop-flip-pill {
+    margin: 12px auto 16px;
+  }
+
+  .nfc-hud-banner {
+    left: 50%;
+    top: 12px;
   }
 
   .feature-tile--1 { top: 10%; left: 2%; }

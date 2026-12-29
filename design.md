@@ -7,6 +7,12 @@
 
 ---
 
+## v2.40.1 Hotfix — Unobstructed 3D Card, Glowing Phone & Clean Button Clearance (`shop.html`)
+
+- **Depth & Framing Polish:** Strictly pushed starfield (`z <= -3.5`) and orbiting accents (`z <= -1.85`, dimmed to `0.16` in Scene 4) behind the matte card, brightened the 3D smartphone with silver-titanium trim and self-lit `emissiveMap` screen, re-staged Scene 3 side-by-side so the card taps the upper-right edge cleanly beside the notification banner, lowered `Replay Tap` and `Flip Card` well below the 3D models across `360px–1440px`, and clamped Scene 4 desktop X-offset away from the left nav rail.
+
+---
+
 ## v2.40 Changelog — Smart-Adaptive WebGL + GSAP Showcase (`shop.html`)
 
 - **Volumetric 3D Stage & Tiered Fallback:** Upgraded `shop.html` to a persistent shared-stage **Three.js + GSAP** showcase (`ACESFilmicToneMapping`, `RoomEnvironment` PMREM studio reflections, dual warm champagne + cool violet rim lights, beveled metallic card body, sharp UV-normalized front/back textures, 3D phone chassis, translucent crystal cube, spheres, torus, and 3D NFC ripple rings) layered behind crisp DOM HUD controls (`5` orbiting feature tiles, `M&N Card Detected` banner, `Flip Card`, and frosted Messenger order panel), automatically degrading to `"lite"` on budget/in-app Android devices and `"fallback"` CSS 3D under reduced-motion or missing WebGL/CDN.
