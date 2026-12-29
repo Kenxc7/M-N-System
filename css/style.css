@@ -14293,3 +14293,458 @@ body[data-profile-type="business"] .wallet-floor-shadow {
     margin: 0 auto;
   }
 }
+
+/* ==========================================================================
+   v2.42.4 Crisp White & Frosted Liquid Glass Palette (Business Mode Only)
+   100% isolated to body[data-profile-type="business"].
+   Preserves Personal Mode, emerald open dot, social brand icons, and all
+   10 brand-colored 3D Rolodex payment card themes intact.
+   ========================================================================== */
+
+/* Pastel Aura (Default Light Theme — Obsidian Primary + Soft Frosted Glass) */
+body[data-profile-type="business"] {
+  --biz-cta-primary-bg: #1A1A1A;
+  --biz-cta-primary-text: #FFFFFF;
+  --biz-cta-primary-border: #1A1A1A;
+  --biz-cta-primary-hover: #000000;
+
+  --biz-cta-secondary-bg: rgba(255, 255, 255, 0.72);
+  --biz-cta-secondary-hover: rgba(255, 255, 255, 0.92);
+  --biz-cta-secondary-text: #1A1A1A;
+  --biz-cta-secondary-border: rgba(20, 20, 24, 0.14);
+
+  --biz-icon-box-bg: rgba(20, 20, 24, 0.05);
+  --biz-icon-box-border: rgba(20, 20, 24, 0.10);
+  --biz-icon-box-color: #1A1A1A;
+
+  --biz-pill-bg: rgba(20, 20, 24, 0.05);
+  --biz-pill-hover-bg: rgba(20, 20, 24, 0.10);
+  --biz-pill-border: rgba(20, 20, 24, 0.12);
+  --biz-pill-text: #1A1A1A;
+
+  --biz-badge-bg: rgba(20, 20, 24, 0.08);
+  --biz-badge-border: rgba(20, 20, 24, 0.14);
+  --biz-badge-text: #1A1A1A;
+
+  --biz-price-color: #141418;
+  --biz-verified-color: #1A1A1A;
+  --biz-card-rim: rgba(20, 20, 24, 0.08);
+  --biz-card-specular: rgba(255, 255, 255, 0.85);
+  --biz-focus-ring: rgba(20, 20, 24, 0.30);
+  --biz-avatar-rim: rgba(255, 255, 255, 0.85);
+  --biz-avatar-glow: rgba(20, 20, 24, 0.06);
+  --biz-empty-border: rgba(20, 20, 24, 0.18);
+  --biz-shadow-primary: 0 6px 18px rgba(0, 0, 0, 0.14);
+  --biz-modal-accent-focus: rgba(20, 20, 24, 0.42);
+}
+
+/* Midnight Velvet (Dark Theme — Crisp White & Liquid Glass) */
+[data-theme="midnight-velvet"] body[data-profile-type="business"] {
+  --biz-cta-primary-bg: #F4F4F6;
+  --biz-cta-primary-text: #141418;
+  --biz-cta-primary-border: rgba(255, 255, 255, 0.92);
+  --biz-cta-primary-hover: #FFFFFF;
+
+  --biz-cta-secondary-bg: rgba(255, 255, 255, 0.08);
+  --biz-cta-secondary-hover: rgba(255, 255, 255, 0.14);
+  --biz-cta-secondary-text: #F4F4F6;
+  --biz-cta-secondary-border: rgba(255, 255, 255, 0.18);
+
+  --biz-icon-box-bg: rgba(255, 255, 255, 0.07);
+  --biz-icon-box-border: rgba(255, 255, 255, 0.13);
+  --biz-icon-box-color: #F4F4F6;
+
+  --biz-pill-bg: rgba(255, 255, 255, 0.07);
+  --biz-pill-hover-bg: rgba(255, 255, 255, 0.13);
+  --biz-pill-border: rgba(255, 255, 255, 0.14);
+  --biz-pill-text: #F4F4F6;
+
+  --biz-badge-bg: rgba(255, 255, 255, 0.12);
+  --biz-badge-border: rgba(255, 255, 255, 0.22);
+  --biz-badge-text: #F4F4F6;
+
+  --biz-price-color: #FFFFFF;
+  --biz-verified-color: #F4F4F6;
+  --biz-card-rim: rgba(255, 255, 255, 0.11);
+  --biz-card-specular: rgba(255, 255, 255, 0.22);
+  --biz-focus-ring: rgba(255, 255, 255, 0.42);
+  --biz-avatar-rim: rgba(255, 255, 255, 0.26);
+  --biz-avatar-glow: rgba(255, 255, 255, 0.08);
+  --biz-empty-border: rgba(255, 255, 255, 0.22);
+  --biz-shadow-primary: 0 8px 24px rgba(0, 0, 0, 0.36);
+  --biz-modal-accent-focus: rgba(255, 255, 255, 0.48);
+}
+
+/* Matcha Cream (Light Earthy Theme — Deep Forest Primary + Neutral Glass) */
+[data-theme="matcha-cream"] body[data-profile-type="business"] {
+  --biz-cta-primary-bg: #2A3328;
+  --biz-cta-primary-text: #F7F9F5;
+  --biz-cta-primary-border: #2A3328;
+  --biz-cta-primary-hover: #1E251C;
+
+  --biz-cta-secondary-bg: rgba(255, 255, 255, 0.72);
+  --biz-cta-secondary-hover: rgba(255, 255, 255, 0.92);
+  --biz-cta-secondary-text: #2A3328;
+  --biz-cta-secondary-border: rgba(42, 51, 40, 0.14);
+
+  --biz-icon-box-bg: rgba(42, 51, 40, 0.06);
+  --biz-icon-box-border: rgba(42, 51, 40, 0.14);
+  --biz-icon-box-color: #2A3328;
+
+  --biz-pill-bg: rgba(42, 51, 40, 0.06);
+  --biz-pill-hover-bg: rgba(42, 51, 40, 0.11);
+  --biz-pill-border: rgba(42, 51, 40, 0.14);
+  --biz-pill-text: #2A3328;
+
+  --biz-badge-bg: rgba(42, 51, 40, 0.09);
+  --biz-badge-border: rgba(42, 51, 40, 0.16);
+  --biz-badge-text: #2A3328;
+
+  --biz-price-color: #2A3328;
+  --biz-verified-color: #2A3328;
+  --biz-card-rim: rgba(42, 51, 40, 0.10);
+  --biz-card-specular: rgba(255, 255, 255, 0.86);
+  --biz-focus-ring: rgba(42, 51, 40, 0.34);
+  --biz-avatar-rim: rgba(255, 255, 255, 0.88);
+  --biz-avatar-glow: rgba(42, 51, 40, 0.08);
+  --biz-empty-border: rgba(42, 51, 40, 0.20);
+  --biz-shadow-primary: 0 6px 18px rgba(42, 51, 40, 0.18);
+  --biz-modal-accent-focus: rgba(42, 51, 40, 0.44);
+}
+
+/* Rose Quartz (Light Blush Theme — Deep Plum-Charcoal Primary + Neutral Glass) */
+[data-theme="rose-quartz"] body[data-profile-type="business"] {
+  --biz-cta-primary-bg: #30222A;
+  --biz-cta-primary-text: #FDF8FA;
+  --biz-cta-primary-border: #30222A;
+  --biz-cta-primary-hover: #22171D;
+
+  --biz-cta-secondary-bg: rgba(255, 255, 255, 0.74);
+  --biz-cta-secondary-hover: rgba(255, 255, 255, 0.94);
+  --biz-cta-secondary-text: #30222A;
+  --biz-cta-secondary-border: rgba(48, 34, 42, 0.14);
+
+  --biz-icon-box-bg: rgba(48, 34, 42, 0.06);
+  --biz-icon-box-border: rgba(48, 34, 42, 0.14);
+  --biz-icon-box-color: #30222A;
+
+  --biz-pill-bg: rgba(48, 34, 42, 0.06);
+  --biz-pill-hover-bg: rgba(48, 34, 42, 0.11);
+  --biz-pill-border: rgba(48, 34, 42, 0.14);
+  --biz-pill-text: #30222A;
+
+  --biz-badge-bg: rgba(48, 34, 42, 0.09);
+  --biz-badge-border: rgba(48, 34, 42, 0.16);
+  --biz-badge-text: #30222A;
+
+  --biz-price-color: #30222A;
+  --biz-verified-color: #30222A;
+  --biz-card-rim: rgba(48, 34, 42, 0.10);
+  --biz-card-specular: rgba(255, 255, 255, 0.86);
+  --biz-focus-ring: rgba(48, 34, 42, 0.34);
+  --biz-avatar-rim: rgba(255, 255, 255, 0.88);
+  --biz-avatar-glow: rgba(48, 34, 42, 0.08);
+  --biz-empty-border: rgba(48, 34, 42, 0.20);
+  --biz-shadow-primary: 0 6px 18px rgba(48, 34, 42, 0.18);
+  --biz-modal-accent-focus: rgba(48, 34, 42, 0.44);
+}
+
+/* Cards, Specular Top-Edge Hairlines & Hero Chrome */
+body[data-profile-type="business"] .card {
+  border-color: var(--biz-card-rim);
+}
+
+body[data-profile-type="business"] .card::before {
+  background: linear-gradient(90deg, transparent, var(--biz-card-specular), transparent);
+}
+
+body[data-profile-type="business"] .biz-verified-badge {
+  color: var(--biz-verified-color);
+  filter: none;
+}
+
+body[data-profile-type="business"] .hero-card .avatar-frame {
+  border-color: var(--biz-avatar-rim);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22), 0 0 0 4px var(--biz-avatar-glow);
+}
+
+body[data-profile-type="business"] .hero-card .hero-stat-pill--follow[aria-pressed="true"] {
+  background: var(--biz-badge-bg);
+  border-color: var(--biz-badge-border);
+}
+
+body[data-profile-type="business"] .hero-card .hero-stat-pill--follow[aria-pressed="true"] .hero-stat-icon,
+body[data-profile-type="business"] .hero-card .hero-stat-pill--follow[aria-pressed="true"] .hero-stat-value,
+body[data-profile-type="business"] .hero-card .hero-stat-pill--follow[aria-pressed="true"] .hero-stat-label {
+  color: var(--biz-badge-text);
+}
+
+/* Hero Primary & Secondary Liquid-Glass CTAs (overrides Midnight champagne gradient) */
+body[data-profile-type="business"] .biz-btn-primary,
+[data-theme="midnight-velvet"] body[data-profile-type="business"] .biz-btn-primary {
+  background: var(--biz-cta-primary-bg);
+  color: var(--biz-cta-primary-text);
+  border: 1px solid var(--biz-cta-primary-border);
+  box-shadow: var(--biz-shadow-primary);
+}
+
+body[data-profile-type="business"] .biz-btn-primary:hover,
+[data-theme="midnight-velvet"] body[data-profile-type="business"] .biz-btn-primary:hover {
+  background: var(--biz-cta-primary-hover);
+  border-color: var(--biz-cta-primary-hover);
+}
+
+body[data-profile-type="business"] .biz-btn-accent {
+  background: var(--biz-cta-secondary-bg);
+  border: 1px solid var(--biz-cta-secondary-border);
+  color: var(--biz-cta-secondary-text);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+body[data-profile-type="business"] .biz-btn-accent:hover {
+  background: var(--biz-cta-secondary-hover);
+  border-color: var(--biz-badge-border);
+  color: var(--biz-cta-secondary-text);
+}
+
+body[data-profile-type="business"] .biz-btn-icon:hover {
+  border-color: var(--biz-badge-border);
+  color: var(--biz-cta-secondary-text);
+}
+
+/* Category, Count & Meta Pills */
+body[data-profile-type="business"] .biz-category-pill,
+body[data-profile-type="business"] .biz-count-pill {
+  background: var(--biz-pill-bg);
+  border: 1px solid var(--biz-pill-border);
+  color: var(--biz-pill-text);
+}
+
+body[data-profile-type="business"] .biz-meta-chip svg {
+  color: var(--biz-icon-box-color);
+}
+
+/* Direct Contact & Info Icon Boxes, Pills & Links */
+body[data-profile-type="business"] .biz-header-icon,
+body[data-profile-type="business"] .biz-contact-row__icon,
+body[data-profile-type="business"] .biz-info-tile__icon {
+  background: var(--biz-icon-box-bg);
+  border: 1px solid var(--biz-icon-box-border);
+  color: var(--biz-icon-box-color);
+  box-shadow: none;
+}
+
+body[data-profile-type="business"] .biz-info-strip__icon {
+  color: var(--biz-icon-box-color);
+}
+
+body[data-profile-type="business"] .biz-contact-row:hover {
+  border-color: var(--biz-badge-border);
+}
+
+body[data-profile-type="business"] .biz-contact-pill,
+body[data-profile-type="business"] .biz-contact-pill.is-accent {
+  background: var(--biz-pill-bg);
+  border: 1px solid var(--biz-pill-border);
+  color: var(--biz-pill-text);
+}
+
+body[data-profile-type="business"] .biz-contact-pill:hover,
+body[data-profile-type="business"] .biz-contact-pill.is-accent:hover {
+  background: var(--biz-pill-hover-bg);
+  border-color: var(--biz-badge-border);
+  color: var(--biz-pill-text);
+}
+
+body[data-profile-type="business"] .biz-contact-pill.is-copied {
+  background: var(--biz-cta-primary-bg);
+  border-color: var(--biz-cta-primary-border);
+  color: var(--biz-cta-primary-text);
+}
+
+body[data-profile-type="business"] .biz-info-tile__link {
+  color: var(--biz-cta-secondary-text);
+}
+
+body[data-profile-type="business"] .biz-info-tile__link:hover {
+  text-decoration: underline;
+}
+
+/* Menu & Price List (Services) Neutral Liquid-Glass Accents */
+body[data-profile-type="business"] .biz-cat-chip {
+  background: var(--biz-pill-bg);
+  border: 1px solid var(--biz-pill-border);
+  color: var(--text-muted);
+}
+
+body[data-profile-type="business"] .biz-cat-chip:hover {
+  background: var(--biz-pill-hover-bg);
+  border-color: var(--biz-badge-border);
+  color: var(--biz-pill-text);
+}
+
+body[data-profile-type="business"] .biz-cat-chip.is-active {
+  background: var(--biz-cta-primary-bg);
+  border-color: var(--biz-cta-primary-border);
+  color: var(--biz-cta-primary-text);
+}
+
+@media (hover: hover) {
+  body[data-profile-type="business"] .biz-service-item:hover {
+    border-color: var(--biz-badge-border);
+  }
+}
+
+body[data-profile-type="business"] .biz-service-badge {
+  background: var(--biz-badge-bg);
+  border: 1px solid var(--biz-badge-border);
+  color: var(--biz-badge-text);
+}
+
+body[data-profile-type="business"] .biz-service-price {
+  color: var(--biz-price-color);
+}
+
+body[data-profile-type="business"] .biz-service-inquire {
+  background: var(--biz-pill-bg);
+  border: 1px solid var(--biz-pill-border);
+  color: var(--biz-pill-text);
+}
+
+body[data-profile-type="business"] .biz-service-inquire:hover {
+  background: var(--biz-pill-hover-bg);
+  border-color: var(--biz-badge-border);
+  color: var(--biz-pill-text);
+}
+
+body[data-profile-type="business"] .biz-collapse-btn {
+  background: var(--biz-pill-bg);
+  border: 1px solid var(--biz-pill-border);
+  color: var(--biz-pill-text);
+}
+
+body[data-profile-type="business"] .biz-collapse-btn:hover {
+  background: var(--biz-pill-hover-bg);
+  border-color: var(--biz-badge-border);
+}
+
+/* Official Channels & Featured Moments Non-Brand Chrome */
+body[data-profile-type="business"] #socials.is-biz-channels .social-mini-card:hover,
+body[data-profile-type="business"] #socials.is-biz-channels .social-mini-card:focus-visible {
+  border-color: var(--biz-badge-border);
+}
+
+body[data-profile-type="business"] #socials.is-biz-channels .social-mini-card:hover .social-icon-chip {
+  background: var(--biz-icon-box-bg);
+  color: var(--biz-icon-box-color);
+}
+
+body[data-profile-type="business"] #socials.is-biz-channels .social-mini-card:hover .social-biz-arrow {
+  color: var(--biz-cta-secondary-text);
+}
+
+body[data-profile-type="business"] .biz-moment-dot.is-active,
+body[data-profile-type="business"] .wallet-dot.is-active {
+  background: var(--biz-cta-primary-bg);
+}
+
+body[data-profile-type="business"] .biz-empty-state {
+  border-color: var(--biz-empty-border);
+}
+
+/* Legacy / Fallback Payment Non-Brand Chrome (10 Brand Wallet Cards Untouched) */
+body[data-profile-type="business"] .biz-payment-method {
+  color: var(--biz-pill-text);
+}
+
+body[data-profile-type="business"] .biz-payment-copy-btn:hover {
+  border-color: var(--biz-badge-border);
+  color: var(--biz-pill-text);
+}
+
+/* Shared Primary & Secondary Action Pills Inside Business Cards & Modals */
+body[data-profile-type="business"] .btn-primary {
+  background: var(--biz-cta-primary-bg);
+  border-color: var(--biz-cta-primary-border);
+  color: var(--biz-cta-primary-text);
+}
+
+body[data-profile-type="business"] .btn-primary:hover {
+  background: var(--biz-cta-primary-hover);
+  border-color: var(--biz-cta-primary-hover);
+  color: var(--biz-cta-primary-text);
+}
+
+body[data-profile-type="business"] .btn-secondary {
+  background: var(--biz-pill-bg);
+  border: 1px solid var(--biz-pill-border);
+  color: var(--biz-pill-text);
+}
+
+body[data-profile-type="business"] .btn-secondary:hover {
+  background: var(--biz-pill-hover-bg);
+  border-color: var(--biz-badge-border);
+  color: var(--biz-pill-text);
+}
+
+/* #business-modal & #biz-qr-modal Neutral Liquid-Glass Accents */
+body[data-profile-type="business"] .biz-tab-btn {
+  background: var(--biz-pill-bg);
+  border: 1px solid var(--biz-pill-border);
+  color: var(--text-muted);
+}
+
+body[data-profile-type="business"] .biz-tab-btn:hover {
+  background: var(--biz-pill-hover-bg);
+  color: var(--biz-pill-text);
+}
+
+body[data-profile-type="business"] .biz-tab-btn.is-active {
+  background: var(--biz-cta-primary-bg);
+  border-color: var(--biz-cta-primary-border);
+  color: var(--biz-cta-primary-text);
+}
+
+body[data-profile-type="business"] .business-modal .form-input:focus,
+body[data-profile-type="business"] .social-modal .form-input:focus {
+  outline: none;
+  border-color: var(--biz-modal-accent-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--biz-focus-ring) 42%, transparent);
+}
+
+body[data-profile-type="business"] .social-quick-pick-btn:hover {
+  border-color: var(--biz-badge-border);
+}
+
+body[data-profile-type="business"] .social-quick-pick-btn.is-active,
+body[data-profile-type="business"] .social-quick-pick-btn[aria-pressed="true"] {
+  background: var(--biz-badge-bg);
+  border-color: var(--biz-badge-border);
+  color: var(--biz-badge-text);
+}
+
+body[data-profile-type="business"] .biz-qr-modal__number {
+  color: var(--text-main);
+}
+
+/* Accessible Keyboard Focus Rings Across All Business Mode Controls */
+body[data-profile-type="business"] .biz-btn-primary:focus-visible,
+body[data-profile-type="business"] .biz-btn-accent:focus-visible,
+body[data-profile-type="business"] .biz-btn-icon:focus-visible,
+body[data-profile-type="business"] .biz-edit-btn:focus-visible,
+body[data-profile-type="business"] .biz-contact-pill:focus-visible,
+body[data-profile-type="business"] .biz-info-tile__link:focus-visible,
+body[data-profile-type="business"] .biz-cat-chip:focus-visible,
+body[data-profile-type="business"] .biz-service-inquire:focus-visible,
+body[data-profile-type="business"] .biz-collapse-btn:focus-visible,
+body[data-profile-type="business"] .biz-tab-btn:focus-visible,
+body[data-profile-type="business"] .biz-row-btn:focus-visible,
+body[data-profile-type="business"] .wallet-tab-pill:focus-visible,
+body[data-profile-type="business"] .wallet-dot:focus-visible,
+body[data-profile-type="business"] .hero-card .hero-stat-pill:focus-visible,
+body[data-profile-type="business"] .btn-primary:focus-visible,
+body[data-profile-type="business"] .btn-secondary:focus-visible {
+  outline: 2px solid var(--biz-focus-ring);
+  outline-offset: 2px;
+}

@@ -7,6 +7,12 @@
 
 ---
 
+## v2.42.4 Changelog — Business Mode Crisp White & Frosted Liquid Glass Tokens
+
+- **Scoped `--biz-*` Design System (`css/style.css`):** Defined neutral Business Mode tokens for `Pastel Aura`, `Midnight Velvet` (eliminating champagne/peach/gold tints on dark glass in favor of crisp `#F4F4F6` / `rgba(255,255,255,0.07–0.22)` surfaces), `Matcha Cream` (`#2A3328`), and `Rose Quartz` (`#30222A`), with `>= 4.5:1` WCAG AA contrast and `2px solid var(--biz-focus-ring)` `:focus-visible` outlines. Leaves Personal Mode, emerald status dot, social icon brand colors, and 10 wallet brand themes unchanged.
+
+---
+
 ## v2.42.3 Changelog — Flexible Payment Editor, Google Reviews Squircle & Crop Layering
 
 - **Modal & Visual Polish (`css/style.css`):** Added `google_reviews` amber-gold squircle brand tokens for light themes (`#B45309`, WCAG AA) and `Midnight Velvet` (`#FBBF24`); raised `#crop-modal` z-index (`2595` backdrop / `2600` modal / `2650` toast) above `#business-modal`; enforced `[hidden]` suppression and `object-fit: cover` white-framed QR preview styling with `>= 44px` wrapping mobile button rows; added `.wallet-card--qr-only` balanced typography for QR-only Rolodex cards.

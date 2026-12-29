@@ -9,6 +9,12 @@
 
 ---
 
+## v2.42.4 Changelog — Business Mode Crisp White & Frosted Liquid Glass Palette
+
+- **Neutral Business Chrome (`css/style.css`):** Added scoped `--biz-*` liquid-glass custom properties under `body[data-profile-type="business"]` across all 4 themes (`Midnight Velvet` crisp `#F4F4F6` off-white primary + cool frosted white glass secondary; `Pastel Aura` obsidian `#1A1A1A`; `Matcha Cream` deep forest `#2A3328`; `Rose Quartz` deep plum-charcoal `#30222A`), replacing every warm peach/champagne/bronze/gold tint on Business Hero CTAs, verified mark, avatar rim, `DIRECT CONTACT & INFO` icon boxes/pills, `Menu & Price List`, section chrome, pagination dots, and `#business-modal` / `#biz-qr-modal`. Preserved Personal Mode untouched, emerald open status dot, social brand squircle colors, destructive red states, and all 10 3D Rolodex payment card gradients.
+
+---
+
 ## v2.42.3 Changelog — Flexible Payment Card Form, Google Reviews & Business ImageCropper
 
 - **Editing & Channel Polish (`index.html`, `css/style.css`, `js/storage.js`, `js/business.js`, `js/socials.js`, `js/cropper.js`):**
