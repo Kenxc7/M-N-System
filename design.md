@@ -7,6 +7,12 @@
 
 ---
 
+## v2.40.2 Upgrade — Brushed-Titanium Smartphone & Retina OLED Display (`js/shop.js`)
+
+- **Flagship Product Modeling:** Upgraded the 3D smartphone silhouette inside `shop.html` to a slim brushed-titanium frame with hairline antenna breaks, physical side buttons, jet-black glossy front glass bezel, subtle rear 3-lens camera island, refined 3D Dynamic Island with indigo lens glint, soft diagonal glass reflection (`"high"` tier), and a crisp `1024×2048` Midnight Velvet M&N Card UI with optional `assets/images/mn-phone-screen.jpg` live screenshot support.
+
+---
+
 ## v2.40.1 Hotfix — Unobstructed 3D Card, Glowing Phone & Clean Button Clearance (`shop.html`)
 
 - **Depth & Framing Polish:** Strictly pushed starfield (`z <= -3.5`) and orbiting accents (`z <= -1.85`, dimmed to `0.16` in Scene 4) behind the matte card, brightened the 3D smartphone with silver-titanium trim and self-lit `emissiveMap` screen, re-staged Scene 3 side-by-side so the card taps the upper-right edge cleanly beside the notification banner, lowered `Replay Tap` and `Flip Card` well below the 3D models across `360px–1440px`, and clamped Scene 4 desktop X-offset away from the left nav rail.

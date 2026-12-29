@@ -9,6 +9,12 @@
 
 ---
 
+## v2.40.2 Upgrade — Flagship Brushed-Titanium 3D Smartphone & Retina OLED UI (`js/shop.js`)
+
+- **3D Hardware & Screen Polish (`js/shop.js`):** Rebuilt `phoneGroup` (`< 4,000` triangles, zero external `.glb`) with a slim brushed-titanium outer rail (`color: 0x3a3d48, metalness: 0.90, roughness: 0.24`, `bevelSegments: 4`), hairline antenna breaks, protruding Power/Action/Volume side buttons, razor-thin rim exposing a glossy jet-black front glass bezel, recessed matte-glass rear panel with 3-lens camera island + flash/LiDAR, refined 3D Dynamic Island with front lens glint, and an additive coated-glass sheen overlay (`"high"` tier only). Upgraded screen texture to **`1024×2048` Retina Canvas** (iOS status bar, feathered Midnight Velvet Hero Card, micro-glass stat pills, `Flow's note` waveform bars, `Memory Book` miniature diary, real colored Instagram/TikTok/Spotify/Game ID badges, `Favorite Moments` strip, bottom floating dock & home indicator) with automatic `assets/images/mn-phone-screen.jpg` aspect-cover screenshot override.
+
+---
+
 ## v2.40.1 Hotfix — WebGL Z-Depth, Reverse-Swipe Phone Visibility & Button Spacing (`shop.html`)
 
 - **4 Targeted Fixes (`shop.html`, `css/shop.css`, `js/shop.js`):** Separated starfield (`z ∈ [-14, -3.5]`) and `accentsGroup` (`z = -1.85`, `-2.6` in Scene 4, spheres `r >= 2.55`, torus `rotX: 0.32`, explicit `renderOrder`) strictly behind the card/phone plane; added deterministic `activeSceneTl` / `nfcLoopTl` / `nfcLoopTimer` kill & reset on every `goToScene()`, absolute coordinates, flip reset on leaving Scene 4, brushed silver-titanium phone rim + self-lit `emissiveMap` screen, and side-by-side Scene 3 tap framing (`phoneGroup.x = -0.78`, `cardGroup.x = 0.92`) leaving ~65–70% of the screen visible; moved `Replay Tap` cleanly into `.scene-copy--nfc` and reserved clear bottom space for `Flip Card` / `Show Front` below the card on both desktop and mobile with frustum-clamped Scene 4 X-offset away from the left nav.

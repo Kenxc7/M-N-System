@@ -133,114 +133,732 @@ function buildFallbackCardCanvas(side) {
   return canvas;
 }
 
-function buildPhoneScreenCanvas() {
+function buildGlassReflectionCanvas() {
   const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 1024;
+  canvas.width = 256;
+  canvas.height = 512;
   const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 256, 512);
 
-  const bg = ctx.createLinearGradient(0, 0, 0, 1024);
-  bg.addColorStop(0, '#1D1829');
-  bg.addColorStop(0.55, '#121118');
-  bg.addColorStop(1, '#0B0B10');
+  const grad = ctx.createLinearGradient(-40, -20, 280, 390);
+  grad.addColorStop(0.0, 'rgba(255,255,255,0)');
+  grad.addColorStop(0.24, 'rgba(255,255,255,0.22)');
+  grad.addColorStop(0.32, 'rgba(255,255,255,0.88)');
+  grad.addColorStop(0.39, 'rgba(255,255,255,0.16)');
+  grad.addColorStop(0.54, 'rgba(255,255,255,0)');
+  grad.addColorStop(0.68, 'rgba(255,244,234,0.24)');
+  grad.addColorStop(0.76, 'rgba(255,255,255,0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 512);
+
+  const edge = ctx.createRadialGradient(54, 42, 12, 128, 120, 260);
+  edge.addColorStop(0, 'rgba(255,255,255,0.28)');
+  edge.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = edge;
+  ctx.fillRect(0, 0, 256, 512);
+  return canvas;
+}
+
+function drawCoverImageToPhoneCanvas(img) {
+  const W = 1024;
+  const H = 2048;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  roundRect(ctx, 0, 0, W, H, 134);
+  ctx.clip();
+
+  const iw = img.naturalWidth || img.width || W;
+  const ih = img.naturalHeight || img.height || H;
+  const targetRatio = W / H;
+  const imgRatio = iw / Math.max(1, ih);
+
+  let sx = 0;
+  let sy = 0;
+  let sw = iw;
+  let sh = ih;
+  if (imgRatio > targetRatio) {
+    sw = ih * targetRatio;
+    sx = (iw - sw) / 2;
+  } else {
+    sh = iw / targetRatio;
+    sy = (ih - sh) / 2;
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+  return canvas;
+}
+
+function buildPhoneScreenCanvas() {
+  const W = 1024;
+  const H = 2048;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  // Midnight Velvet obsidian-plum base
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#1D162B');
+  bg.addColorStop(0.45, '#12101A');
+  bg.addColorStop(1, '#09090F');
   ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 512, 1024);
+  ctx.fillRect(0, 0, W, H);
 
-  // Subtle Hero Card preview
-  const banner = ctx.createLinearGradient(28, 70, 484, 290);
-  banner.addColorStop(0, 'rgba(232, 213, 196, 0.34)');
-  banner.addColorStop(1, 'rgba(124, 84, 186, 0.36)');
-  ctx.fillStyle = banner;
-  roundRect(ctx, 28, 76, 456, 200, 28);
-  ctx.fill();
+  // Subtle ambient background aura orbs
+  const aura1 = ctx.createRadialGradient(180, 260, 40, 180, 260, 520);
+  aura1.addColorStop(0, 'rgba(232, 198, 168, 0.22)');
+  aura1.addColorStop(1, 'rgba(232, 198, 168, 0)');
+  ctx.fillStyle = aura1;
+  ctx.fillRect(0, 0, W, 900);
 
-  ctx.fillStyle = 'rgba(255,255,255,0.08)';
-  roundRect(ctx, 28, 232, 456, 170, 28);
-  ctx.fill();
+  const aura2 = ctx.createRadialGradient(880, 520, 40, 880, 520, 540);
+  aura2.addColorStop(0, 'rgba(139, 108, 255, 0.24)');
+  aura2.addColorStop(1, 'rgba(139, 108, 255, 0)');
+  ctx.fillStyle = aura2;
+  ctx.fillRect(0, 0, W, 1100);
 
+  // ── 1. iOS-Style Status Bar (center left clear for 3D Dynamic Island) ──
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 34px Inter, system-ui, sans-serif';
-  ctx.fillText('M&N Card', 56, 298);
-  ctx.fillStyle = 'rgba(255,255,255,0.68)';
-  ctx.font = '500 22px Inter, system-ui, sans-serif';
-  ctx.fillText('@mncard', 56, 330);
+  ctx.font = '600 32px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('9:41', 82, 66);
 
-  // Avatar circle
-  ctx.beginPath();
-  ctx.arc(416, 282, 42, 0, Math.PI * 2);
-  ctx.fillStyle = '#252332';
-  ctx.fill();
-  ctx.lineWidth = 4;
+  // Cellular signal bars
+  const barHeights = [10, 15, 21, 26];
+  barHeights.forEach((bh, i) => {
+    roundRect(ctx, 816 + i * 11, 78 - bh, 7, bh, 2);
+    ctx.fillStyle = i < 4 ? '#FFFFFF' : 'rgba(255,255,255,0.35)';
+    ctx.fill();
+  });
+
+  // Wi-Fi arcs
   ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 3.5;
+  ctx.lineCap = 'round';
+  [21, 13, 6].forEach((r) => {
+    ctx.beginPath();
+    ctx.arc(886, 74, r, Math.PI * 1.24, Math.PI * 1.76);
+    ctx.stroke();
+  });
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.arc(886, 74, 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Battery icon
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+  ctx.lineWidth = 2.6;
+  roundRect(ctx, 916, 54, 46, 24, 6);
   ctx.stroke();
   ctx.fillStyle = '#FFFFFF';
-  ctx.textAlign = 'center';
-  ctx.font = '600 26px Georgia, serif';
-  ctx.fillText('MN', 416, 291);
-  ctx.textAlign = 'left';
+  roundRect(ctx, 920, 58, 34, 16, 3.5);
+  ctx.fill();
+  roundRect(ctx, 965, 61, 4, 10, 2);
+  ctx.fill();
+  ctx.textBaseline = 'alphabetic';
 
-  // Micro-glass stat pills
-  const pills = ['129 Visits', '11 Followers', '6 Likes'];
-  let px = 52;
-  pills.forEach((label) => {
-    const w = label.length * 10 + 30;
-    ctx.fillStyle = 'rgba(255,255,255,0.1)';
-    roundRect(ctx, px, 352, w, 34, 17);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.88)';
-    ctx.font = '600 15px Inter, system-ui, sans-serif';
-    ctx.fillText(label, px + 14, 375);
-    px += w + 10;
+  // ── 2. Hero Card (Feathered Atmospheric Banner + Profile + Micro-Glass Pills) ──
+  const hx = 44;
+  const hy = 128;
+  const hw = 936;
+  const hh = 548;
+  ctx.save();
+  roundRect(ctx, hx, hy, hw, hh, 48);
+  ctx.clip();
+
+  // Card velvet base
+  ctx.fillStyle = '#181523';
+  ctx.fillRect(hx, hy, hw, hh);
+
+  // Feathered cosmic banner wash (zero hard horizontal band)
+  const bGrad = ctx.createLinearGradient(hx, hy, hx + hw, hy + 380);
+  bGrad.addColorStop(0, '#5B3F46');
+  bGrad.addColorStop(0.42, '#4A3163');
+  bGrad.addColorStop(1, '#22214A');
+  ctx.fillStyle = bGrad;
+  ctx.fillRect(hx, hy, hw, 420);
+
+  // Soft bokeh orbs inside banner
+  [
+    { x: 220, y: 205, r: 210, c: 'rgba(244, 209, 174, 0.42)' },
+    { x: 640, y: 175, r: 240, c: 'rgba(176, 132, 255, 0.36)' },
+    { x: 860, y: 280, r: 170, c: 'rgba(255, 162, 186, 0.24)' },
+  ].forEach((b) => {
+    const g = ctx.createRadialGradient(b.x, b.y, 12, b.x, b.y, b.r);
+    g.addColorStop(0, b.c);
+    g.addColorStop(1, 'rgba(24,21,35,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(hx, hy, hw, 420);
   });
 
-  // Bento row: Flow's note + Memory Book
-  ctx.fillStyle = 'rgba(255,255,255,0.06)';
-  roundRect(ctx, 28, 428, 250, 210, 28);
+  // Seamless vertical mist fade down into Hero Card body
+  const mist = ctx.createLinearGradient(0, hy + 120, 0, hy + 430);
+  mist.addColorStop(0, 'rgba(24, 21, 35, 0)');
+  mist.addColorStop(0.65, 'rgba(24, 21, 35, 0.72)');
+  mist.addColorStop(1, 'rgba(24, 21, 35, 1)');
+  ctx.fillStyle = mist;
+  ctx.fillRect(hx, hy + 120, hw, 320);
+
+  // Top-right frosted "Change" pill
+  ctx.fillStyle = 'rgba(255,255,255,0.14)';
+  roundRect(ctx, hx + hw - 170, hy + 28, 138, 48, 24);
   ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = 'italic 600 24px Georgia, serif';
-  ctx.fillText("Flow's note", 50, 474);
-  ctx.fillStyle = 'rgba(232,213,196,0.9)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  // Mini camera glyph
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 2.6;
+  roundRect(ctx, hx + hw - 144, hy + 43, 24, 18, 4);
+  ctx.stroke();
   ctx.beginPath();
-  ctx.arc(74, 580, 20, 0, Math.PI * 2);
+  ctx.arc(hx + hw - 132, hy + 52, 4.5, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '600 20px Inter, -apple-system, sans-serif';
+  ctx.fillText('Change', hx + hw - 110, hy + 59);
+
+  // Identity (Left)
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 58px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fillText('M&N Card', hx + 44, hy + 312);
+  ctx.fillStyle = 'rgba(255,255,255,0.68)';
+  ctx.font = '500 31px Inter, -apple-system, sans-serif';
+  ctx.fillText('@mncard', hx + 46, hy + 358);
+
+  // Avatar (Right) with crisp white ring & tiny camera badge
+  const acx = hx + hw - 116;
+  const acy = hy + 306;
+  const avGrad = ctx.createLinearGradient(acx - 76, acy - 76, acx + 76, acy + 76);
+  avGrad.addColorStop(0, '#3C3152');
+  avGrad.addColorStop(1, '#191522');
+  ctx.beginPath();
+  ctx.arc(acx, acy, 76, 0, Math.PI * 2);
+  ctx.fillStyle = avGrad;
   ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.22)';
-  roundRect(ctx, 108, 574, 144, 10, 5);
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.stroke();
+
+  // Subtle silhouette arc + monogram
+  ctx.fillStyle = '#F7EFE6';
+  ctx.textAlign = 'center';
+  ctx.font = '600 46px "Playfair Display", Georgia, serif';
+  ctx.fillText('MN', acx, acy + 16);
+  ctx.textAlign = 'left';
+
+  // Camera quick-edit badge
+  ctx.beginPath();
+  ctx.arc(acx + 54, acy + 52, 22, 0, Math.PI * 2);
+  ctx.fillStyle = '#252132';
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+  ctx.stroke();
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 2.2;
+  roundRect(ctx, acx + 44, acy + 45, 20, 14, 3);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(acx + 54, acy + 52, 3.6, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Hairline divider
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(hx + 40, hy + 418);
+  ctx.lineTo(hx + hw - 40, hy + 418);
+  ctx.stroke();
+
+  // 3 Micro-Glass Stat Pills
+  const py = hy + 444;
+  const ph = 66;
+  const drawStatPill = (x, w, fill, border, drawIcon, num, label, numColor, labelColor) => {
+    ctx.fillStyle = fill;
+    roundRect(ctx, x, py, w, ph, ph / 2);
+    ctx.fill();
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    drawIcon(x + 26, py + ph / 2);
+    ctx.font = '700 25px Inter, -apple-system, sans-serif';
+    ctx.fillStyle = numColor;
+    ctx.fillText(num, x + 52, py + 41);
+    const nw = ctx.measureText(num).width;
+    ctx.font = '500 23px Inter, -apple-system, sans-serif';
+    ctx.fillStyle = labelColor;
+    ctx.fillText(label, x + 59 + nw, py + 41);
+  };
+
+  // Visits pill (neutral + eye icon)
+  drawStatPill(
+    hx + 40,
+    208,
+    'rgba(255,255,255,0.08)',
+    'rgba(255,255,255,0.15)',
+    (ix, iy) => {
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(ix - 13, iy);
+      ctx.quadraticCurveTo(ix, iy - 12, ix + 13, iy);
+      ctx.quadraticCurveTo(ix, iy + 12, ix - 13, iy);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(ix, iy, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+    },
+    '129',
+    'Visits',
+    '#FFFFFF',
+    'rgba(255,255,255,0.72)',
+  );
+
+  // Followers pill (warm bronze wash + user-check icon)
+  drawStatPill(
+    hx + 266,
+    238,
+    'rgba(217, 179, 140, 0.19)',
+    'rgba(217, 179, 140, 0.45)',
+    (ix, iy) => {
+      ctx.strokeStyle = '#E8D5C4';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(ix - 3, iy - 6, 6, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(ix - 3, iy + 12, 11, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(ix + 6, iy + 1);
+      ctx.lineTo(ix + 10, iy + 5);
+      ctx.lineTo(ix + 16, iy - 3);
+      ctx.stroke();
+    },
+    '11',
+    'Followers',
+    '#F5E2CC',
+    'rgba(245,226,204,0.86)',
+  );
+
+  // Likes pill (soft rose-blush wash + filled heart)
+  drawStatPill(
+    hx + 522,
+    182,
+    'rgba(251, 113, 133, 0.18)',
+    'rgba(251, 113, 133, 0.45)',
+    (ix, iy) => {
+      ctx.fillStyle = '#FB7185';
+      ctx.beginPath();
+      ctx.moveTo(ix, iy + 10);
+      ctx.bezierCurveTo(ix - 15, iy - 1, ix - 14, iy - 14, ix, iy - 5);
+      ctx.bezierCurveTo(ix + 14, iy - 14, ix + 15, iy - 1, ix, iy + 10);
+      ctx.fill();
+    },
+    '6',
+    'Likes',
+    '#FFE4E8',
+    'rgba(255,228,232,0.86)',
+  );
+
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,0.13)';
+  ctx.lineWidth = 2;
+  roundRect(ctx, hx, hy, hw, hh, 48);
+  ctx.stroke();
+
+  // ── 3. Row 2 Bento Split: Flow's note & Memory Book ──
+  const r2y = 716;
+  const r2h = 434;
+
+  // Left: Flow's note
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  roundRect(ctx, 44, r2y, 536, r2h, 44);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'italic 600 44px "Playfair Display", Georgia, serif';
+  ctx.fillText("Flow's note", 82, r2y + 78);
+
+  // Subtle pencil icon top-right
+  ctx.strokeStyle = 'rgba(255,255,255,0.52)';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(520, r2y + 74);
+  ctx.lineTo(542, r2y + 52);
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(255,255,255,0.78)';
+  ctx.font = '400 28px Inter, -apple-system, sans-serif';
+  ctx.fillText('welcome to my digital', 82, r2y + 138);
+  ctx.fillText('tambayan.', 82, r2y + 178);
+
+  // Hashtag pills
+  ['#music', '#vibes'].forEach((tag, idx) => {
+    const tx = 82 + idx * 142;
+    const tw = idx === 0 ? 124 : 114;
+    ctx.fillStyle = 'rgba(255,255,255,0.09)';
+    roundRect(ctx, tx, r2y + 214, tw, 46, 23);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(232,213,196,0.92)';
+    ctx.font = '500 22px Inter, -apple-system, sans-serif';
+    ctx.fillText(tag, tx + 22, r2y + 245);
+  });
+
+  // Mini dark music strip with real vertical waveform bars
+  const mx = 74;
+  const my = r2y + 296;
+  const mw = 476;
+  const mh = 104;
+  ctx.fillStyle = 'rgba(7, 7, 13, 0.72)';
+  roundRect(ctx, mx, my, mw, mh, 30);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Play circle
+  ctx.beginPath();
+  ctx.arc(mx + 56, my + 52, 31, 0, Math.PI * 2);
+  ctx.fillStyle = '#E8D5C4';
+  ctx.fill();
+  ctx.fillStyle = '#16131C';
+  ctx.beginPath();
+  ctx.moveTo(mx + 48, my + 39);
+  ctx.lineTo(mx + 70, my + 52);
+  ctx.lineTo(mx + 48, my + 65);
+  ctx.closePath();
   ctx.fill();
 
-  const bookGrad = ctx.createLinearGradient(294, 428, 484, 638);
-  bookGrad.addColorStop(0, '#322D40');
-  bookGrad.addColorStop(1, '#1A1823');
+  // Crisp 24-bar audio waveform
+  const wave = [14, 24, 34, 20, 44, 52, 28, 38, 56, 32, 46, 22, 40, 50, 34, 18, 36, 48, 28, 34, 22, 16, 26, 14];
+  wave.forEach((h, i) => {
+    const bx = mx + 112 + i * 12;
+    const by = my + 52 - h / 2;
+    roundRect(ctx, bx, by, 6, h, 3);
+    ctx.fillStyle = i < 11 ? '#E8D5C4' : 'rgba(255,255,255,0.28)';
+    ctx.fill();
+  });
+  ctx.fillStyle = 'rgba(255,255,255,0.62)';
+  ctx.font = '600 18px Inter, -apple-system, sans-serif';
+  ctx.fillText('2:14', mx + mw - 66, my + 59);
+
+  // Right: Memory Book card
+  const bkx = 608;
+  const bkw = 372;
+  const bookGrad = ctx.createLinearGradient(bkx, r2y, bkx + bkw, r2y + r2h);
+  bookGrad.addColorStop(0, '#322C46');
+  bookGrad.addColorStop(1, '#181523');
   ctx.fillStyle = bookGrad;
-  roundRect(ctx, 294, 428, 190, 210, 28);
+  roundRect(ctx, bkx, r2y, bkw, r2h, 44);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.13)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '600 30px "Playfair Display", Georgia, serif';
+  ctx.fillText('Memory Book', bkx + 32, r2y + 62);
+
+  // "3P" pill badge
+  ctx.fillStyle = 'rgba(255,255,255,0.14)';
+  roundRect(ctx, bkx + bkw - 82, r2y + 34, 52, 34, 17);
   ctx.fill();
   ctx.fillStyle = '#E8D5C4';
+  ctx.font = '700 18px Inter, -apple-system, sans-serif';
   ctx.textAlign = 'center';
-  ctx.font = '600 14px Inter, system-ui, sans-serif';
-  ctx.fillText('M&N DIARY', 389, 514);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '600 22px Georgia, serif';
-  ctx.fillText('Memory Book', 389, 548);
+  ctx.fillText('3P', bkx + bkw - 56, r2y + 57);
   ctx.textAlign = 'left';
 
-  // Social links rows
-  const socials = ['Instagram', 'TikTok', 'Spotify', 'Game IDs'];
-  socials.forEach((name, i) => {
-    const sy = 668 + i * 74;
+  // Miniature 3D matte-black hardcover diary graphic
+  ctx.save();
+  ctx.translate(bkx + bkw / 2 + 4, r2y + 258);
+  ctx.rotate(-0.08);
+  // Drop shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.48)';
+  roundRect(ctx, -104, -124, 218, 258, 20);
+  ctx.fill();
+  // Cover
+  const dGrad = ctx.createLinearGradient(-112, -132, 108, 126);
+  dGrad.addColorStop(0, '#2B2A34');
+  dGrad.addColorStop(0.5, '#131319');
+  dGrad.addColorStop(1, '#09090D');
+  ctx.fillStyle = dGrad;
+  roundRect(ctx, -110, -130, 214, 256, 18);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(232,213,196,0.30)';
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+  // Spine crease + champagne elastic strap
+  ctx.fillStyle = 'rgba(255,255,255,0.08)';
+  ctx.fillRect(-84, -130, 6, 256);
+  ctx.fillStyle = 'rgba(232,213,196,0.58)';
+  ctx.fillRect(66, -130, 12, 256);
+  // Cover embossed title
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '600 44px "Playfair Display", Georgia, serif';
+  ctx.fillText('M&N', -8, -16);
+  ctx.fillStyle = '#E8D5C4';
+  ctx.font = '600 19px Inter, -apple-system, sans-serif';
+  ctx.fillText('M&N DIARY', -8, 26);
+  ctx.restore();
+  ctx.textAlign = 'left';
+
+  // ── 4. Row 3: Socials & Game IDs (Real Colored Brand Badges) ──
+  ctx.fillStyle = 'rgba(255,255,255,0.68)';
+  ctx.font = '600 28px Inter, -apple-system, sans-serif';
+  ctx.fillText('Socials & Game IDs', 56, 1214);
+
+  const drawTile = (x, y, w, h, title, sub, badgeRenderer) => {
     ctx.fillStyle = 'rgba(255,255,255,0.06)';
-    roundRect(ctx, 28, sy, 456, 58, 18);
+    roundRect(ctx, x, y, w, h, 34);
     ctx.fill();
-    ctx.fillStyle = 'rgba(232,213,196,0.25)';
-    roundRect(ctx, 44, sy + 13, 32, 32, 10);
-    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.11)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    badgeRenderer(x + 28, y + 32, 84);
+
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '600 20px Inter, system-ui, sans-serif';
-    ctx.fillText(name, 92, sy + 36);
+    ctx.font = '700 30px Inter, -apple-system, sans-serif';
+    ctx.fillText(title, x + 134, y + 66);
+    ctx.fillStyle = 'rgba(255,255,255,0.62)';
+    ctx.font = '500 22px Inter, -apple-system, sans-serif';
+    ctx.fillText(sub, x + 134, y + 102);
+  };
+
+  // Instagram (pink-orange gradient + camera mark)
+  drawTile(44, 1244, 454, 148, 'Instagram', 'M&N Card', (bx, by, bs) => {
+    const g = ctx.createLinearGradient(bx, by + bs, bx + bs, by);
+    g.addColorStop(0, '#FEDA75');
+    g.addColorStop(0.32, '#FA7E1E');
+    g.addColorStop(0.65, '#D62976');
+    g.addColorStop(1, '#4F5BD5');
+    ctx.fillStyle = g;
+    roundRect(ctx, bx, by, bs, bs, 22);
+    ctx.fill();
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 5;
+    roundRect(ctx, bx + 19, by + 19, bs - 38, bs - 38, 12);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(bx + bs / 2, by + bs / 2, 11.5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(bx + bs - 28, by + 28, 3.8, 0, Math.PI * 2);
+    ctx.fill();
   });
 
-  // Dynamic Island pill at top
-  ctx.fillStyle = '#040407';
-  roundRect(ctx, 194, 24, 124, 32, 16);
+  // TikTok (dark badge + cyan/rose offset musical note)
+  drawTile(526, 1244, 454, 148, 'TikTok', 'M&N Card', (bx, by, bs) => {
+    ctx.fillStyle = '#0D0D12';
+    roundRect(ctx, bx, by, bs, bs, 22);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    const drawNote = (ox, oy, col) => {
+      ctx.strokeStyle = col;
+      ctx.fillStyle = col;
+      ctx.lineWidth = 6.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(bx + 47 + ox, by + 22 + oy);
+      ctx.lineTo(bx + 47 + ox, by + 56 + oy);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(bx + 36 + ox, by + 56 + oy, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(bx + 47 + ox, by + 24 + oy);
+      ctx.quadraticCurveTo(bx + 56 + ox, by + 36 + oy, bx + 66 + ox, by + 35 + oy);
+      ctx.stroke();
+    };
+    drawNote(-3, -2, '#25F4EE');
+    drawNote(3, 2, '#FE2C55');
+    drawNote(0, 0, '#FFFFFF');
+  });
+
+  // Spotify (#1DB954 green badge + soundwaves)
+  drawTile(44, 1416, 454, 148, 'Spotify', 'M&N Card', (bx, by, bs) => {
+    ctx.fillStyle = '#1DB954';
+    roundRect(ctx, bx, by, bs, bs, 22);
+    ctx.fill();
+    ctx.strokeStyle = '#0A1A10';
+    ctx.lineCap = 'round';
+    [
+      { cy: 62, r: 34, w: 6.5 },
+      { cy: 66, r: 24, w: 5.5 },
+      { cy: 70, r: 15, w: 4.8 },
+    ].forEach((arc) => {
+      ctx.lineWidth = arc.w;
+      ctx.beginPath();
+      ctx.arc(bx + bs / 2, by + arc.cy, arc.r, Math.PI * 1.22, Math.PI * 1.78);
+      ctx.stroke();
+    });
+  });
+
+  // Game IDs (warm gold/indigo gamepad badge)
+  drawTile(526, 1416, 454, 148, 'Game IDs', 'MLBB • 482910384', (bx, by, bs) => {
+    const g = ctx.createLinearGradient(bx, by, bx + bs, by + bs);
+    g.addColorStop(0, '#6B55E8');
+    g.addColorStop(1, '#D9A76A');
+    ctx.fillStyle = g;
+    roundRect(ctx, bx, by, bs, bs, 22);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    roundRect(ctx, bx + 16, by + 27, bs - 32, 30, 14);
+    ctx.fill();
+    ctx.fillStyle = '#332968';
+    ctx.fillRect(bx + 26, by + 39, 14, 5);
+    ctx.fillRect(bx + 30.5, by + 34.5, 5, 14);
+    ctx.beginPath();
+    ctx.arc(bx + 54, by + 39, 3.3, 0, Math.PI * 2);
+    ctx.arc(bx + 60, by + 45, 3.3, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // ── 5. Favorite Moments Preview Strip ──
+  ctx.fillStyle = 'rgba(255,255,255,0.68)';
+  ctx.font = '600 28px Inter, -apple-system, sans-serif';
+  ctx.fillText('Favorite Moments', 56, 1618);
+
+  const moments = [
+    { c1: '#F4A261', c2: '#6D3B5E', cap: 'Golden hour' },
+    { c1: '#4860C8', c2: '#1C1638', cap: 'Night walk' },
+    { c1: '#6AA183', c2: '#23362F', cap: 'Matcha run' },
+  ];
+  moments.forEach((m, i) => {
+    const mxp = 44 + i * 320;
+    const myp = 1648;
+    const mwP = 296;
+    const mhP = 188;
+    ctx.save();
+    roundRect(ctx, mxp, myp, mwP, mhP, 30);
+    ctx.clip();
+    const mg = ctx.createLinearGradient(mxp, myp, mxp + mwP, myp + mhP);
+    mg.addColorStop(0, m.c1);
+    mg.addColorStop(1, m.c2);
+    ctx.fillStyle = mg;
+    ctx.fillRect(mxp, myp, mwP, mhP);
+    const orb = ctx.createRadialGradient(mxp + 90, myp + 58, 8, mxp + 90, myp + 58, 120);
+    orb.addColorStop(0, 'rgba(255,255,255,0.34)');
+    orb.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = orb;
+    ctx.fillRect(mxp, myp, mwP, mhP);
+    const fade = ctx.createLinearGradient(0, myp + 95, 0, myp + mhP);
+    fade.addColorStop(0, 'rgba(0,0,0,0)');
+    fade.addColorStop(1, 'rgba(0,0,0,0.62)');
+    ctx.fillStyle = fade;
+    ctx.fillRect(mxp, myp + 95, mwP, 95);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '600 22px Inter, -apple-system, sans-serif';
+    ctx.fillText(m.cap, mxp + 20, myp + mhP - 22);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+    ctx.lineWidth = 2;
+    roundRect(ctx, mxp, myp, mwP, mhP, 30);
+    ctx.stroke();
+  });
+
+  // ── 6. Bottom Floating Glass Dock & Home Indicator ──
+  const dx = 132;
+  const dy = 1872;
+  const dw = 760;
+  const dh = 98;
+  ctx.fillStyle = 'rgba(26, 24, 38, 0.78)';
+  roundRect(ctx, dx, dy, dw, dh, dh / 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  const dockXs = [232, 372, 512, 652, 792];
+  // Active pill highlight under Home icon
+  ctx.fillStyle = 'rgba(232,213,196,0.22)';
+  ctx.beginPath();
+  ctx.arc(dockXs[0], dy + 49, 32, 0, Math.PI * 2);
+  ctx.fill();
+
+  dockXs.forEach((ix, idx) => {
+    const iy = dy + 49;
+    ctx.strokeStyle = idx === 0 ? '#E8D5C4' : 'rgba(255,255,255,0.70)';
+    ctx.fillStyle = idx === 0 ? '#E8D5C4' : 'rgba(255,255,255,0.70)';
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (idx === 0) {
+      // Home
+      ctx.beginPath();
+      ctx.moveTo(ix - 17, iy - 1);
+      ctx.lineTo(ix, iy - 16);
+      ctx.lineTo(ix + 17, iy - 1);
+      ctx.stroke();
+      roundRect(ctx, ix - 11, iy - 1, 22, 17, 3);
+      ctx.stroke();
+    } else if (idx === 1) {
+      // Music note
+      ctx.beginPath();
+      ctx.moveTo(ix - 4, iy + 12);
+      ctx.lineTo(ix - 4, iy - 14);
+      ctx.lineTo(ix + 12, iy - 18);
+      ctx.lineTo(ix + 12, iy + 8);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(ix - 10, iy + 12, 6, 0, Math.PI * 2);
+      ctx.arc(ix + 6, iy + 8, 6, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (idx === 2) {
+      // Book
+      roundRect(ctx, ix - 14, iy - 15, 28, 30, 5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(ix - 5, iy - 15);
+      ctx.lineTo(ix - 5, iy + 15);
+      ctx.stroke();
+    } else if (idx === 3) {
+      // Camera
+      roundRect(ctx, ix - 16, iy - 11, 32, 24, 6);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(ix, iy + 1, 6, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      // Gamepad
+      roundRect(ctx, ix - 18, iy - 10, 36, 22, 10);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(ix - 10, iy + 1);
+      ctx.lineTo(ix - 4, iy + 1);
+      ctx.moveTo(ix - 7, iy - 2);
+      ctx.lineTo(ix - 7, iy + 4);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(ix + 7, iy - 1, 2.2, 0, Math.PI * 2);
+      ctx.arc(ix + 11, iy + 3, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+
+  // Home indicator bar
+  ctx.fillStyle = 'rgba(255,255,255,0.88)';
+  roundRect(ctx, 342, 2004, 340, 11, 5.5);
   ctx.fill();
 
   return canvas;
@@ -421,48 +1039,246 @@ async function initThreeStage(perf, onFallback) {
   cardGroup.rotation.set(0.14, -0.22, 0.06);
   scene.add(cardGroup);
 
-  /* Persistent 3D Smartphone (`phoneGroup`) — Brushed Silver-Titanium Rim + Self-Lit Screen */
+  /* Persistent 3D Smartphone (`phoneGroup`) — Brushed-Titanium Flagship (< 4,000 tris) */
   const phoneGroup = new THREE.Group();
-  const phoneW = 1.48;
-  const phoneH = 3.02;
-  const phoneDepth = 0.11;
-  const phoneShape = createRoundedRectShape(THREE, phoneW, phoneH, 0.22);
+  const phoneW = 1.46;
+  const phoneH = 3.00;
+  const phoneDepth = 0.082;
+  const phoneBevelThick = 0.014;
+  const phoneBevelSize = 0.012;
+  const phoneOuterZ = phoneDepth / 2 + phoneBevelThick;
+  const phoneRailX = phoneW / 2 + phoneBevelSize;
+
+  const titaniumMat = new THREE.MeshStandardMaterial({
+    color: 0x3a3d48,
+    metalness: 0.90,
+    roughness: 0.24,
+  });
+
+  const phoneShape = createRoundedRectShape(THREE, phoneW, phoneH, 0.24);
   const phoneGeo = new THREE.ExtrudeGeometry(phoneShape, {
     depth: phoneDepth,
     bevelEnabled: true,
-    bevelThickness: 0.018,
-    bevelSize: 0.018,
-    bevelSegments: 3,
-    curveSegments: 20,
+    bevelThickness: phoneBevelThick,
+    bevelSize: phoneBevelSize,
+    bevelSegments: 4,
+    curveSegments: 16,
   });
   phoneGeo.translate(0, 0, -phoneDepth / 2);
+  phoneGroup.add(new THREE.Mesh(phoneGeo, titaniumMat));
 
-  const phoneBody = new THREE.Mesh(
-    phoneGeo,
-    new THREE.MeshStandardMaterial({ color: 0x6a6e7e, metalness: 0.82, roughness: 0.25 }),
-  );
-  phoneGroup.add(phoneBody);
+  // Subtle darker metallic hairline antenna breaks flush along side rails
+  const antennaMat = new THREE.MeshStandardMaterial({
+    color: 0x1e2028,
+    metalness: 0.35,
+    roughness: 0.55,
+  });
+  const antennaGeo = new THREE.BoxGeometry(0.008, 0.016, phoneDepth + 0.006);
+  [
+    [-phoneRailX, 1.12],
+    [phoneRailX, 1.12],
+    [-phoneRailX, -1.12],
+    [phoneRailX, -1.12],
+  ].forEach(([ax, ay]) => {
+    const band = new THREE.Mesh(antennaGeo, antennaMat);
+    band.position.set(ax, ay, 0);
+    phoneGroup.add(band);
+  });
 
-  const screenW = phoneW - 0.12;
-  const screenH = phoneH - 0.12;
-  const screenShape = createRoundedRectShape(THREE, screenW, screenH, 0.18);
-  const screenGeo = new THREE.ShapeGeometry(screenShape, 20);
+  // Physical 3D side hardware buttons (pill-shaped strips protruding ~0.015)
+  const addSideButton = (x, y, height) => {
+    const btnShape = createRoundedRectShape(THREE, 0.036, height, 0.016);
+    const btnGeo = new THREE.ExtrudeGeometry(btnShape, {
+      depth: 0.022,
+      bevelEnabled: false,
+      curveSegments: 4,
+    });
+    btnGeo.translate(0, 0, -0.011);
+    btnGeo.rotateY(Math.PI / 2);
+    const btn = new THREE.Mesh(btnGeo, titaniumMat);
+    btn.position.set(x, y, 0);
+    phoneGroup.add(btn);
+  };
+  addSideButton(phoneRailX + 0.004, 0.42, 0.34); // Power / Side button (right)
+  addSideButton(-phoneRailX - 0.004, 0.80, 0.11); // Action button (left)
+  addSideButton(-phoneRailX - 0.004, 0.48, 0.21); // Volume Up
+  addSideButton(-phoneRailX - 0.004, 0.20, 0.21); // Volume Down
+
+  // Glossy pitch-black front glass faceplate (razor-thin ~0.03 titanium rim left visible)
+  const bezelW = phoneW - 0.048;
+  const bezelH = phoneH - 0.048;
+  const bezelShape = createRoundedRectShape(THREE, bezelW, bezelH, 0.216);
+  const bezelGeo = new THREE.ShapeGeometry(bezelShape, 16);
+  const bezelMat = new THREE.MeshStandardMaterial({
+    color: 0x050508,
+    roughness: 0.08,
+    metalness: 0.15,
+  });
+  const frontBezel = new THREE.Mesh(bezelGeo, bezelMat);
+  frontBezel.position.z = phoneOuterZ + 0.0015;
+  phoneGroup.add(frontBezel);
+
+  // Inset crisp OLED screen plane with explicitly normalized UVs (0..1)
+  const screenW = bezelW - 0.088;
+  const screenH = bezelH - 0.088;
+  const screenShape = createRoundedRectShape(THREE, screenW, screenH, 0.174);
+  const screenGeo = new THREE.ShapeGeometry(screenShape, 16);
   normalizeShapeUVs(screenGeo, screenW, screenH);
-  const screenTex = new THREE.CanvasTexture(buildPhoneScreenCanvas());
-  screenTex.colorSpace = THREE.SRGBColorSpace;
-  screenTex.anisotropy = maxAniso;
+
+  const configureScreenTexture = (tex) => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = maxAniso;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = true;
+    return tex;
+  };
+
+  let screenTex = configureScreenTexture(new THREE.CanvasTexture(buildPhoneScreenCanvas()));
 
   const screenMat = new THREE.MeshStandardMaterial({
     map: screenTex,
     emissiveMap: screenTex,
     emissive: new THREE.Color(0xffffff),
-    emissiveIntensity: 0.85,
-    roughness: 0.2,
-    metalness: 0.06,
+    emissiveIntensity: 0.88,
+    roughness: 0.16,
+    metalness: 0.05,
   });
   const screenMesh = new THREE.Mesh(screenGeo, screenMat);
-  screenMesh.position.z = phoneDepth / 2 + 0.019;
+  screenMesh.position.z = phoneOuterZ + 0.0035;
   phoneGroup.add(screenMesh);
+
+  // Optional real screenshot override (assets/images/mn-phone-screen.jpg)
+  texLoader.load(
+    'assets/images/mn-phone-screen.jpg',
+    (rawTex) => {
+      const coveredCanvas = drawCoverImageToPhoneCanvas(rawTex.image);
+      const nextTex = configureScreenTexture(new THREE.CanvasTexture(coveredCanvas));
+      screenMat.map = nextTex;
+      screenMat.emissiveMap = nextTex;
+      screenMat.needsUpdate = true;
+      screenTex.dispose();
+      rawTex.dispose();
+      screenTex = nextTex;
+    },
+    undefined,
+    () => {
+      // Keep 1024x2048 procedural Retina UI cleanly when no screenshot file exists
+    },
+  );
+
+  // Refined 3D Dynamic Island pill + subtle front camera lens glint
+  const islandShape = createRoundedRectShape(THREE, 0.34, 0.082, 0.041);
+  const islandGeo = new THREE.ShapeGeometry(islandShape, 10);
+  const islandMesh = new THREE.Mesh(
+    islandGeo,
+    new THREE.MeshBasicMaterial({ color: 0x030306 }),
+  );
+  islandMesh.position.set(0, screenH / 2 - 0.086, phoneOuterZ + 0.0052);
+  phoneGroup.add(islandMesh);
+
+  const frontLensRing = new THREE.Mesh(
+    new THREE.CircleGeometry(0.020, 16),
+    new THREE.MeshStandardMaterial({ color: 0x161822, metalness: 0.85, roughness: 0.2 }),
+  );
+  frontLensRing.position.set(0.105, screenH / 2 - 0.086, phoneOuterZ + 0.0058);
+  phoneGroup.add(frontLensRing);
+
+  const frontLensGlint = new THREE.Mesh(
+    new THREE.CircleGeometry(0.011, 14),
+    new THREE.MeshBasicMaterial({ color: 0x2c3c6e }),
+  );
+  frontLensGlint.position.set(0.105, screenH / 2 - 0.086, phoneOuterZ + 0.0063);
+  phoneGroup.add(frontLensGlint);
+
+  // Subtle coated-glass specular reflection layer ("high" tier only; skipped on "lite")
+  if (perf.tier === 'high') {
+    const sheenShape = createRoundedRectShape(THREE, screenW, screenH, 0.174);
+    const sheenGeo = new THREE.ShapeGeometry(sheenShape, 12);
+    normalizeShapeUVs(sheenGeo, screenW, screenH);
+    const sheenTex = new THREE.CanvasTexture(buildGlassReflectionCanvas());
+    sheenTex.colorSpace = THREE.SRGBColorSpace;
+    const sheenMesh = new THREE.Mesh(
+      sheenGeo,
+      new THREE.MeshBasicMaterial({
+        map: sheenTex,
+        transparent: true,
+        opacity: 0.14,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+    );
+    sheenMesh.position.z = phoneOuterZ + 0.0075;
+    phoneGroup.add(sheenMesh);
+  }
+
+  // Minimalist matte-glass rear panel & camera island (authentic depth on tilt)
+  const backPanelShape = createRoundedRectShape(THREE, phoneW - 0.056, phoneH - 0.056, 0.212);
+  const backPanelGeo = new THREE.ShapeGeometry(backPanelShape, 12);
+  const backPanel = new THREE.Mesh(
+    backPanelGeo,
+    new THREE.MeshStandardMaterial({ color: 0x16171d, metalness: 0.28, roughness: 0.58 }),
+  );
+  backPanel.position.z = -phoneOuterZ - 0.0015;
+  backPanel.rotation.y = Math.PI;
+  phoneGroup.add(backPanel);
+
+  const camIslandX = 0.34;
+  const camIslandY = 1.06;
+  const camIslandShape = createRoundedRectShape(THREE, 0.54, 0.56, 0.13);
+  const camIslandGeo = new THREE.ExtrudeGeometry(camIslandShape, {
+    depth: 0.024,
+    bevelEnabled: true,
+    bevelThickness: 0.008,
+    bevelSize: 0.008,
+    bevelSegments: 2,
+    curveSegments: 6,
+  });
+  const camIsland = new THREE.Mesh(
+    camIslandGeo,
+    new THREE.MeshStandardMaterial({ color: 0x101116, metalness: 0.45, roughness: 0.18 }),
+  );
+  camIsland.position.set(camIslandX, camIslandY, -phoneOuterZ - 0.025);
+  phoneGroup.add(camIsland);
+
+  const lensRingGeo = new THREE.CylinderGeometry(0.095, 0.095, 0.018, 16);
+  lensRingGeo.rotateX(Math.PI / 2);
+  const lensGlassGeo = new THREE.CircleGeometry(0.072, 16);
+  const lensGlassMat = new THREE.MeshStandardMaterial({
+    color: 0x0b1020,
+    metalness: 0.85,
+    roughness: 0.06,
+  });
+  [
+    [0.115, 0.12],
+    [0.115, -0.12],
+    [-0.105, 0],
+  ].forEach(([lx, ly]) => {
+    const ring = new THREE.Mesh(lensRingGeo, titaniumMat);
+    ring.position.set(camIslandX + lx, camIslandY + ly, -phoneOuterZ - 0.036);
+    phoneGroup.add(ring);
+
+    const glass = new THREE.Mesh(lensGlassGeo, lensGlassMat);
+    glass.position.set(camIslandX + lx, camIslandY + ly, -phoneOuterZ - 0.0455);
+    glass.rotation.y = Math.PI;
+    phoneGroup.add(glass);
+  });
+
+  const flashDot = new THREE.Mesh(
+    new THREE.CircleGeometry(0.032, 12),
+    new THREE.MeshStandardMaterial({ color: 0xf4e3cf, roughness: 0.35, metalness: 0.1 }),
+  );
+  flashDot.position.set(camIslandX - 0.105, camIslandY + 0.155, -phoneOuterZ - 0.034);
+  flashDot.rotation.y = Math.PI;
+  phoneGroup.add(flashDot);
+
+  const lidarDot = new THREE.Mesh(
+    new THREE.CircleGeometry(0.028, 12),
+    new THREE.MeshStandardMaterial({ color: 0x08080c, roughness: 0.7, metalness: 0.2 }),
+  );
+  lidarDot.position.set(camIslandX - 0.105, camIslandY - 0.155, -phoneOuterZ - 0.034);
+  lidarDot.rotation.y = Math.PI;
+  phoneGroup.add(lidarDot);
 
   phoneGroup.renderOrder = 2;
   phoneGroup.position.set(0, -6.5, -0.4);
