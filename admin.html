@@ -4,33 +4,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Directory — M&amp;N Card</title>
-  <meta name="description" content="M&amp;N Card Admin Inventory and One-Time Claim Code Generator.">
+  <title>Admin Dashboard — M&amp;N Card</title>
+  <meta name="description" content="M&amp;N Card Executive Bento Admin Dashboard and One-Time Claim Code Generator.">
   <link rel="icon" type="image/jpeg" href="assets/images/mn-logo.jpg?v=2.27">
 
   <!-- Google Fonts: Playfair Display & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap">
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap">
 
-  <!-- Zero-FOUC Theme Hydrator -->
+  <!-- Zero-FOUC Theme Hydrator (defaults Admin to Midnight Velvet dark look) -->
   <script>
     (function () {
+      var resolved = 'midnight-velvet';
       try {
         var raw = localStorage.getItem('profile_theme_v1');
-        if (!raw) return;
-        var parsed = JSON.parse(raw);
-        var id = parsed && parsed.themeId;
-        if (
-          id === 'pastel-aura' ||
-          id === 'midnight-velvet' ||
-          id === 'matcha-cream' ||
-          id === 'rose-quartz'
-        ) {
-          document.documentElement.dataset.theme = id;
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          var id = parsed && parsed.themeId;
+          if (
+            id === 'pastel-aura' ||
+            id === 'midnight-velvet' ||
+            id === 'matcha-cream' ||
+            id === 'rose-quartz'
+          ) {
+            resolved = id;
+          }
         }
       } catch (e) { }
+      document.documentElement.dataset.theme = resolved;
     })();
   </script>
 
@@ -43,47 +46,185 @@
 </head>
 
 <body class="admin-body">
-  <div class="admin-app" id="admin-app">
-    <!-- Top Header Bar Only (No Left Sidebar) -->
-    <header class="admin-topbar">
-      <div class="admin-topbar__left">
-        <a href="admin.html" class="admin-brand" aria-label="M&amp;N Card Admin Directory">
+  <div class="admin-shell" id="admin-app">
+    <!-- Desktop Left Sidebar (>= 1024px) -->
+    <aside class="admin-sidebar" aria-label="Admin navigation">
+      <div class="admin-sidebar__brand">
+        <a href="admin.html" class="admin-brand" aria-label="M&amp;N Card Admin Dashboard">
           <span class="mn-emblem-badge" aria-hidden="true">M&amp;N</span>
-          <span class="admin-brand__word">M&amp;N CARD</span>
+          <span class="admin-brand__text">
+            <span class="admin-brand__word">M&amp;N CARD</span>
+            <span class="admin-role-pill">Admin</span>
+          </span>
         </a>
-        <span class="admin-role-pill">Admin</span>
       </div>
 
-      <div class="admin-topbar__right">
-        <div class="admin-search-wrap">
-          <svg class="admin-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <nav class="admin-nav" aria-label="Dashboard sections">
+        <button type="button" class="admin-nav__item is-active" data-nav-target="overview" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          <span class="admin-nav__label">Overview</span>
+        </button>
+
+        <button type="button" class="admin-nav__item" data-nav-target="slots">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="3" />
+            <line x1="2" y1="10" x2="22" y2="10" />
+          </svg>
+          <span class="admin-nav__label">Card Slots</span>
+          <span class="admin-nav__badge" id="nav-count-all">0</span>
+        </button>
+
+        <button type="button" class="admin-nav__item" data-nav-target="unclaimed">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <circle cx="12" cy="15.5" r="0.5" fill="currentColor" />
+          </svg>
+          <span class="admin-nav__label">Unclaimed</span>
+          <span class="admin-nav__badge is-warm" id="nav-count-unclaimed">0</span>
+        </button>
+
+        <button type="button" class="admin-nav__item" data-nav-target="business">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="7" width="20" height="14" rx="2" />
+            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+          </svg>
+          <span class="admin-nav__label">Business</span>
+          <span class="admin-nav__badge" id="nav-count-business">0</span>
+        </button>
+
+        <button type="button" class="admin-nav__item" data-nav-target="activity">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg>
+          <span class="admin-nav__label">Activity Log</span>
+        </button>
+      </nav>
+
+      <div class="admin-sidebar__footer">
+        <button type="button" id="admin-theme-btn" class="admin-utility-btn" aria-label="Switch theme"
+          title="Switch theme">
+          <span class="mn-theme-orb-dot admin-orb-dot" aria-hidden="true"></span>
+          <span class="admin-utility-btn__text">Theme</span>
+          <span class="admin-utility-btn__meta" id="admin-theme-label">Dark</span>
+        </button>
+
+        <button type="button" id="admin-signout-btn" class="admin-utility-btn is-signout" aria-label="Sign out">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span class="admin-utility-btn__text">Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Mobile Sticky Top Bar (< 1024px) -->
+    <header class="admin-mobile-topbar">
+      <div class="admin-mobile-topbar__left">
+        <button type="button" id="admin-menu-toggle" class="admin-icon-btn" aria-label="Open navigation menu"
+          aria-expanded="false" aria-controls="admin-mobile-drawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
+        <span class="admin-mobile-title">M&amp;N Admin</span>
+      </div>
+
+      <div class="admin-mobile-topbar__right">
+        <button type="button" id="admin-mobile-search-toggle" class="admin-icon-btn" aria-label="Toggle search"
+          aria-expanded="false" aria-controls="admin-mobile-search-bar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8" />
             <path d="m21 21-4.3-4.3" />
           </svg>
-          <input type="search" id="admin-search-input" class="admin-search-input"
-            placeholder="Search @slug, name, email..." autocomplete="off" aria-label="Search card slots">
-        </div>
-
-        <button type="button" id="admin-theme-btn" class="mn-theme-orb-btn" aria-label="Switch theme"
-          title="Switch theme">
-          <span class="mn-theme-orb-dot" aria-hidden="true"></span>
         </button>
 
-        <button type="button" id="open-create-slot-btn" class="admin-create-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-            stroke-linejoin="round" aria-hidden="true">
+        <button type="button" id="open-create-slot-mobile-btn" class="admin-create-btn is-compact">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+            aria-hidden="true">
             <line x1="12" y1="5" x2="12" y2="19" />
             <line x1="5" y1="12" x2="19" y2="12" />
           </svg>
-          <span>Create Card Slot</span>
+          <span>Create</span>
         </button>
 
-        <button type="button" id="admin-signout-btn" class="admin-ghost-btn" aria-label="Sign out">Sign Out</button>
+        <button type="button" id="admin-theme-btn-mobile" class="admin-icon-btn" aria-label="Switch theme"
+          title="Switch theme">
+          <span class="mn-theme-orb-dot admin-orb-dot" aria-hidden="true"></span>
+        </button>
+
+        <span class="admin-avatar" aria-hidden="true">
+          <span class="admin-avatar__initials">MN</span>
+          <span class="admin-avatar__status"></span>
+        </span>
       </div>
     </header>
 
-    <main class="admin-main">
+    <!-- Mobile Expandable Inline Search -->
+    <div id="admin-mobile-search-bar" class="admin-mobile-search-bar" hidden>
+      <div class="admin-search-wrap is-full">
+        <svg class="admin-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input type="search" id="admin-mobile-search-input" class="admin-search-input"
+          placeholder="Search @slug, name, email..." autocomplete="off" aria-label="Search card slots">
+      </div>
+    </div>
+
+    <!-- Main Dashboard Area -->
+    <main class="admin-main" id="admin-main">
+      <!-- Desktop Top Header Bar (>= 1024px) -->
+      <header class="admin-topbar">
+        <div class="admin-topbar__left">
+          <h1 id="admin-view-heading" class="admin-page-heading">Overview</h1>
+        </div>
+
+        <div class="admin-topbar__right">
+          <div class="admin-search-wrap">
+            <svg class="admin-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input type="search" id="admin-search-input" class="admin-search-input"
+              placeholder="Search @slug, name, email..." autocomplete="off" aria-label="Search card slots">
+          </div>
+
+          <button type="button" id="open-create-slot-btn" class="admin-create-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>Create Card Slot</span>
+          </button>
+
+          <span class="admin-avatar" title="M&amp;N Card Admin" aria-label="Admin profile">
+            <span class="admin-avatar__initials">MN</span>
+            <span class="admin-avatar__status" aria-hidden="true"></span>
+          </span>
+        </div>
+      </header>
+
       <!-- Setup Notice (shown only when js/config.js is not configured yet) -->
       <div id="admin-setup-banner" class="mn-notice-banner admin-setup-banner" role="status" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
@@ -98,118 +239,291 @@
       <!-- Error Notice -->
       <div id="admin-error-banner" class="admin-error-banner" role="alert" hidden></div>
 
-      <!-- 4-Column KPI Bento Strip (2x2 on mobile) -->
-      <section class="admin-kpi-grid" aria-label="Card inventory summary">
-        <article class="admin-kpi-card">
-          <span class="admin-kpi-label">TOTAL CARDS</span>
-          <div class="admin-kpi-value-row">
-            <span class="admin-kpi-value" id="kpi-total">0</span>
+      <!-- ROW 1: 3-Column Animated Bento Analytics Strip -->
+      <section class="admin-analytics-grid" aria-label="Live card analytics">
+        <!-- Card 1: TOTAL CARDS Signature Lavender Spotlight -->
+        <article class="admin-bento-card admin-card-spotlight">
+          <div class="admin-spotlight-top">
+            <span class="admin-spotlight-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="3" />
+                <line x1="2" y1="10" x2="22" y2="10" />
+              </svg>
+            </span>
+            <span class="admin-spotlight-label">TOTAL CARDS</span>
+          </div>
+
+          <div class="admin-spotlight-visual" aria-hidden="true">
+            <div class="admin-nfc-card">
+              <div class="admin-nfc-card__top">
+                <span class="admin-nfc-card__mono">M&amp;N</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round">
+                  <path d="M8.5 16.5a5 5 0 0 1 0-9" />
+                  <path d="M12 19a9 9 0 0 1 0-14" />
+                  <path d="M15.5 21.5a13 13 0 0 1 0-19" />
+                </svg>
+              </div>
+              <div class="admin-nfc-card__chip"></div>
+              <div class="admin-nfc-card__bot">
+                <span class="admin-nfc-card__word">M&amp;N CARD</span>
+                <span class="admin-nfc-card__tag">NFC · QR</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-spotlight-bottom">
+            <span class="admin-spotlight-value" id="kpi-total">0</span>
+            <span class="admin-spotlight-pill" id="kpi-active-pct">0% Active rate</span>
+          </div>
+          <!-- Hidden legacy ID hooks kept cleanly for zero regression -->
+          <span class="sr-only" id="kpi-unclaimed">0</span>
+          <span class="sr-only" id="kpi-active">0</span>
+          <span class="sr-only" id="kpi-suspended">0</span>
+          <span class="sr-only" id="kpi-unclaimed-today" hidden>+0 today</span>
+        </article>
+
+        <!-- Card 2: Weekly Activity Animated Bar Chart -->
+        <article class="admin-bento-card admin-card-bars" aria-labelledby="weekly-activity-heading">
+          <div class="admin-card-head">
+            <h2 id="weekly-activity-heading" class="admin-card-title">Weekly Activity</h2>
+            <div class="admin-range-toggle" role="tablist" aria-label="Activity timeframe">
+              <button type="button" class="admin-range-btn is-active" data-chart-range="week" role="tab"
+                aria-selected="true">Week</button>
+              <button type="button" class="admin-range-btn" data-chart-range="30d" role="tab"
+                aria-selected="false">30D</button>
+            </div>
+          </div>
+
+          <div class="admin-bars-stage">
+            <div id="admin-bars-tooltip" class="admin-bars-tooltip" role="status" aria-live="polite" hidden></div>
+            <div id="admin-bars-grid" class="admin-bars-grid" role="img" aria-label="Card activity bar chart"></div>
+            <p id="admin-bars-empty" class="admin-chart-empty" hidden>No recent activity</p>
           </div>
         </article>
 
-        <article class="admin-kpi-card">
-          <span class="admin-kpi-label">UNCLAIMED</span>
-          <div class="admin-kpi-value-row">
-            <span class="admin-kpi-value is-unclaimed" id="kpi-unclaimed">0</span>
-            <span class="admin-kpi-badge is-warm" id="kpi-unclaimed-today" hidden>+0 today</span>
+        <!-- Card 3: Activation Trend Animated Inline SVG Wave Chart -->
+        <article class="admin-bento-card admin-card-trend" aria-labelledby="activation-trend-heading">
+          <div class="admin-card-head">
+            <div class="admin-card-head__stack">
+              <h2 id="activation-trend-heading" class="admin-card-title">Activation Trend</h2>
+              <p id="admin-trend-subtitle" class="admin-card-sub">0 Active · 0 Unclaimed</p>
+            </div>
+            <span class="admin-trend-badge" id="admin-trend-delta">+0 this mo</span>
           </div>
-        </article>
 
-        <article class="admin-kpi-card">
-          <span class="admin-kpi-label">ACTIVE</span>
-          <div class="admin-kpi-value-row">
-            <span class="admin-kpi-value is-active" id="kpi-active">0</span>
-            <span class="admin-kpi-badge is-emerald" id="kpi-active-pct">0% of total</span>
-          </div>
-        </article>
-
-        <article class="admin-kpi-card">
-          <span class="admin-kpi-label">SUSPENDED</span>
-          <div class="admin-kpi-value-row">
-            <span class="admin-kpi-value is-suspended" id="kpi-suspended">0</span>
+          <div class="admin-trend-stage">
+            <svg id="admin-trend-svg" class="admin-trend-svg" viewBox="0 0 320 130" preserveAspectRatio="none"
+              role="img" aria-label="Cumulative card activation trend">
+              <defs>
+                <linearGradient id="admTrendAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="currentColor" stop-opacity="0.32" />
+                  <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="admTrendBeamGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="currentColor" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <rect id="admin-trend-beam" class="admin-trend-beam" x="260" y="0" width="28" height="130" rx="10"
+                fill="url(#admTrendBeamGrad)" />
+              <path id="admin-trend-area" class="admin-trend-area" d="" fill="url(#admTrendAreaGrad)" />
+              <path id="admin-trend-line" class="admin-trend-line" d="" fill="none" />
+              <circle id="admin-trend-glow" class="admin-trend-glow" cx="0" cy="0" r="10" />
+              <circle id="admin-trend-dot" class="admin-trend-dot" cx="0" cy="0" r="4.5" />
+            </svg>
+            <div id="admin-trend-axis" class="admin-trend-axis" aria-hidden="true"></div>
           </div>
         </article>
       </section>
 
-      <!-- Account Directory Bento Card -->
-      <section class="admin-directory-card" aria-labelledby="directory-heading">
-        <div class="admin-directory-head">
-          <div class="admin-filter-pills" role="tablist" aria-label="Filter cards by status">
-            <button type="button" class="admin-filter-pill is-active" data-status-filter="all" role="tab"
-              aria-selected="true">
-              <span>All</span>
-              <span class="admin-pill-count" id="count-all">0</span>
-            </button>
-            <button type="button" class="admin-filter-pill" data-status-filter="unclaimed" role="tab"
-              aria-selected="false">
-              <span>Unclaimed</span>
-              <span class="admin-pill-count" id="count-unclaimed">0</span>
-            </button>
-            <button type="button" class="admin-filter-pill" data-status-filter="active" role="tab"
-              aria-selected="false">
-              <span>Active</span>
-              <span class="admin-pill-count" id="count-active">0</span>
-            </button>
-            <button type="button" class="admin-filter-pill" data-status-filter="suspended" role="tab"
-              aria-selected="false">
-              <span>Suspended</span>
-              <span class="admin-pill-count" id="count-suspended">0</span>
-            </button>
+      <!-- ROW 2: Asymmetric 2-Column Workspace (Card Slots + Card Breakdown / Activity) -->
+      <div class="admin-workspace-grid">
+        <!-- Left Panel: Upgraded Card Slots Directory -->
+        <section id="admin-directory" class="admin-bento-card admin-directory-card" aria-labelledby="directory-heading">
+          <div class="admin-directory-head">
+            <div class="admin-directory-title-row">
+              <h2 id="directory-heading" class="admin-section-title">Card Slots</h2>
+              <label class="admin-sort-wrap" for="admin-sort-select">
+                <span class="admin-sort-label">Sort:</span>
+                <select id="admin-sort-select" class="admin-sort-select" aria-label="Sort cards">
+                  <option value="newest">Newest</option>
+                  <option value="oldest">Oldest</option>
+                  <option value="slug">Slug A–Z</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="admin-filter-pills" role="tablist" aria-label="Filter cards by status or type">
+              <button type="button" class="admin-filter-pill is-active" data-status-filter="all" role="tab"
+                aria-selected="true">
+                <span>All</span>
+                <span class="admin-pill-count" id="count-all">0</span>
+              </button>
+              <button type="button" class="admin-filter-pill" data-status-filter="unclaimed" role="tab"
+                aria-selected="false">
+                <span>Unclaimed</span>
+                <span class="admin-pill-count" id="count-unclaimed">0</span>
+              </button>
+              <button type="button" class="admin-filter-pill" data-status-filter="active" role="tab"
+                aria-selected="false">
+                <span>Active</span>
+                <span class="admin-pill-count" id="count-active">0</span>
+              </button>
+              <button type="button" class="admin-filter-pill" data-status-filter="suspended" role="tab"
+                aria-selected="false">
+                <span>Suspended</span>
+                <span class="admin-pill-count" id="count-suspended">0</span>
+              </button>
+              <button type="button" class="admin-filter-pill" data-status-filter="business" role="tab"
+                aria-selected="false">
+                <span>Business</span>
+                <span class="admin-pill-count" id="count-business">0</span>
+              </button>
+            </div>
           </div>
 
-          <div class="admin-directory-tools">
-            <h1 id="directory-heading" class="sr-only">Card Slot Directory</h1>
-            <label class="admin-sort-wrap" for="admin-sort-select">
-              <span class="admin-sort-label">Sort:</span>
-              <select id="admin-sort-select" class="admin-sort-select" aria-label="Sort cards">
-                <option value="newest">Newest</option>
-                <option value="oldest">Oldest</option>
-                <option value="slug">Slug</option>
-              </select>
-            </label>
+          <!-- Desktop Table Header & Body -->
+          <div class="admin-table-wrap">
+            <table class="admin-table" aria-label="M&amp;N Card slots directory">
+              <thead>
+                <tr>
+                  <th scope="col">CARD SLOT</th>
+                  <th scope="col">OWNER</th>
+                  <th scope="col">STATUS</th>
+                  <th scope="col">ACTIVITY</th>
+                  <th scope="col" class="col-action">ACTION</th>
+                </tr>
+              </thead>
+              <tbody id="admin-table-body"></tbody>
+            </table>
           </div>
-        </div>
 
-        <!-- Desktop Table Header & Body -->
-        <div class="admin-table-wrap">
-          <table class="admin-table" aria-label="M&amp;N Card slots directory">
-            <thead>
-              <tr>
-                <th scope="col">CARD SLOT</th>
-                <th scope="col">OWNER</th>
-                <th scope="col">STATUS</th>
-                <th scope="col">ACTIVITY</th>
-                <th scope="col" class="col-action">ACTION</th>
-              </tr>
-            </thead>
-            <tbody id="admin-table-body"></tbody>
-          </table>
-        </div>
+          <!-- Mobile Stacked Bento Rows (< 768px) -->
+          <div id="admin-mobile-list" class="admin-mobile-list" aria-live="polite"></div>
 
-        <!-- Mobile Stacked Bento Rows (< 768px) -->
-        <div id="admin-mobile-list" class="admin-mobile-list" aria-live="polite"></div>
-
-        <!-- Loading / Empty State -->
-        <div id="admin-empty-state" class="admin-empty-state" hidden>
-          <p id="admin-empty-title" class="admin-empty-title">No card slots yet</p>
-          <p id="admin-empty-sub" class="admin-empty-sub">Create your first physical NFC/QR card slot to generate a
-            one-time claim code.</p>
-          <button type="button" id="admin-empty-create-btn" class="admin-create-btn">+ Create Card Slot</button>
-        </div>
-
-        <!-- Pagination Footer -->
-        <footer class="admin-pagination" id="admin-pagination">
-          <span id="admin-showing-text" class="admin-showing-text">Showing 0 of 0 cards</span>
-          <div class="admin-page-btns">
-            <button type="button" id="admin-prev-page-btn" class="admin-page-btn" disabled>Previous</button>
-            <button type="button" id="admin-next-page-btn" class="admin-page-btn" disabled>Next</button>
+          <!-- Loading / Empty State -->
+          <div id="admin-empty-state" class="admin-empty-state" hidden>
+            <p id="admin-empty-title" class="admin-empty-title">No card slots yet</p>
+            <p id="admin-empty-sub" class="admin-empty-sub">Create your first physical NFC/QR card slot to generate a
+              one-time claim code.</p>
+            <button type="button" id="admin-empty-create-btn" class="admin-create-btn">+ Create Card Slot</button>
           </div>
-        </footer>
-      </section>
+
+          <!-- Pagination Footer -->
+          <footer class="admin-pagination" id="admin-pagination">
+            <span id="admin-showing-text" class="admin-showing-text">Showing 0 of 0 cards</span>
+            <div class="admin-page-btns">
+              <button type="button" id="admin-prev-page-btn" class="admin-page-btn" disabled>Previous</button>
+              <button type="button" id="admin-next-page-btn" class="admin-page-btn" disabled>Next</button>
+            </div>
+          </footer>
+        </section>
+
+        <!-- Right Column: Animated Donut Breakdown + Compact Recent Activity Log -->
+        <div class="admin-side-stack">
+          <section class="admin-bento-card admin-card-donut" aria-labelledby="donut-heading">
+            <div class="admin-card-head">
+              <h2 id="donut-heading" class="admin-card-title">Card Breakdown</h2>
+              <span class="admin-donut-total" id="donut-total-readout">Total: 0</span>
+            </div>
+
+            <div class="admin-donut-wrap">
+              <svg id="admin-donut-svg" class="admin-donut-svg" viewBox="0 0 180 180" role="img"
+                aria-label="Card status breakdown ring chart">
+                <circle class="admin-donut-track" cx="90" cy="90" r="66" fill="none" stroke-width="18" />
+                <circle id="donut-seg-active" class="admin-donut-seg is-active" cx="90" cy="90" r="66" fill="none"
+                  stroke-width="18" stroke-linecap="round" transform="rotate(-90 90 90)" />
+                <circle id="donut-seg-unclaimed" class="admin-donut-seg is-unclaimed" cx="90" cy="90" r="66"
+                  fill="none" stroke-width="18" stroke-linecap="round" transform="rotate(-90 90 90)" />
+                <circle id="donut-seg-suspended" class="admin-donut-seg is-suspended" cx="90" cy="90" r="66"
+                  fill="none" stroke-width="18" stroke-linecap="round" transform="rotate(-90 90 90)" />
+              </svg>
+              <div class="admin-donut-center">
+                <span id="donut-center-pct" class="admin-donut-pct">0%</span>
+                <span class="admin-donut-sub">Active Rate</span>
+              </div>
+            </div>
+
+            <div class="admin-donut-legend" role="group" aria-label="Filter cards from breakdown">
+              <button type="button" class="admin-legend-item" data-legend-filter="active">
+                <span class="admin-legend-dot is-active" aria-hidden="true"></span>
+                <span class="admin-legend-copy">
+                  <span class="admin-legend-label">Active</span>
+                  <strong class="admin-legend-value" id="legend-active">0</strong>
+                </span>
+              </button>
+
+              <button type="button" class="admin-legend-item" data-legend-filter="unclaimed">
+                <span class="admin-legend-dot is-unclaimed" aria-hidden="true"></span>
+                <span class="admin-legend-copy">
+                  <span class="admin-legend-label">Unclaimed</span>
+                  <strong class="admin-legend-value" id="legend-unclaimed">0</strong>
+                </span>
+              </button>
+
+              <button type="button" class="admin-legend-item" data-legend-filter="suspended">
+                <span class="admin-legend-dot is-suspended" aria-hidden="true"></span>
+                <span class="admin-legend-copy">
+                  <span class="admin-legend-label">Suspended</span>
+                  <strong class="admin-legend-value" id="legend-suspended">0</strong>
+                </span>
+              </button>
+
+              <button type="button" class="admin-legend-item" data-legend-filter="business">
+                <span class="admin-legend-dot is-business" aria-hidden="true"></span>
+                <span class="admin-legend-copy">
+                  <span class="admin-legend-label">Business</span>
+                  <strong class="admin-legend-value" id="legend-business">0</strong>
+                </span>
+              </button>
+            </div>
+          </section>
+
+          <section id="admin-activity-panel" class="admin-bento-card admin-card-activity"
+            aria-labelledby="activity-log-heading">
+            <div class="admin-card-head">
+              <h2 id="activity-log-heading" class="admin-card-title">Recent Activity</h2>
+              <span class="admin-activity-count" id="admin-activity-count">0 events</span>
+            </div>
+            <div id="admin-activity-feed" class="admin-activity-feed"></div>
+          </section>
+        </div>
+      </div>
     </main>
   </div>
 
-  <!-- Row Action Context Menu (Positioned near clicked "..." trigger) -->
+  <!-- Fullscreen Mobile Navigation Drawer (< 1024px) -->
+  <div id="admin-mobile-drawer" class="admin-mobile-drawer" role="dialog" aria-modal="true"
+    aria-label="Admin navigation drawer" hidden>
+    <div class="admin-mobile-drawer__top">
+      <button type="button" id="admin-drawer-close" class="admin-icon-btn is-drawer" aria-label="Close navigation menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+      <button type="button" id="admin-signout-btn-mobile" class="admin-ghost-btn">Sign Out</button>
+    </div>
+
+    <div class="admin-mobile-drawer__brand">
+      <span class="mn-emblem-badge admin-drawer-emblem" aria-hidden="true">M&amp;N</span>
+      <span class="admin-brand__word">M&amp;N CARD</span>
+      <span class="admin-role-pill">Admin</span>
+    </div>
+
+    <nav class="admin-mobile-drawer__nav" aria-label="Mobile dashboard sections">
+      <button type="button" class="admin-drawer-link is-active" data-nav-target="overview">Overview</button>
+      <button type="button" class="admin-drawer-link" data-nav-target="slots">Card Slots</button>
+      <button type="button" class="admin-drawer-link" data-nav-target="unclaimed">Unclaimed</button>
+      <button type="button" class="admin-drawer-link" data-nav-target="business">Business</button>
+      <button type="button" class="admin-drawer-link" data-nav-target="activity">Activity Log</button>
+    </nav>
+  </div>
+
+  <!-- Row Action Context Menu (Positioned near clicked "⋯" trigger) -->
   <div id="row-action-menu" class="admin-context-menu" role="menu" hidden></div>
 
   <!-- Screen B: Create Card Slots & One-Time Codes Modal -->
@@ -258,6 +572,16 @@
         <div class="form-field">
           <label for="batch-qty-input" class="form-label">Quantity</label>
           <input type="number" id="batch-qty-input" class="form-input mn-input mn-mono" value="3" min="1" max="50">
+        </div>
+      </div>
+
+      <div class="form-field">
+        <span class="form-label">Starter Card Type</span>
+        <div class="admin-segmented" role="radiogroup" aria-label="Starter card type">
+          <button type="button" id="type-personal-btn" class="admin-seg-btn is-active" role="radio"
+            aria-checked="true" data-card-type="personal">Personal</button>
+          <button type="button" id="type-business-btn" class="admin-seg-btn" role="radio"
+            aria-checked="false" data-card-type="business">Business</button>
         </div>
       </div>
 

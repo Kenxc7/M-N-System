@@ -1,22 +1,35 @@
 /**
- * M&N Card — Admin Directory & Batch Claim Code Generator
- * Uses strict textContent / createElement DOM construction (zero raw innerHTML for data).
+ * M&N Card — Executive Bento Admin Dashboard (v2.43)
+ * Real-data animated inline SVG analytics (Spotlight count-up, Weekly Activity
+ * bars, Activation Trend wave, Card Breakdown donut, Recent Activity log),
+ * left sidebar + fullscreen mobile drawer, and full Method 2 card lifecycle.
+ * Strict textContent / createElement DOM construction (zero raw innerHTML).
  */
 (() => {
   'use strict';
 
-  const THEMES = ['pastel-aura', 'midnight-velvet', 'matcha-cream', 'rose-quartz'];
+  const THEMES = ['midnight-velvet', 'pastel-aura', 'matcha-cream', 'rose-quartz'];
   const THEME_LABELS = {
-    'pastel-aura': 'Pastel Aura',
     'midnight-velvet': 'Midnight Velvet',
+    'pastel-aura': 'Pastel Aura',
     'matcha-cream': 'Matcha Cream',
     'rose-quartz': 'Rose Quartz',
   };
+  const THEME_SHORT = {
+    'midnight-velvet': 'Dark',
+    'pastel-aura': 'Pastel',
+    'matcha-cream': 'Matcha',
+    'rose-quartz': 'Rose',
+  };
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const DONUT_RADIUS = 66;
+  const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
+  const REDUCED_MOTION = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const state = {
+    allItems: [],
     items: [],
-    kpis: { total: 0, unclaimed: 0, active: 0, suspended: 0, unclaimedToday: 0 },
+    kpis: { total: 0, unclaimed: 0, active: 0, suspended: 0, unclaimedToday: 0, business: 0 },
     filter: 'all',
     search: '',
     sort: 'newest',
@@ -25,13 +38,21 @@
     total: 0,
     totalPages: 1,
     slotMode: 'single',
+    starterCardType: 'personal',
+    chartRange: 'week',
     lastCodes: [],
     configured: false,
     pendingConfirm: null,
+    supportsProfileType: true,
+    activeNav: 'overview',
+    countUpRanOnce: false,
   };
 
   let toastTimer = null;
   let searchTimer = null;
+  let barTooltipTimer = null;
+  let totalRafId = null;
+  let donutRafId = null;
 
   const showToast = (msg) => {
     const el = document.getElementById('toast');
@@ -96,6 +117,11 @@
     }).format(d);
   };
 
+  const formatShortDate = (d) => new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+  }).format(d);
+
   const deriveInitials = (name) => {
     const cleaned = String(name || '').replace(/[^\p{L}\p{N}\s]+/gu, ' ').trim();
     if (!cleaned) return 'MN';
@@ -115,10 +141,59 @@
     return str;
   };
 
+  const animateNumber = (el, targetVal, suffix = '', duration = 650, rafSlot = 'total') => {
+    if (!el) return;
+    if (rafSlot === 'total' && totalRafId) window.cancelAnimationFrame(totalRafId);
+    if (rafSlot === 'donut' && donutRafId) window.cancelAnimationFrame(donutRafId);
+
+    const end = Math.max(0, Number(targetVal) || 0);
+    if (REDUCED_MOTION() || end === 0) {
+      el.textContent = `${end}${suffix}`;
+      return;
+    }
+
+    const startTime = performance.now();
+    const tick = (now) => {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = `${Math.round(end * eased)}${suffix}`;
+      if (t < 1) {
+        const id = window.requestAnimationFrame(tick);
+        if (rafSlot === 'total') totalRafId = id;
+        else donutRafId = id;
+      } else {
+        el.textContent = `${end}${suffix}`;
+      }
+    };
+    const id = window.requestAnimationFrame(tick);
+    if (rafSlot === 'total') totalRafId = id;
+    else donutRafId = id;
+  };
+
+  /* Smooth Catmull-Rom-like cubic Bezier path for inline SVG spline */
+  const buildSmoothSplinePath = (pts) => {
+    if (pts.length === 0) return '';
+    if (pts.length === 1) return `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i += 1) {
+      const p0 = pts[i === 0 ? i : i - 1];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
+      const cp1x = p1.x + (p2.x - p0.x) / 6;
+      const cp1y = Math.max(10, Math.min(118, p1.y + (p2.y - p0.y) / 6));
+      const cp2x = p2.x - (p3.x - p1.x) / 6;
+      const cp2y = Math.max(10, Math.min(118, p2.y - (p3.y - p1.y) / 6));
+      d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+    }
+    return d;
+  };
+
   document.addEventListener('DOMContentLoaded', async () => {
     const auth = window.AppAuth;
     const setupBanner = document.getElementById('admin-setup-banner');
     const errorBanner = document.getElementById('admin-error-banner');
+    const viewHeading = document.getElementById('admin-view-heading');
     const tableBody = document.getElementById('admin-table-body');
     const mobileList = document.getElementById('admin-mobile-list');
     const emptyState = document.getElementById('admin-empty-state');
@@ -129,8 +204,17 @@
     const prevBtn = document.getElementById('admin-prev-page-btn');
     const nextBtn = document.getElementById('admin-next-page-btn');
     const searchInput = document.getElementById('admin-search-input');
+    const mobileSearchInput = document.getElementById('admin-mobile-search-input');
+    const mobileSearchBar = document.getElementById('admin-mobile-search-bar');
+    const mobileSearchToggle = document.getElementById('admin-mobile-search-toggle');
     const sortSelect = document.getElementById('admin-sort-select');
     const contextMenu = document.getElementById('row-action-menu');
+    const themeLabelEl = document.getElementById('admin-theme-label');
+
+    // Mobile drawer
+    const drawer = document.getElementById('admin-mobile-drawer');
+    const menuToggleBtn = document.getElementById('admin-menu-toggle');
+    const drawerCloseBtn = document.getElementById('admin-drawer-close');
 
     // Slot Modal Elements
     const slotBackdrop = document.getElementById('slot-modal-backdrop');
@@ -141,6 +225,8 @@
     const codesResultList = document.getElementById('codes-result-list');
     const modeSingleBtn = document.getElementById('mode-single-btn');
     const modeBatchBtn = document.getElementById('mode-batch-btn');
+    const typePersonalBtn = document.getElementById('type-personal-btn');
+    const typeBusinessBtn = document.getElementById('type-business-btn');
     const singleFields = document.getElementById('single-fields');
     const batchFields = document.getElementById('batch-fields');
     const slugInput = document.getElementById('slot-slug-input');
@@ -167,9 +253,15 @@
     const confirmForm = document.getElementById('confirm-action-form');
     const printSheet = document.getElementById('print-slips-sheet');
 
-    // Theme Cycle
-    document.getElementById('admin-theme-btn')?.addEventListener('click', () => {
-      const cur = document.documentElement.dataset.theme || 'pastel-aura';
+    // Sync Theme Label
+    const syncThemeLabel = () => {
+      const cur = document.documentElement.dataset.theme || 'midnight-velvet';
+      if (themeLabelEl) themeLabelEl.textContent = THEME_SHORT[cur] || 'Dark';
+    };
+    syncThemeLabel();
+
+    const cycleTheme = () => {
+      const cur = document.documentElement.dataset.theme || 'midnight-velvet';
       const next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
       document.documentElement.dataset.theme = next;
       try {
@@ -177,15 +269,50 @@
       } catch {
         // Ignore
       }
+      syncThemeLabel();
       showToast(`Theme: ${THEME_LABELS[next]}`);
-    });
+    };
+    document.getElementById('admin-theme-btn')?.addEventListener('click', cycleTheme);
+    document.getElementById('admin-theme-btn-mobile')?.addEventListener('click', cycleTheme);
 
-    // Sign Out
-    document.getElementById('admin-signout-btn')?.addEventListener('click', async () => {
+    const handleSignOut = async () => {
       if (auth?.isConfigured()) {
         await auth.signOut();
       }
       window.location.href = 'login.html';
+    };
+    document.getElementById('admin-signout-btn')?.addEventListener('click', handleSignOut);
+    document.getElementById('admin-signout-btn-mobile')?.addEventListener('click', handleSignOut);
+
+    // Mobile Drawer
+    const closeDrawer = () => {
+      if (!drawer || drawer.hidden) return;
+      drawer.hidden = true;
+      document.body.classList.remove('has-drawer-open');
+      menuToggleBtn?.setAttribute('aria-expanded', 'false');
+    };
+
+    const openDrawer = () => {
+      if (!drawer) return;
+      drawer.hidden = false;
+      document.body.classList.add('has-drawer-open');
+      menuToggleBtn?.setAttribute('aria-expanded', 'true');
+      drawerCloseBtn?.focus();
+    };
+
+    menuToggleBtn?.addEventListener('click', () => {
+      if (drawer?.hidden) openDrawer();
+      else closeDrawer();
+    });
+    drawerCloseBtn?.addEventListener('click', closeDrawer);
+
+    // Mobile Search Bar
+    mobileSearchToggle?.addEventListener('click', () => {
+      if (!mobileSearchBar) return;
+      const open = mobileSearchBar.hidden;
+      mobileSearchBar.hidden = !open;
+      mobileSearchToggle.setAttribute('aria-expanded', String(open));
+      if (open) mobileSearchInput?.focus();
     });
 
     const closeContextMenu = () => {
@@ -207,9 +334,407 @@
       errorBanner.hidden = !msg;
     };
 
-    const renderKpis = () => {
-      const { total, unclaimed, active, suspended, unclaimedToday } = state.kpis;
-      document.getElementById('kpi-total').textContent = String(total);
+    const syncFilterButtons = () => {
+      document.querySelectorAll('[data-status-filter]').forEach((btn) => {
+        const active = btn.dataset.statusFilter === state.filter;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      document.querySelectorAll('[data-legend-filter]').forEach((btn) => {
+        btn.classList.toggle('is-selected', btn.dataset.legendFilter === state.filter);
+      });
+    };
+
+    const syncNavActive = (target) => {
+      state.activeNav = target;
+      document.querySelectorAll('[data-nav-target]').forEach((btn) => {
+        const active = btn.dataset.navTarget === target;
+        btn.classList.toggle('is-active', active);
+        if (btn.classList.contains('admin-nav__item')) {
+          if (active) btn.setAttribute('aria-current', 'page');
+          else btn.removeAttribute('aria-current');
+        }
+      });
+      if (viewHeading) {
+        const titles = {
+          overview: 'Overview',
+          slots: 'Card Slots',
+          unclaimed: 'Unclaimed',
+          business: 'Business',
+          activity: 'Activity Log',
+        };
+        viewHeading.textContent = titles[target] || 'Overview';
+      }
+    };
+
+    const applyFilter = (nextFilter, { scrollToDir = false, navKey = null } = {}) => {
+      state.filter = nextFilter;
+      state.page = 1;
+      syncFilterButtons();
+      if (navKey) syncNavActive(navKey);
+      renderVisiblePage();
+      if (scrollToDir) {
+        document.getElementById('admin-directory')?.scrollIntoView({
+          behavior: REDUCED_MOTION() ? 'auto' : 'smooth',
+          block: 'start',
+        });
+      }
+    };
+
+    // Sidebar + Drawer nav clicks
+    document.querySelectorAll('[data-nav-target]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.navTarget || 'overview';
+        closeDrawer();
+        if (target === 'overview') {
+          syncNavActive('overview');
+          applyFilter('all');
+          window.scrollTo({ top: 0, behavior: REDUCED_MOTION() ? 'auto' : 'smooth' });
+        } else if (target === 'slots') {
+          applyFilter('all', { scrollToDir: true, navKey: 'slots' });
+        } else if (target === 'unclaimed') {
+          applyFilter('unclaimed', { scrollToDir: true, navKey: 'unclaimed' });
+        } else if (target === 'business') {
+          applyFilter('business', { scrollToDir: true, navKey: 'business' });
+        } else if (target === 'activity') {
+          syncNavActive('activity');
+          const panel = document.getElementById('admin-activity-panel');
+          panel?.scrollIntoView({ behavior: REDUCED_MOTION() ? 'auto' : 'smooth', block: 'center' });
+          if (panel) {
+            panel.classList.add('is-highlighted');
+            window.setTimeout(() => panel.classList.remove('is-highlighted'), 1400);
+          }
+        }
+      });
+    });
+
+    /* ----------------------------------------------------------------------
+       Analytics Rendering (Spotlight, Weekly Activity Bars, Trend Wave,
+       Card Breakdown Donut & Recent Activity Log)
+       ---------------------------------------------------------------------- */
+    const renderBarsChart = () => {
+      const grid = document.getElementById('admin-bars-grid');
+      const tooltip = document.getElementById('admin-bars-tooltip');
+      const emptyEl = document.getElementById('admin-bars-empty');
+      if (!grid) return;
+
+      const now = new Date();
+      now.setHours(23, 59, 59, 999);
+      const dayLabels = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const buckets = [];
+
+      if (state.chartRange === '30d') {
+        const spanMs = (30 * 24 * 60 * 60 * 1000) / 7;
+        for (let i = 6; i >= 0; i -= 1) {
+          const endMs = now.getTime() - i * spanMs;
+          const startMs = endMs - spanMs;
+          const endDate = new Date(endMs);
+          buckets.push({
+            label: `${endDate.getMonth() + 1}/${endDate.getDate()}`,
+            fullLabel: `Ends ${formatShortDate(endDate)}`,
+            startMs,
+            endMs,
+            count: 0,
+          });
+        }
+      } else {
+        for (let i = 6; i >= 0; i -= 1) {
+          const d = new Date(now);
+          d.setDate(now.getDate() - i);
+          const start = new Date(d);
+          start.setHours(0, 0, 0, 0);
+          const end = new Date(d);
+          end.setHours(23, 59, 59, 999);
+          buckets.push({
+            label: dayLabels[d.getDay()],
+            fullLabel: `${dayNames[d.getDay()]} ${formatShortDate(d)}`,
+            startMs: start.getTime(),
+            endMs: end.getTime(),
+            count: 0,
+          });
+        }
+      }
+
+      state.allItems.forEach((item) => {
+        const ts = new Date(item.claimedAt || item.createdAt).getTime();
+        if (Number.isNaN(ts)) return;
+        const hit = buckets.find((b) => ts >= b.startMs && ts <= b.endMs);
+        if (hit) hit.count += 1;
+      });
+
+      const maxCount = Math.max(0, ...buckets.map((b) => b.count));
+      const hasActivity = maxCount > 0;
+      const peakIdx = hasActivity ? buckets.findIndex((b) => b.count === maxCount) : -1;
+
+      if (emptyEl) emptyEl.hidden = hasActivity;
+      if (tooltip) tooltip.hidden = true;
+      grid.textContent = '';
+
+      const showTip = (bucket) => {
+        if (!tooltip) return;
+        tooltip.textContent = `${bucket.fullLabel} · ${bucket.count} ${bucket.count === 1 ? 'card' : 'cards'}`;
+        tooltip.hidden = false;
+        window.clearTimeout(barTooltipTimer);
+        barTooltipTimer = window.setTimeout(() => { tooltip.hidden = true; }, 2400);
+      };
+
+      buckets.forEach((bucket, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'admin-bar-col';
+        if (idx === peakIdx) btn.classList.add('is-peak');
+        btn.setAttribute('aria-label', `${bucket.fullLabel}: ${bucket.count} cards`);
+
+        const pct = hasActivity ? Math.max(12, Math.round((bucket.count / maxCount) * 86)) : 12;
+        btn.style.setProperty('--bar-h', `${pct}%`);
+        btn.style.setProperty('--bar-delay', `${idx * 55}ms`);
+
+        const track = document.createElement('span');
+        track.className = 'admin-bar-track';
+
+        if (idx === peakIdx) {
+          const pill = document.createElement('span');
+          pill.className = 'admin-bar-peak-pill';
+          pill.textContent = `Peak: ${bucket.count}`;
+          track.appendChild(pill);
+        }
+
+        const fill = document.createElement('span');
+        fill.className = 'admin-bar-fill';
+        track.appendChild(fill);
+
+        const lbl = document.createElement('span');
+        lbl.className = 'admin-bar-label';
+        lbl.textContent = bucket.label;
+
+        btn.append(track, lbl);
+        btn.addEventListener('mouseenter', () => showTip(bucket));
+        btn.addEventListener('focus', () => showTip(bucket));
+        btn.addEventListener('click', () => showTip(bucket));
+        grid.appendChild(btn);
+
+        if (REDUCED_MOTION()) {
+          btn.classList.add('is-ready');
+        } else {
+          window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => btn.classList.add('is-ready'));
+          });
+        }
+      });
+    };
+
+    const renderTrendChart = () => {
+      const subEl = document.getElementById('admin-trend-subtitle');
+      const deltaEl = document.getElementById('admin-trend-delta');
+      const lineEl = document.getElementById('admin-trend-line');
+      const areaEl = document.getElementById('admin-trend-area');
+      const beamEl = document.getElementById('admin-trend-beam');
+      const glowEl = document.getElementById('admin-trend-glow');
+      const dotEl = document.getElementById('admin-trend-dot');
+      const axisEl = document.getElementById('admin-trend-axis');
+      if (!lineEl || !areaEl || !axisEl) return;
+
+      if (subEl) subEl.textContent = `${state.kpis.active} Active · ${state.kpis.unclaimed} Unclaimed`;
+
+      const now = new Date();
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+      const createdThisMonth = state.allItems.filter((item) => {
+        const ts = new Date(item.claimedAt || item.createdAt).getTime();
+        return !Number.isNaN(ts) && ts >= monthStart;
+      }).length;
+      if (deltaEl) deltaEl.textContent = `+${createdThisMonth} this mo`;
+
+      // Build 6 chronological cumulative points across the last 6 months (or active span)
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const points = [];
+      for (let i = 5; i >= 0; i -= 1) {
+        const end = new Date(now.getFullYear(), now.getMonth() - i + 1, 0, 23, 59, 59, 999);
+        const count = state.allItems.filter((item) => {
+          const ts = new Date(item.createdAt || item.claimedAt).getTime();
+          return !Number.isNaN(ts) && ts <= end.getTime();
+        }).length;
+        points.push({ label: monthNames[end.getMonth()], value: count });
+      }
+
+      const maxVal = Math.max(1, ...points.map((p) => p.value));
+      const allSame = points.every((p) => p.value === points[0].value);
+      const w = 320;
+      const coords = points.map((p, idx) => {
+        const x = (idx / Math.max(1, points.length - 1)) * (w - 20) + 10;
+        const norm = allSame ? (0.35 + idx * 0.08) : (p.value / maxVal);
+        const y = 112 - norm * 88;
+        return { x, y };
+      });
+
+      const linePath = buildSmoothSplinePath(coords);
+      const last = coords[coords.length - 1];
+      const first = coords[0];
+      const areaPath = `${linePath} L ${last.x.toFixed(1)} 130 L ${first.x.toFixed(1)} 130 Z`;
+
+      lineEl.classList.remove('is-animated');
+      areaEl.classList.remove('is-visible');
+      lineEl.setAttribute('d', linePath);
+      areaEl.setAttribute('d', areaPath);
+
+      if (beamEl) beamEl.setAttribute('x', String(Math.max(0, last.x - 14)));
+      if (glowEl) {
+        glowEl.setAttribute('cx', last.x.toFixed(1));
+        glowEl.setAttribute('cy', last.y.toFixed(1));
+      }
+      if (dotEl) {
+        dotEl.setAttribute('cx', last.x.toFixed(1));
+        dotEl.setAttribute('cy', last.y.toFixed(1));
+      }
+
+      axisEl.textContent = '';
+      points.forEach((p) => {
+        const span = document.createElement('span');
+        span.textContent = p.label;
+        axisEl.appendChild(span);
+      });
+
+      if (REDUCED_MOTION()) {
+        lineEl.style.strokeDasharray = '';
+        lineEl.style.strokeDashoffset = '';
+        areaEl.classList.add('is-visible');
+      } else {
+        try {
+          const len = lineEl.getTotalLength();
+          lineEl.style.strokeDasharray = `${len}`;
+          lineEl.style.strokeDashoffset = `${len}`;
+          void lineEl.getBoundingClientRect();
+          lineEl.classList.add('is-animated');
+          window.requestAnimationFrame(() => {
+            lineEl.style.strokeDashoffset = '0';
+            areaEl.classList.add('is-visible');
+          });
+        } catch {
+          areaEl.classList.add('is-visible');
+        }
+      }
+    };
+
+    const renderDonutChart = () => {
+      const { total, active, unclaimed, suspended, business } = state.kpis;
+      const pct = total > 0 ? Math.round((active / total) * 100) : 0;
+
+      const totalReadout = document.getElementById('donut-total-readout');
+      if (totalReadout) totalReadout.textContent = `Total: ${total}`;
+
+      if (!state.countUpRanOnce) {
+        animateNumber(document.getElementById('donut-center-pct'), pct, '%', 700, 'donut');
+      } else {
+        const pctEl = document.getElementById('donut-center-pct');
+        if (pctEl) pctEl.textContent = `${pct}%`;
+      }
+
+      document.getElementById('legend-active').textContent = String(active);
+      document.getElementById('legend-unclaimed').textContent = String(unclaimed);
+      document.getElementById('legend-suspended').textContent = String(suspended);
+      document.getElementById('legend-business').textContent = String(business);
+
+      const segActive = document.getElementById('donut-seg-active');
+      const segUnclaimed = document.getElementById('donut-seg-unclaimed');
+      const segSuspended = document.getElementById('donut-seg-suspended');
+      const segments = [
+        { el: segActive, val: active },
+        { el: segUnclaimed, val: unclaimed },
+        { el: segSuspended, val: suspended },
+      ];
+
+      let offset = 0;
+      const gap = total > 0 && segments.filter((s) => s.val > 0).length > 1 ? 6 : 0;
+      segments.forEach(({ el, val }) => {
+        if (!el) return;
+        const frac = total > 0 ? val / total : 0;
+        const len = Math.max(0, frac * DONUT_CIRCUMFERENCE - (val > 0 ? gap : 0));
+        el.style.strokeDasharray = `${len.toFixed(2)} ${DONUT_CIRCUMFERENCE.toFixed(2)}`;
+        const finalOffset = -offset;
+        offset += frac * DONUT_CIRCUMFERENCE;
+
+        if (REDUCED_MOTION() || val === 0) {
+          el.style.strokeDashoffset = `${finalOffset.toFixed(2)}`;
+        } else {
+          el.style.strokeDashoffset = `${DONUT_CIRCUMFERENCE.toFixed(2)}`;
+          window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => {
+              el.style.strokeDashoffset = `${finalOffset.toFixed(2)}`;
+            });
+          });
+        }
+      });
+    };
+
+    const renderActivityFeed = () => {
+      const feed = document.getElementById('admin-activity-feed');
+      const countEl = document.getElementById('admin-activity-count');
+      if (!feed) return;
+      feed.textContent = '';
+
+      const events = state.allItems
+        .map((item) => {
+          const isClaimed = Boolean(item.claimedAt);
+          return {
+            slug: item.slug,
+            status: item.status,
+            title: isClaimed
+              ? `${item.slug} claimed${item.displayName ? ` by ${item.displayName}` : ''}`
+              : `${item.slug} slot created`,
+            iso: isClaimed ? item.claimedAt : item.createdAt,
+            ms: new Date(isClaimed ? item.claimedAt : item.createdAt).getTime() || 0,
+          };
+        })
+        .sort((a, b) => b.ms - a.ms)
+        .slice(0, 6);
+
+      if (countEl) countEl.textContent = `${events.length} ${events.length === 1 ? 'event' : 'events'}`;
+
+      if (events.length === 0) {
+        const p = document.createElement('p');
+        p.className = 'admin-feed-empty';
+        p.textContent = 'No card activity recorded yet.';
+        feed.appendChild(p);
+        return;
+      }
+
+      events.forEach((ev) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'admin-feed-row';
+
+        const dot = document.createElement('span');
+        dot.className = `admin-feed-dot is-${ev.status}`;
+        dot.setAttribute('aria-hidden', 'true');
+
+        const copy = document.createElement('span');
+        copy.className = 'admin-feed-copy';
+        const title = document.createElement('span');
+        title.className = 'admin-feed-title';
+        title.textContent = ev.title;
+        const date = document.createElement('span');
+        date.className = 'admin-feed-date';
+        date.textContent = formatDate(ev.iso);
+        copy.append(title, date);
+
+        btn.append(dot, copy);
+        btn.addEventListener('click', () => {
+          if (searchInput) searchInput.value = ev.slug;
+          if (mobileSearchInput) mobileSearchInput.value = ev.slug;
+          state.search = ev.slug;
+          applyFilter('all', { scrollToDir: true, navKey: 'slots' });
+        });
+        feed.appendChild(btn);
+      });
+    };
+
+    const renderKpisAndAnalytics = () => {
+      const { total, unclaimed, active, suspended, unclaimedToday, business } = state.kpis;
+      if (!state.countUpRanOnce) {
+        animateNumber(document.getElementById('kpi-total'), total, '', 650, 'total');
+      } else {
+        document.getElementById('kpi-total').textContent = String(total);
+      }
       document.getElementById('kpi-unclaimed').textContent = String(unclaimed);
       document.getElementById('kpi-active').textContent = String(active);
       document.getElementById('kpi-suspended').textContent = String(suspended);
@@ -222,14 +747,31 @@
 
       const pct = total > 0 ? Math.round((active / total) * 100) : 0;
       const pctBadge = document.getElementById('kpi-active-pct');
-      if (pctBadge) pctBadge.textContent = `${pct}% of total`;
+      if (pctBadge) pctBadge.textContent = `${pct}% Active rate`;
 
       document.getElementById('count-all').textContent = String(total);
       document.getElementById('count-unclaimed').textContent = String(unclaimed);
       document.getElementById('count-active').textContent = String(active);
       document.getElementById('count-suspended').textContent = String(suspended);
+      document.getElementById('count-business').textContent = String(business);
+
+      const navAll = document.getElementById('nav-count-all');
+      const navUnc = document.getElementById('nav-count-unclaimed');
+      const navBiz = document.getElementById('nav-count-business');
+      if (navAll) navAll.textContent = String(total);
+      if (navUnc) navUnc.textContent = String(unclaimed);
+      if (navBiz) navBiz.textContent = String(business);
+
+      renderBarsChart();
+      renderTrendChart();
+      renderDonutChart();
+      renderActivityFeed();
+      state.countUpRanOnce = true;
     };
 
+    /* ----------------------------------------------------------------------
+       Slot Creation & Confirmation Modals
+       ---------------------------------------------------------------------- */
     const updateUrlPreview = () => {
       if (!urlPreview) return;
       if (state.slotMode === 'single') {
@@ -259,6 +801,15 @@
       if (singleFields) singleFields.hidden = isBatch;
       if (batchFields) batchFields.hidden = !isBatch;
       updateUrlPreview();
+    };
+
+    const setStarterCardType = (type) => {
+      state.starterCardType = type === 'business' ? 'business' : 'personal';
+      const isBiz = state.starterCardType === 'business';
+      typePersonalBtn?.classList.toggle('is-active', !isBiz);
+      typePersonalBtn?.setAttribute('aria-checked', String(!isBiz));
+      typeBusinessBtn?.classList.toggle('is-active', isBiz);
+      typeBusinessBtn?.setAttribute('aria-checked', String(isBiz));
     };
 
     const openSlotModal = (mode = 'create') => {
@@ -327,9 +878,7 @@
           }
         });
 
-        row.appendChild(slugEl);
-        row.appendChild(codeEl);
-        row.appendChild(copyBtn);
+        row.append(slugEl, codeEl, copyBtn);
         codesResultList.appendChild(row);
       });
 
@@ -392,7 +941,60 @@
     document.getElementById('confirm-cancel-btn')?.addEventListener('click', closeConfirmModal);
     confirmBackdrop?.addEventListener('click', closeConfirmModal);
 
-    // Build Row Context Menu
+    /* ----------------------------------------------------------------------
+       Direct RLS helper for profile_type (zero Edge Function modifications)
+       ---------------------------------------------------------------------- */
+    const hydrateProfileTypes = async (items) => {
+      const client = auth?.getClient?.();
+      if (!client || !items.length || !state.supportsProfileType) {
+        return items.map((i) => ({ ...i, profileType: i.profileType || 'personal' }));
+      }
+      try {
+        const { data, error } = await client.from('profiles').select('id, profile_type');
+        if (error) {
+          if (/profile_type/i.test(error.message || '')) {
+            state.supportsProfileType = false;
+          }
+          return items.map((i) => ({ ...i, profileType: 'personal' }));
+        }
+        const map = new Map();
+        (data || []).forEach((r) => map.set(r.id, r.profile_type === 'business' ? 'business' : 'personal'));
+        return items.map((i) => ({ ...i, profileType: map.get(i.id) || 'personal' }));
+      } catch {
+        return items.map((i) => ({ ...i, profileType: 'personal' }));
+      }
+    };
+
+    const setCardProfileType = async (item, nextType) => {
+      const client = auth?.getClient?.();
+      if (!client) {
+        showError('Supabase client unavailable.');
+        return;
+      }
+      const { error } = await client
+        .from('profiles')
+        .update({ profile_type: nextType })
+        .eq('id', item.id);
+      if (error) {
+        showError(error.message || 'Could not switch profile mode. Run migration 002_business_mode.sql first.');
+        return;
+      }
+      showError('');
+      showToast(`Switched ${item.slug} to ${nextType === 'business' ? 'Business' : 'Personal'} Mode.`);
+      await loadCards();
+    };
+
+    const runAction = async (payload, successMsg) => {
+      const res = await auth.invokeFunction('admin-card-actions', payload, { requireAuth: true });
+      if (!res.ok) {
+        showError(res.error || 'Action failed.');
+        return;
+      }
+      showError('');
+      if (successMsg) showToast(successMsg);
+      await loadCards();
+    };
+
     const openRowMenu = (anchorBtn, item) => {
       if (!contextMenu) return;
       contextMenu.textContent = '';
@@ -409,6 +1011,14 @@
         });
         contextMenu.appendChild(b);
       };
+
+      if (state.supportsProfileType) {
+        const isBiz = item.profileType === 'business';
+        addMenuItem(
+          isBiz ? 'Switch to Personal' : 'Switch to Business',
+          () => setCardProfileType(item, isBiz ? 'personal' : 'business'),
+        );
+      }
 
       if (item.status === 'active') {
         addMenuItem('Suspend Card', () => runAction({ action: 'set_status', profileId: item.id, status: 'suspended' }, 'Card suspended.'));
@@ -501,22 +1111,19 @@
       contextMenu.style.top = `${Math.max(12, top)}px`;
     };
 
-    const runAction = async (payload, successMsg) => {
-      const res = await auth.invokeFunction('admin-card-actions', payload, { requireAuth: true });
-      if (!res.ok) {
-        showError(res.error || 'Action failed.');
-        return;
-      }
-      showError('');
-      if (successMsg) showToast(successMsg);
-      await loadCards();
-    };
-
     const buildStatusPill = (status) => {
       const pill = document.createElement('span');
       pill.className = `admin-status-pill is-${status}`;
       pill.textContent = status === 'active' ? 'Active' : status === 'suspended' ? 'Suspended' : 'Unclaimed';
       return pill;
+    };
+
+    const buildTypeChip = (profileType) => {
+      const chip = document.createElement('span');
+      const isBiz = profileType === 'business';
+      chip.className = isBiz ? 'admin-type-chip is-business' : 'admin-type-chip';
+      chip.textContent = isBiz ? 'Business' : 'Personal';
+      return chip;
     };
 
     const buildOwnerNode = (item) => {
@@ -556,8 +1163,7 @@
         meta.appendChild(email);
       }
 
-      wrap.appendChild(initials);
-      wrap.appendChild(meta);
+      wrap.append(initials, meta);
       return wrap;
     };
 
@@ -624,8 +1230,40 @@
       return wrap;
     };
 
-    const renderDirectory = () => {
-      renderKpis();
+    const getFilteredSortedItems = () => {
+      let filtered = [...state.allItems];
+      if (state.filter === 'business') {
+        filtered = filtered.filter((c) => c.profileType === 'business');
+      } else if (state.filter !== 'all') {
+        filtered = filtered.filter((c) => c.status === state.filter);
+      }
+
+      const q = state.search.trim().toLowerCase();
+      if (q) {
+        filtered = filtered.filter((c) => {
+          const hay = `${c.slug} ${c.displayName || ''} ${c.handle || ''} ${c.ownerEmail || ''} ${c.profileType || ''}`.toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      if (state.sort === 'oldest') {
+        filtered.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+      } else if (state.sort === 'slug') {
+        filtered.sort((a, b) => a.slug.localeCompare(b.slug));
+      } else {
+        filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      }
+      return filtered;
+    };
+
+    const renderVisiblePage = () => {
+      const filtered = getFilteredSortedItems();
+      state.total = filtered.length;
+      state.totalPages = Math.max(1, Math.ceil(state.total / state.pageSize));
+      state.page = Math.min(Math.max(1, state.page), state.totalPages);
+      const start = (state.page - 1) * state.pageSize;
+      state.items = filtered.slice(start, start + state.pageSize);
+
       if (tableBody) tableBody.textContent = '';
       if (mobileList) mobileList.textContent = '';
 
@@ -637,7 +1275,7 @@
         if (emptyTitle) emptyTitle.textContent = state.configured ? 'No matching card slots' : 'Ready when Supabase connects';
         if (emptySub) {
           emptySub.textContent = state.configured
-            ? 'Try a different filter/search, or create a new NFC/QR card slot.'
+            ? 'Try a different filter or search, or create a new NFC/QR card slot.'
             : 'Update js/config.js with your Supabase URL and anon key to load live inventory.';
         }
         return;
@@ -648,7 +1286,6 @@
           ? `Claimed ${formatDate(item.claimedAt)}`
           : `Created ${formatDate(item.createdAt)}`;
 
-        // Desktop table row
         if (tableBody) {
           const tr = document.createElement('tr');
 
@@ -668,8 +1305,7 @@
             ['path', { d: 'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71' }],
             ['path', { d: 'M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71' }],
           ], 14));
-          slotWrap.appendChild(code);
-          slotWrap.appendChild(linkIcon);
+          slotWrap.append(code, linkIcon, buildTypeChip(item.profileType));
           tdSlot.appendChild(slotWrap);
 
           const tdOwner = document.createElement('td');
@@ -692,17 +1328,19 @@
           tableBody.appendChild(tr);
         }
 
-        // Mobile stacked Bento card
         if (mobileList) {
           const card = document.createElement('article');
           card.className = 'admin-mobile-card';
 
           const top = document.createElement('div');
           top.className = 'admin-mobile-card__top';
+          const slotGroup = document.createElement('span');
+          slotGroup.className = 'admin-mobile-card__slot-group';
           const code = document.createElement('span');
           code.className = 'admin-slug-code';
           code.textContent = item.slug;
-          top.append(code, buildStatusPill(item.status));
+          slotGroup.append(code, buildTypeChip(item.profileType));
+          top.append(slotGroup, buildStatusPill(item.status));
 
           const mid = buildOwnerNode(item);
           const act = document.createElement('span');
@@ -718,8 +1356,8 @@
         }
       });
 
-      const startIdx = (state.page - 1) * state.pageSize + 1;
-      const endIdx = Math.min(state.total, startIdx + state.items.length - 1);
+      const startIdx = start + 1;
+      const endIdx = Math.min(state.total, start + state.items.length);
       if (showingText) showingText.textContent = `Showing ${startIdx}–${endIdx} of ${state.total} cards`;
       if (prevBtn) prevBtn.disabled = state.page <= 1;
       if (nextBtn) nextBtn.disabled = state.page >= state.totalPages;
@@ -727,33 +1365,46 @@
 
     const loadCards = async () => {
       if (!state.configured) {
-        renderDirectory();
+        renderKpisAndAnalytics();
+        renderVisiblePage();
         return;
       }
+
+      // Single max-page request hydrates real analytics, filters, & pagination cleanly
       const res = await auth.invokeFunction('admin-card-actions', {
         action: 'list_cards',
-        search: state.search,
-        status: state.filter,
-        sort: state.sort,
-        page: state.page,
-        pageSize: state.pageSize,
+        search: '',
+        status: 'all',
+        sort: 'newest',
+        page: 1,
+        pageSize: 100,
       }, { requireAuth: true });
 
       if (!res.ok) {
         showError(res.error || 'Could not load cards.');
         return;
       }
+
       showError('');
-      state.items = res.items || [];
-      state.kpis = res.kpis || state.kpis;
-      state.total = res.pagination?.total ?? state.items.length;
-      state.totalPages = res.pagination?.totalPages ?? 1;
-      state.page = res.pagination?.page ?? 1;
-      renderDirectory();
+      const enriched = await hydrateProfileTypes(res.items || []);
+      state.allItems = enriched;
+      const businessCount = enriched.filter((c) => c.profileType === 'business').length;
+      state.kpis = {
+        total: res.kpis?.total ?? enriched.length,
+        unclaimed: res.kpis?.unclaimed ?? enriched.filter((c) => c.status === 'unclaimed').length,
+        active: res.kpis?.active ?? enriched.filter((c) => c.status === 'active').length,
+        suspended: res.kpis?.suspended ?? enriched.filter((c) => c.status === 'suspended').length,
+        unclaimedToday: res.kpis?.unclaimedToday ?? 0,
+        business: businessCount,
+      };
+
+      renderKpisAndAnalytics();
+      renderVisiblePage();
     };
 
-    // Wire UI Events
+    // Wire Create Slot Controls
     document.getElementById('open-create-slot-btn')?.addEventListener('click', () => openSlotModal('create'));
+    document.getElementById('open-create-slot-mobile-btn')?.addEventListener('click', () => openSlotModal('create'));
     document.getElementById('admin-empty-create-btn')?.addEventListener('click', () => openSlotModal('create'));
     document.getElementById('close-slot-modal-btn')?.addEventListener('click', closeSlotModal);
     document.getElementById('codes-done-btn')?.addEventListener('click', closeSlotModal);
@@ -761,6 +1412,8 @@
 
     modeSingleBtn?.addEventListener('click', () => setSlotMode('single'));
     modeBatchBtn?.addEventListener('click', () => setSlotMode('batch'));
+    typePersonalBtn?.addEventListener('click', () => setStarterCardType('personal'));
+    typeBusinessBtn?.addEventListener('click', () => setStarterCardType('business'));
     [slugInput, batchPrefix, batchStart, batchQty].forEach((el) => {
       el?.addEventListener('input', updateUrlPreview);
     });
@@ -813,9 +1466,30 @@
         return;
       }
 
+      // Apply Business profile_type via admin RLS without touching admin-create-card contract
+      const created = res.cards || [];
+      if (state.starterCardType === 'business' && state.supportsProfileType && created.length > 0) {
+        const client = auth?.getClient?.();
+        const createdIds = created.map((c) => c.profileId).filter(Boolean);
+        if (client && createdIds.length > 0) {
+          try {
+            const { error } = await client
+              .from('profiles')
+              .update({ profile_type: 'business' })
+              .in('id', createdIds);
+            if (error && /profile_type/i.test(error.message || '')) {
+              state.supportsProfileType = false;
+            }
+          } catch {
+            // Leave created slots usable even if 002 migration has not run yet
+          }
+        }
+      }
+
       if (slugInput) slugInput.value = '';
+      setStarterCardType('personal');
       await loadCards();
-      renderCodesResult(res.cards || []);
+      renderCodesResult(created);
     });
 
     // Export CSV (never puts Claim Code inside URL column)
@@ -889,55 +1563,76 @@
       window.print();
     });
 
-    // Filters, search, sort & pagination
+    // Filters, Legend Clicks, Timeframe Toggle, Search, Sort & Pagination
     document.querySelectorAll('[data-status-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-status-filter]').forEach((b) => {
-          b.classList.remove('is-active');
-          b.setAttribute('aria-selected', 'false');
+        const key = btn.dataset.statusFilter || 'all';
+        applyFilter(key, {
+          navKey: key === 'unclaimed' ? 'unclaimed' : key === 'business' ? 'business' : 'slots',
         });
-        btn.classList.add('is-active');
-        btn.setAttribute('aria-selected', 'true');
-        state.filter = btn.dataset.statusFilter || 'all';
-        state.page = 1;
-        loadCards();
       });
     });
 
-    searchInput?.addEventListener('input', () => {
+    document.querySelectorAll('[data-legend-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.legendFilter || 'all';
+        applyFilter(key, {
+          scrollToDir: true,
+          navKey: key === 'unclaimed' ? 'unclaimed' : key === 'business' ? 'business' : 'slots',
+        });
+      });
+    });
+
+    document.querySelectorAll('[data-chart-range]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.chartRange = btn.dataset.chartRange === '30d' ? '30d' : 'week';
+        document.querySelectorAll('[data-chart-range]').forEach((b) => {
+          const active = b.dataset.chartRange === state.chartRange;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        renderBarsChart();
+      });
+    });
+
+    const handleSearchSync = (val, otherEl) => {
+      if (otherEl && otherEl.value !== val) otherEl.value = val;
       window.clearTimeout(searchTimer);
       searchTimer = window.setTimeout(() => {
-        state.search = searchInput.value.trim();
+        state.search = val.trim();
         state.page = 1;
-        loadCards();
-      }, 220);
-    });
+        renderVisiblePage();
+      }, 160);
+    };
+    searchInput?.addEventListener('input', () => handleSearchSync(searchInput.value, mobileSearchInput));
+    mobileSearchInput?.addEventListener('input', () => handleSearchSync(mobileSearchInput.value, searchInput));
 
     sortSelect?.addEventListener('change', () => {
       state.sort = sortSelect.value || 'newest';
       state.page = 1;
-      loadCards();
+      renderVisiblePage();
     });
 
     prevBtn?.addEventListener('click', () => {
       if (state.page > 1) {
         state.page -= 1;
-        loadCards();
+        renderVisiblePage();
       }
     });
 
     nextBtn?.addEventListener('click', () => {
       if (state.page < state.totalPages) {
         state.page += 1;
-        loadCards();
+        renderVisiblePage();
       }
     });
 
-    // Escape closes modals / context menu
+    // Escape closes drawer / menus / modals cleanly
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeContextMenu();
-        if (!confirmModal.hidden) closeConfirmModal();
+        if (drawer && !drawer.hidden) closeDrawer();
+        else if (!confirmModal.hidden) closeConfirmModal();
         else if (!slotModal.hidden) closeSlotModal();
       }
     });
@@ -946,7 +1641,8 @@
     if (!auth?.isConfigured()) {
       state.configured = false;
       if (setupBanner) setupBanner.hidden = false;
-      renderDirectory();
+      renderKpisAndAnalytics();
+      renderVisiblePage();
       return;
     }
 

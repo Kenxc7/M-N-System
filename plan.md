@@ -9,6 +9,12 @@
 
 ---
 
+## v2.43 Changelog — Executive Bento Admin Dashboard Redesign
+
+- **Bento SaaS Shell & Live Inline SVG Analytics (`admin.html`, `css/admin.css`, `js/admin.js`):** Replaced the top-bar-only Admin page with a sticky left navigation sidebar (`Overview`, `Card Slots`, `Unclaimed`, `Business`, `Activity Log`, Theme Orb, `Sign Out`) and frosted fullscreen mobile drawer (`< 1024px`). Added the 3-column animated Row 1 strip (`TOTAL CARDS` lavender spotlight card with floating matte M&N NFC card & `rAF` count-up; `Weekly Activity` staggered coral-peak bar chart with `Week` / `30D` toggle & tooltips; `Activation Trend` inline SVG spline draw-in curve), Row 2 asymmetric workspace (`Card Slots` directory + `Business` filter pill + `Personal`/`Business` chips + animated `Card Breakdown` SVG donut ring with interactive 2×2 legend filters + derived `Recent Activity` feed). Preserved 100% of existing Method 2 lifecycle actions, one-time Claim Code modal, CSV export, print slips, and Edge Function contracts (`admin-create-card`, `admin-card-actions`) with zero new dependencies or SQL migrations.
+
+---
+
 ## v2.42.4 Changelog — Business Mode Crisp White & Frosted Liquid Glass Palette
 
 - **Neutral Business Chrome (`css/style.css`):** Added scoped `--biz-*` liquid-glass custom properties under `body[data-profile-type="business"]` across all 4 themes (`Midnight Velvet` crisp `#F4F4F6` off-white primary + cool frosted white glass secondary; `Pastel Aura` obsidian `#1A1A1A`; `Matcha Cream` deep forest `#2A3328`; `Rose Quartz` deep plum-charcoal `#30222A`), replacing every warm peach/champagne/bronze/gold tint on Business Hero CTAs, verified mark, avatar rim, `DIRECT CONTACT & INFO` icon boxes/pills, `Menu & Price List`, section chrome, pagination dots, and `#business-modal` / `#biz-qr-modal`. Preserved Personal Mode untouched, emerald open status dot, social brand squircle colors, destructive red states, and all 10 3D Rolodex payment card gradients.

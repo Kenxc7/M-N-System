@@ -7,6 +7,12 @@
 
 ---
 
+## v2.43 Changelog — Executive Bento Admin Dashboard Design System
+
+- **Obsidian-Slate Bento & 4-Theme Admin Tokens (`css/admin.css`):** Introduced scoped `--adm-*` tokens defaulting `admin.html` to `Midnight Velvet` (`#111217` canvas, `#16171C` sidebar, `#1C1D24` cards, `#BDB8FC -> #A9A2F8` lavender spotlight card, `#EB865E` coral peak bar, `#C4C0FF` trend spline, crisp `#F4F4F6` primary CTA) with full contrast-verified adaptations for `Pastel Aura`, `Matcha Cream`, and `Rose Quartz`, pure CSS/inline SVG motion respecting `prefers-reduced-motion: reduce`, `16px` mobile inputs, `>= 44px` tap targets, and `0px` horizontal overflow down to `360px`.
+
+---
+
 ## v2.42.4 Changelog — Business Mode Crisp White & Frosted Liquid Glass Tokens
 
 - **Scoped `--biz-*` Design System (`css/style.css`):** Defined neutral Business Mode tokens for `Pastel Aura`, `Midnight Velvet` (eliminating champagne/peach/gold tints on dark glass in favor of crisp `#F4F4F6` / `rgba(255,255,255,0.07–0.22)` surfaces), `Matcha Cream` (`#2A3328`), and `Rose Quartz` (`#30222A`), with `>= 4.5:1` WCAG AA contrast and `2px solid var(--biz-focus-ring)` `:focus-visible` outlines. Leaves Personal Mode, emerald status dot, social icon brand colors, and 10 wallet brand themes unchanged.
