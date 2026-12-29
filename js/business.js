@@ -33,6 +33,15 @@
   let activeCategory = 'All';
   let isServicesExpanded = false;
   let activeWalletIdx = 0;
+  let walletRiffleToken = 0;
+  let walletCardsSignature = '';
+  let walletCardEls = [];
+  let walletStageEl = null;
+  let walletShadowEl = null;
+  let walletDotsEl = null;
+  let walletAccountsRef = [];
+  const walletActiveTimers = new Set();
+  const walletReducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let activeTab = 'info';
   let editingServiceId = null;
@@ -669,7 +678,410 @@
     }, 180);
   };
 
-  const renderWalletCard = (meta) => {
+  const clearWalletTimers = () => {
+    walletActiveTimers.forEach((id) => window.clearTimeout(id));
+    walletActiveTimers.clear();
+  };
+
+  const getWalletHeadroomPx = (total) => {
+    if (total <= 1) return 0;
+    if (total === 2) return 24;
+    if (total === 3) return 42;
+    if (total === 4) return 56;
+    return 68;
+  };
+
+  const syncWalletStageHeight = () => {
+    if (!walletStageEl || !walletCardEls.length) return;
+    let maxH = 0;
+    walletCardEls.forEach((el) => {
+      const h = el.scrollHeight || el.offsetHeight || 0;
+      if (h > maxH) maxH = h;
+    });
+    if (maxH > 0) {
+      walletStageEl.style.height = `${Math.ceil(maxH)}px`;
+    }
+  };
+
+  const pulseWalletShadow = () => {
+    if (!walletShadowEl || walletReducedQuery.matches) return;
+    walletShadowEl.classList.remove('is-pulsing');
+    void walletShadowEl.offsetWidth;
+    walletShadowEl.classList.add('is-pulsing');
+  };
+
+  const syncWalletTabsAndDots = () => {
+    const tabsEl = $('biz-wallet-tabs');
+    if (tabsEl) {
+      Array.from(tabsEl.children).forEach((btn, idx) => {
+        const active = idx === activeWalletIdx;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+    }
+    if (walletDotsEl) {
+      Array.from(walletDotsEl.children).forEach((dot, idx) => {
+        const active = idx === activeWalletIdx;
+        dot.classList.toggle('is-active', active);
+        dot.setAttribute('aria-current', active ? 'true' : 'false');
+      });
+    }
+    if (walletShadowEl && walletAccountsRef[activeWalletIdx]) {
+      walletShadowEl.dataset.provider = walletAccountsRef[activeWalletIdx].provider;
+    }
+  };
+
+  const syncWalletDepths = ({ skipCardEl = null } = {}) => {
+    const total = walletCardEls.length;
+    if (total === 0) return;
+
+    walletCardEls.forEach((cardEl, idx) => {
+      if (cardEl === skipCardEl) return;
+      const depth = (idx - activeWalletIdx + total) % total;
+      const depthAttr = depth >= 4 ? (depth >= 5 ? 'hidden' : '4') : String(depth);
+      cardEl.dataset.depth = depthAttr;
+      cardEl.classList.toggle('is-front', depth === 0);
+      cardEl.setAttribute('aria-hidden', 'false');
+
+      // Keep inner buttons only clickable/focusable when card is on top
+      cardEl.querySelectorAll('button, a').forEach((ctrl) => {
+        ctrl.tabIndex = depth === 0 ? 0 : -1;
+      });
+      cardEl.tabIndex = depth > 0 && depth <= 4 ? 0 : -1;
+      if (depth > 0 && depth <= 4) {
+        const acc = walletAccountsRef[idx];
+        cardEl.setAttribute('role', 'button');
+        cardEl.setAttribute('aria-label', `Bring ${getAccountTitle(acc)} card to front`);
+      } else {
+        cardEl.removeAttribute('role');
+        cardEl.removeAttribute('aria-label');
+      }
+    });
+
+    syncWalletTabsAndDots();
+  };
+
+  const finishCardTransition = (cardEl, targetIdxForDepth, animClass) => {
+    cardEl.classList.remove(animClass);
+    cardEl.classList.remove('is-animating');
+    const total = walletCardEls.length;
+    if (!total) return;
+    cardEl.classList.add('no-transition');
+    const depth = (targetIdxForDepth - activeWalletIdx + total) % total;
+    cardEl.dataset.depth = depth >= 4 ? (depth >= 5 ? 'hidden' : '4') : String(depth);
+    cardEl.classList.toggle('is-front', depth === 0);
+    void cardEl.offsetWidth;
+    cardEl.classList.remove('no-transition');
+    syncWalletDepths();
+  };
+
+  const stepWalletForward = (token, explicitTargetIdx = null) => {
+    if (token !== walletRiffleToken) return;
+    const total = walletCardEls.length;
+    if (total < 2) return;
+
+    const outIdx = activeWalletIdx;
+    const outCard = walletCardEls[outIdx];
+    const nextIdx = explicitTargetIdx !== null ? explicitTargetIdx : (activeWalletIdx + 1) % total;
+
+    if (walletReducedQuery.matches) {
+      activeWalletIdx = nextIdx;
+      syncWalletDepths();
+      const frontCard = walletCardEls[activeWalletIdx];
+      if (frontCard) {
+        frontCard.classList.remove('is-reduced-swap');
+        void frontCard.offsetWidth;
+        frontCard.classList.add('is-reduced-swap');
+      }
+      return;
+    }
+
+    // Clear any stale fold class on the outgoing card
+    outCard.classList.remove('is-rising-in', 'is-folding-out', 'no-transition');
+    void outCard.offsetWidth;
+    outCard.classList.add('is-animating', 'is-folding-out');
+    outCard.dataset.depth = '0';
+
+    activeWalletIdx = nextIdx;
+    syncWalletDepths({ skipCardEl: outCard });
+    pulseWalletShadow();
+
+    let done = false;
+    const complete = () => {
+      if (done) return;
+      done = true;
+      outCard.removeEventListener('animationend', onAnimEnd);
+      finishCardTransition(outCard, outIdx, 'is-folding-out');
+    };
+    const onAnimEnd = (e) => {
+      if (e.target === outCard) complete();
+    };
+    outCard.addEventListener('animationend', onAnimEnd);
+    const tid = window.setTimeout(complete, 490);
+    walletActiveTimers.add(tid);
+  };
+
+  const stepWalletBackward = (token) => {
+    if (token !== walletRiffleToken) return;
+    const total = walletCardEls.length;
+    if (total < 2) return;
+
+    const nextIdx = (activeWalletIdx - 1 + total) % total;
+    const inCard = walletCardEls[nextIdx];
+
+    if (walletReducedQuery.matches) {
+      activeWalletIdx = nextIdx;
+      syncWalletDepths();
+      return;
+    }
+
+    inCard.classList.remove('is-folding-out', 'is-rising-in', 'no-transition');
+    inCard.dataset.depth = '0';
+    void inCard.offsetWidth;
+    inCard.classList.add('is-animating', 'is-rising-in');
+
+    activeWalletIdx = nextIdx;
+    syncWalletDepths({ skipCardEl: inCard });
+    pulseWalletShadow();
+
+    let done = false;
+    const complete = () => {
+      if (done) return;
+      done = true;
+      inCard.removeEventListener('animationend', onAnimEnd);
+      finishCardTransition(inCard, nextIdx, 'is-rising-in');
+    };
+    const onAnimEnd = (e) => {
+      if (e.target === inCard) complete();
+    };
+    inCard.addEventListener('animationend', onAnimEnd);
+    const tid = window.setTimeout(complete, 470);
+    walletActiveTimers.add(tid);
+  };
+
+  const switchWalletTo = (targetIdx) => {
+    const total = walletCardEls.length;
+    if (total < 2) return;
+    const clampedTarget = ((targetIdx % total) + total) % total;
+    if (clampedTarget === activeWalletIdx) return;
+
+    walletRiffleToken += 1;
+    const token = walletRiffleToken;
+    clearWalletTimers();
+
+    // Clean any in-flight animation classes before starting a fresh transition/riffle
+    walletCardEls.forEach((c) => c.classList.remove('is-folding-out', 'is-rising-in', 'is-animating', 'no-transition'));
+    syncWalletDepths();
+
+    const forwardSteps = (clampedTarget - activeWalletIdx + total) % total;
+    const backwardSteps = (activeWalletIdx - clampedTarget + total) % total;
+
+    if (walletReducedQuery.matches) {
+      stepWalletForward(token, clampedTarget);
+      return;
+    }
+
+    // Smooth reverse hinge-up when stepping 1 card backward on a 3+ card deck
+    if (backwardSteps === 1 && total >= 3) {
+      stepWalletBackward(token);
+      return;
+    }
+
+    // Multi-card rapid riffle cascade (110ms stagger for 2..4 steps)
+    if (forwardSteps >= 2 && forwardSteps <= 4) {
+      for (let step = 0; step < forwardSteps; step += 1) {
+        const tid = window.setTimeout(() => {
+          stepWalletForward(token);
+        }, step * 110);
+        walletActiveTimers.add(tid);
+      }
+      return;
+    }
+
+    // 1 step forward OR jump > 4 steps: single clean Rolodex fold straight to target
+    stepWalletForward(token, forwardSteps === 1 ? null : clampedTarget);
+  };
+
+  const buildWalletCardNode = (acc, idx, viewOnly) => {
+    const brand = getBrand(acc.provider);
+    const title = getAccountTitle(acc);
+
+    const cardEl = document.createElement('article');
+    cardEl.className = 'wallet-card';
+    cardEl.dataset.provider = acc.provider;
+    cardEl.dataset.walletIndex = String(idx);
+
+    // Compact legible top lip strip shown strictly on peeking back cards
+    const peekStrip = document.createElement('div');
+    peekStrip.className = 'wallet-peek-strip';
+    peekStrip.setAttribute('aria-hidden', 'true');
+    const peekMark = document.createElement('span');
+    peekMark.className = 'wallet-peek-mark';
+    peekMark.textContent = brand.mark;
+    const peekName = document.createElement('span');
+    peekName.className = 'wallet-peek-name';
+    peekName.textContent = title;
+    peekStrip.append(peekMark, peekName);
+    cardEl.appendChild(peekStrip);
+
+    // Inner front content wrapper (kept crisp on front card, dimmed smoothly behind)
+    const content = document.createElement('div');
+    content.className = 'wallet-card__content';
+
+    // Top row: brand logo badge + NFC wave
+    const topRow = document.createElement('div');
+    topRow.className = 'wallet-card__top';
+
+    const badge = document.createElement('span');
+    badge.className = 'wallet-brand-badge';
+    const mark = document.createElement('span');
+    mark.className = 'wallet-brand-badge__mark';
+    mark.textContent = brand.mark;
+    const badgeName = document.createElement('span');
+    badgeName.textContent = title;
+    badge.append(mark, badgeName);
+
+    const nfcWrap = document.createElement('span');
+    nfcWrap.className = 'wallet-card__nfc';
+    nfcWrap.appendChild(createNfcWaveSvg());
+
+    topRow.append(badge, nfcWrap);
+    content.appendChild(topRow);
+
+    // Middle row: account number + name/note + tactile Copy pill
+    const midRow = document.createElement('div');
+    midRow.className = 'wallet-card__mid';
+
+    const numCol = document.createElement('div');
+    numCol.className = 'wallet-card__info';
+
+    const numEl = document.createElement('div');
+    numEl.className = 'wallet-card__number';
+    numEl.textContent = acc.accountNumber || acc.accountName || title;
+    numCol.appendChild(numEl);
+
+    const subParts = [acc.accountName, acc.note].filter(Boolean);
+    if (subParts.length > 0 && acc.accountNumber) {
+      const subEl = document.createElement('div');
+      subEl.className = 'wallet-card__holder';
+      subEl.textContent = subParts.join(' · ');
+      numCol.appendChild(subEl);
+    }
+
+    midRow.appendChild(numCol);
+
+    if (acc.accountNumber) {
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'wallet-copy-btn';
+      copyBtn.textContent = 'Copy';
+      copyBtn.setAttribute('aria-label', `Copy ${title} account number`);
+      copyBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (cardEl.dataset.depth !== '0') {
+          switchWalletTo(idx);
+          return;
+        }
+        const ok = await copySafe(acc.accountNumber);
+        if (ok) {
+          copyBtn.textContent = 'Copied ✓';
+          copyBtn.classList.add('is-copied');
+          window.setTimeout(() => {
+            if (copyBtn.isConnected) {
+              copyBtn.textContent = 'Copy';
+              copyBtn.classList.remove('is-copied');
+            }
+          }, 1800);
+          showToast(`${title} account copied!`);
+        } else {
+          showToast('Please select and copy manually.');
+        }
+      });
+      midRow.appendChild(copyBtn);
+    }
+
+    content.appendChild(midRow);
+
+    // Bottom strip: Show Full QR Pass pill + locked 48x48 QR thumbnail
+    const hasQr = Boolean(acc.qrUrl);
+    if (hasQr || !viewOnly) {
+      const botRow = document.createElement('div');
+      botRow.className = 'wallet-card__bottom';
+
+      if (hasQr) {
+        const qrPassBtn = document.createElement('button');
+        qrPassBtn.type = 'button';
+        qrPassBtn.className = 'wallet-qr-pass-btn';
+        qrPassBtn.textContent = 'Show Full QR Pass ↻';
+        qrPassBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (cardEl.dataset.depth !== '0') {
+            switchWalletTo(idx);
+            return;
+          }
+          openQrModal(acc, qrPassBtn);
+        });
+        botRow.appendChild(qrPassBtn);
+
+        const qrThumbBtn = document.createElement('button');
+        qrThumbBtn.type = 'button';
+        qrThumbBtn.className = 'wallet-qr-thumb';
+        qrThumbBtn.setAttribute('aria-label', `Open full ${title} QR scanner pass`);
+        const thumbImg = document.createElement('img');
+        thumbImg.src = acc.qrUrl;
+        thumbImg.alt = '';
+        thumbImg.loading = 'lazy';
+        thumbImg.decoding = 'async';
+        thumbImg.addEventListener('error', () => {
+          thumbImg.remove();
+          qrThumbBtn.appendChild(createQrGlyphSvg());
+        });
+        qrThumbBtn.appendChild(thumbImg);
+        qrThumbBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (cardEl.dataset.depth !== '0') {
+            switchWalletTo(idx);
+            return;
+          }
+          openQrModal(acc, qrThumbBtn);
+        });
+        botRow.appendChild(qrThumbBtn);
+      } else if (!viewOnly) {
+        const addQrBtn = document.createElement('button');
+        addQrBtn.type = 'button';
+        addQrBtn.className = 'wallet-add-qr-btn';
+        addQrBtn.textContent = '+ Add QR';
+        addQrBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openBusinessModal('payments', addQrBtn);
+        });
+        botRow.appendChild(addQrBtn);
+      }
+
+      content.appendChild(botRow);
+    }
+
+    cardEl.appendChild(content);
+
+    // Click or Enter/Space on peeking back card brings it smoothly to front
+    cardEl.addEventListener('click', (e) => {
+      if (e.target.closest('button, a')) return;
+      if (cardEl.dataset.depth !== '0') {
+        switchWalletTo(idx);
+      }
+    });
+    cardEl.addEventListener('keydown', (e) => {
+      if (cardEl.dataset.depth === '0') return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        switchWalletTo(idx);
+      }
+    });
+
+    return cardEl;
+  };
+
+  const renderWalletCard = (meta, { forceRebuild = false } = {}) => {
     const sec = $('business-payments');
     const wrap = $('biz-wallet-wrap');
     const tabsEl = $('biz-wallet-tabs');
@@ -689,6 +1101,11 @@
     if (editLabel) editLabel.textContent = accounts.length > 0 ? '+ Add / Edit' : '+ Add Card';
 
     if (accounts.length === 0) {
+      walletRiffleToken += 1;
+      clearWalletTimers();
+      walletCardEls = [];
+      walletAccountsRef = [];
+      walletCardsSignature = '';
       sec.hidden = viewOnly;
       if (wrap) wrap.hidden = true;
       if (emptyEl) emptyEl.hidden = viewOnly;
@@ -701,7 +1118,7 @@
 
     if (activeWalletIdx >= accounts.length) activeWalletIdx = 0;
 
-    // Provider switcher pills row
+    // Provider switcher pills row (triggers 3D Rolodex flip / riffle)
     tabsEl.textContent = '';
     tabsEl.hidden = accounts.length < 2;
     accounts.forEach((acc, idx) => {
@@ -722,163 +1139,108 @@
       txt.textContent = getAccountTitle(acc);
 
       btn.append(dot, txt);
-      btn.addEventListener('click', () => {
-        activeWalletIdx = idx;
-        renderWalletCard(currentMeta);
-      });
+      btn.addEventListener('click', () => switchWalletTo(idx));
       tabsEl.appendChild(btn);
     });
 
-    // Stacked peeking card deck (up to 2 peeking inactive cards behind active front card)
+    const nextSig = `${viewOnly ? 'v' : 'e'}|` + accounts
+      .map((a) => `${a.id}:${a.provider}:${a.customLabel}:${a.accountNumber}:${a.accountName}:${a.note}:${a.qrUrl ? a.qrUrl.length : 0}`)
+      .join('|');
+
+    if (!forceRebuild && nextSig === walletCardsSignature && walletCardEls.length === accounts.length) {
+      syncWalletDepths();
+      syncWalletStageHeight();
+      return;
+    }
+
+    walletRiffleToken += 1;
+    clearWalletTimers();
+    walletCardsSignature = nextSig;
+    walletAccountsRef = accounts;
+
     deckEl.textContent = '';
-    const orderedOthers = accounts
-      .map((acc, idx) => ({ acc, idx }))
-      .filter((entry) => entry.idx !== activeWalletIdx);
-    const peeking = orderedOthers.slice(0, 2);
+    deckEl.dataset.cardCount = String(accounts.length);
+    deckEl.style.paddingTop = `${getWalletHeadroomPx(accounts.length)}px`;
 
-    deckEl.dataset.peekCount = String(peeking.length);
-
-    peeking.forEach((entry, pIdx) => {
-      const depth = peeking.length - pIdx; // 2 = farthest back, 1 = middle
-      const backBtn = document.createElement('button');
-      backBtn.type = 'button';
-      backBtn.className = `wallet-card-peek wallet-card-peek--depth-${depth}`;
-      backBtn.dataset.provider = entry.acc.provider;
-      backBtn.setAttribute('aria-label', `Switch wallet to ${getAccountTitle(entry.acc)}`);
-
-      const lbl = document.createElement('span');
-      lbl.className = 'wallet-peek-label';
-      lbl.textContent = getAccountTitle(entry.acc);
-      backBtn.appendChild(lbl);
-
-      backBtn.addEventListener('click', () => {
-        activeWalletIdx = entry.idx;
-        renderWalletCard(currentMeta);
-      });
-      deckEl.appendChild(backBtn);
+    walletStageEl = document.createElement('div');
+    walletStageEl.className = 'wallet-stage';
+    walletCardEls = accounts.map((acc, idx) => {
+      const node = buildWalletCardNode(acc, idx, viewOnly);
+      walletStageEl.appendChild(node);
+      return node;
     });
+    deckEl.appendChild(walletStageEl);
 
-    const activeAcc = accounts[activeWalletIdx];
-    const brand = getBrand(activeAcc.provider);
-    const title = getAccountTitle(activeAcc);
+    // Grounded ambient brand-tinted floor shadow beneath front card
+    walletShadowEl = document.createElement('div');
+    walletShadowEl.className = 'wallet-floor-shadow';
+    walletShadowEl.dataset.provider = accounts[activeWalletIdx].provider;
+    walletShadowEl.setAttribute('aria-hidden', 'true');
+    deckEl.appendChild(walletShadowEl);
 
-    const front = document.createElement('article');
-    front.className = 'wallet-card';
-    front.dataset.provider = activeAcc.provider;
-
-    // Top row: brand logo badge + NFC wave
-    const topRow = document.createElement('div');
-    topRow.className = 'wallet-card__top';
-
-    const badge = document.createElement('span');
-    badge.className = 'wallet-brand-badge';
-    const mark = document.createElement('span');
-    mark.className = 'wallet-brand-badge__mark';
-    mark.textContent = brand.mark;
-    const badgeName = document.createElement('span');
-    badgeName.textContent = title;
-    badge.append(mark, badgeName);
-
-    const nfcWrap = document.createElement('span');
-    nfcWrap.className = 'wallet-card__nfc';
-    nfcWrap.appendChild(createNfcWaveSvg());
-
-    topRow.append(badge, nfcWrap);
-    front.appendChild(topRow);
-
-    // Middle row: account number + name/note + tactile Copy pill
-    const midRow = document.createElement('div');
-    midRow.className = 'wallet-card__mid';
-
-    const numCol = document.createElement('div');
-    numCol.className = 'wallet-card__info';
-
-    const numEl = document.createElement('div');
-    numEl.className = 'wallet-card__number';
-    numEl.textContent = activeAcc.accountNumber || activeAcc.accountName || title;
-    numCol.appendChild(numEl);
-
-    const subParts = [activeAcc.accountName, activeAcc.note].filter(Boolean);
-    if (subParts.length > 0 && activeAcc.accountNumber) {
-      const subEl = document.createElement('div');
-      subEl.className = 'wallet-card__holder';
-      subEl.textContent = subParts.join(' · ');
-      numCol.appendChild(subEl);
-    }
-
-    midRow.appendChild(numCol);
-
-    if (activeAcc.accountNumber) {
-      const copyBtn = document.createElement('button');
-      copyBtn.type = 'button';
-      copyBtn.className = 'wallet-copy-btn';
-      copyBtn.textContent = 'Copy';
-      copyBtn.setAttribute('aria-label', `Copy ${title} account number`);
-      copyBtn.addEventListener('click', async () => {
-        const rawDigits = activeAcc.accountNumber;
-        const ok = await copySafe(rawDigits);
-        if (ok) {
-          copyBtn.textContent = 'Copied ✓';
-          copyBtn.classList.add('is-copied');
-          window.setTimeout(() => {
-            if (copyBtn.isConnected) {
-              copyBtn.textContent = 'Copy';
-              copyBtn.classList.remove('is-copied');
-            }
-          }, 1800);
-          showToast(`${title} account copied!`);
-        } else {
-          showToast('Please select and copy manually.');
-        }
+    // Minimal clickable pagination dots (total >= 2)
+    walletDotsEl = null;
+    if (accounts.length >= 2) {
+      walletDotsEl = document.createElement('div');
+      walletDotsEl.className = 'wallet-dots';
+      walletDotsEl.setAttribute('role', 'group');
+      walletDotsEl.setAttribute('aria-label', 'Payment card pagination');
+      accounts.forEach((acc, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'wallet-dot';
+        dot.setAttribute('aria-label', `Show ${getAccountTitle(acc)} card`);
+        dot.addEventListener('click', () => switchWalletTo(idx));
+        walletDotsEl.appendChild(dot);
       });
-      midRow.appendChild(copyBtn);
+      deckEl.appendChild(walletDotsEl);
     }
 
-    front.appendChild(midRow);
-
-    // Bottom strip: Show Full QR Pass pill + viewfinder QR thumbnail
-    const hasQr = Boolean(activeAcc.qrUrl);
-    if (hasQr || !viewOnly) {
-      const botRow = document.createElement('div');
-      botRow.className = 'wallet-card__bottom';
-
-      if (hasQr) {
-        const qrPassBtn = document.createElement('button');
-        qrPassBtn.type = 'button';
-        qrPassBtn.className = 'wallet-qr-pass-btn';
-        qrPassBtn.textContent = 'Show Full QR Pass ↻';
-        qrPassBtn.addEventListener('click', () => openQrModal(activeAcc, qrPassBtn));
-        botRow.appendChild(qrPassBtn);
-
-        const qrThumbBtn = document.createElement('button');
-        qrThumbBtn.type = 'button';
-        qrThumbBtn.className = 'wallet-qr-thumb';
-        qrThumbBtn.setAttribute('aria-label', `Open full ${title} QR scanner pass`);
-        const thumbImg = document.createElement('img');
-        thumbImg.src = activeAcc.qrUrl;
-        thumbImg.alt = '';
-        thumbImg.loading = 'lazy';
-        thumbImg.decoding = 'async';
-        thumbImg.addEventListener('error', () => {
-          thumbImg.remove();
-          qrThumbBtn.appendChild(createQrGlyphSvg());
-        });
-        qrThumbBtn.appendChild(thumbImg);
-        qrThumbBtn.addEventListener('click', () => openQrModal(activeAcc, qrThumbBtn));
-        botRow.appendChild(qrThumbBtn);
-      } else if (!viewOnly) {
-        const addQrBtn = document.createElement('button');
-        addQrBtn.type = 'button';
-        addQrBtn.className = 'wallet-add-qr-btn';
-        addQrBtn.textContent = '+ Add QR';
-        addQrBtn.addEventListener('click', () => openBusinessModal('payments', addQrBtn));
-        botRow.appendChild(addQrBtn);
+    // Mobile vertical swipe support (ignores buttons/links inside card)
+    let wTouchStartY = 0;
+    let wTouchStartX = 0;
+    let wTouchOk = false;
+    walletStageEl.addEventListener('touchstart', (e) => {
+      if (walletCardEls.length < 2 || e.touches.length !== 1) return;
+      if (e.target.closest('button, a, .wallet-copy-btn, .wallet-qr-pass-btn, .wallet-qr-thumb, .wallet-add-qr-btn')) {
+        wTouchOk = false;
+        return;
       }
+      wTouchOk = true;
+      wTouchStartY = e.touches[0].clientY;
+      wTouchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    walletStageEl.addEventListener('touchend', (e) => {
+      if (!wTouchOk || !e.changedTouches.length || walletCardEls.length < 2) return;
+      wTouchOk = false;
+      const dy = e.changedTouches[0].clientY - wTouchStartY;
+      const dx = e.changedTouches[0].clientX - wTouchStartX;
+      if (Math.abs(dy) >= 36 && Math.abs(dy) > Math.abs(dx)) {
+        if (dy > 0) {
+          switchWalletTo((activeWalletIdx + 1) % walletCardEls.length);
+        } else {
+          switchWalletTo((activeWalletIdx - 1 + walletCardEls.length) % walletCardEls.length);
+        }
+      }
+    }, { passive: true });
 
-      front.appendChild(botRow);
+    // Single-card subtle 3D desktop hover tilt
+    if (accounts.length === 1 && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const soloCard = walletCardEls[0];
+      walletStageEl.addEventListener('pointermove', (e) => {
+        if (walletReducedQuery.matches) return;
+        const rect = walletStageEl.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+        const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+        soloCard.style.transform = `translate3d(0,0,0) rotateX(${(-ny * 8).toFixed(2)}deg) rotateY(${(nx * 10).toFixed(2)}deg)`;
+      });
+      walletStageEl.addEventListener('pointerleave', () => {
+        soloCard.style.transform = '';
+      });
     }
 
-    deckEl.appendChild(front);
+    syncWalletDepths();
+    window.requestAnimationFrame(syncWalletStageHeight);
   };
 
   /* ------------------------------------------------------------------------
@@ -1589,6 +1951,7 @@
 
     // Re-evaluate desktop empty-column collapse when socials/moments update
     window.addEventListener('mn:business-section-visibility', emitBusinessRendered);
+    window.addEventListener('resize', syncWalletStageHeight);
   };
 
   const applyProfileType = (type) => {

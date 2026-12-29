@@ -9,6 +9,12 @@
 
 ---
 
+## v2.42.1 Changelog — 3D Rolodex / Perspective Payment Wallet Stack (`css/style.css`, `js/business.js`)
+
+- **Interactive 3D Rolodex Wallet:** Upgraded `.wallet-deck` to a true CSS 3D perspective stage (`perspective: 1100px; perspective-origin: 50% 35%`) with persistent layered `.wallet-card` nodes across depth slots `0..4`, dynamic top headroom (`0–68px`), legible peeking top-edge brand strips, desktop hover peek-up lift (`-14px`), signature 3D X-axis hinge-down fold (`walletRolodexDrop` `460ms`), reverse hinge-up rise (`walletRolodexRise` `440ms`), staggered `110ms` multi-card riffle cascade (2–4 steps) with cancellation token safety, mobile vertical swipe (`>= 36px`, button-safe), single-card desktop hover tilt, clickable pagination dots, brand-tinted pulsing floor shadow (`.wallet-floor-shadow`), locked `48×48` QR thumbnail framing (`overflow: hidden; object-fit: cover;`), and reduced-motion crossfade fallback. Zero changes to `index.html`, `js/storage.js`, or any excluded files.
+
+---
+
 ## v2.42 Changelog — Executive Luxury Business Profile Redesign (`index.html`, `js/business.js`, `js/socials.js`, `js/moments.js`, `js/floating-dock.js`)
 
 - **Unified Business Hero & Desktop Bento System:** Merged duplicate Business Info identity/actions into a single unified Hero Card (`#home` with banner top-left emerald open-status pill, serif title, gold Verified badge, category pill, italic tagline, micro-glass stats, and single-row Action Dock with `.vcf` `Save Contact`, `Book / Inquire →`, and circular glass icon buttons); added 2-column `Location` & `Store Hours` Bento row (`#business-quick-info` with `Open Maps ↗`); upgraded `#business-services` to support optional `<= 400px` compressed product thumbnails (removing raw field prefixes); upgraded `#socials` to `OFFICIAL CHANNELS` (`2×2` tiles with `→` arrow) and `#moments` to `Featured Moments` (mobile snap carousel with dots / desktop magazine grid with `+N more` and zero personal subtitle/caption defaults); built the 10-brand Apple Wallet-style stacked `Digital Payment Wallet` (`gcash`, `maya`, `bpi`, `bdo`, `unionbank`, `gotyme`, `seabank`, `metrobank`, `paypal`, `custom`) with legacy `paymentQrUrl` fallback, per-account `<= 800px` PNG QR upload, and white-framed scanner-safe `#biz-qr-modal`; hid empty sections completely in public `View Mode`; added asymmetric `1.32fr / 1fr` desktop Bento Grid (`is-single-col` fallback when right column empty) using pure `display: contents` wrappers so Personal Mode remains 100% untouched. Zero SQL migrations or Edge Function changes.

@@ -7,6 +7,12 @@
 
 ---
 
+## v2.42.1 Changelog — 3D Rolodex Perspective Card Stack & Locked QR Thumbnail
+
+- **Wallet Motion & Framing (`css/style.css`):** Added 3D depth-slot transforms (`translate3d` + `scale` + brightness falloff), desktop peek-up hover lift, hinge-down/rise-up keyframes, brand-tinted ambient floor shadow pulse, minimal pagination dots, and clipped `48×48` rounded QR thumbnail framing (`object-fit: cover`).
+
+---
+
 ## v2.42 Changelog — Executive Business Bento, Multi-Payment Brand Wallet & Featured Moments
 
 - **Luxury Visual Architecture:** Added unified cinematic Business Hero (specular top hairline glint, emerald status pill, gold verified mark, single-row luminous Action Dock), asymmetric `Location` / `Store Hours` tiles, thumbnail-ready `Signature Menu & Services`, `Official Channels` `2×2` tiles, editorial `Featured Moments` gallery, 10-brand metallic Apple Wallet-style stacked payment cards (`GCash`, `Maya`, `BPI`, `BDO`, `UnionBank`, `GoTyme`, `SeaBank`, `Metrobank`, `PayPal`, `Custom`) with pure-white scanner-safe QR lightbox, staggered reveal motion (reduced-motion guarded), and responsive `1.32fr / 1fr` desktop Bento layout — strictly scoped to `body[data-profile-type="business"]`.
