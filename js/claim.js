@@ -136,13 +136,63 @@
       document.title = `Claim ${slug} — M&N Card`;
 
       const codeInput = document.getElementById('claim-code-input');
+      const nameLabel = document.getElementById('claim-name-label');
       const nameInput = document.getElementById('claim-name-input');
+      const nameHint = document.getElementById('claim-name-hint');
       const emailInput = document.getElementById('claim-email-input');
       const pwInput = document.getElementById('claim-password-input');
       const pwToggle = document.getElementById('claim-toggle-pw-btn');
       const errEl = document.getElementById('claim-error');
       const submitBtn = document.getElementById('claim-submit-btn');
       const form = document.getElementById('mn-claim-form');
+
+      const modePillDesk = document.getElementById('claim-mode-pill-desktop');
+      const modePillText = document.getElementById('claim-mode-pill-text');
+      const modeTiles = Array.from(document.querySelectorAll('.mn-mode-tile[data-profile-type]'));
+
+      // Smart default: honor slot's pre-set profile_type if configured in Admin, else personal
+      let selectedProfileType = ctx.profile?.profile_type === 'business' ? 'business' : 'personal';
+
+      const applyProfileModeUI = (type, { focusTile = false } = {}) => {
+        selectedProfileType = type === 'business' ? 'business' : 'personal';
+        const isBiz = selectedProfileType === 'business';
+
+        modeTiles.forEach((tile) => {
+          const active = tile.dataset.profileType === selectedProfileType;
+          tile.setAttribute('aria-checked', String(active));
+          tile.tabIndex = active ? 0 : -1;
+          if (active && focusTile) tile.focus();
+        });
+
+        if (nameLabel) nameLabel.textContent = isBiz ? 'Business / Brand Name' : 'Display Name';
+        if (nameInput) nameInput.placeholder = isBiz ? 'e.g. Kape & Co. Studio' : 'e.g. Maria Santos';
+        if (nameHint) {
+          nameHint.textContent = isBiz
+            ? 'Shown on your Hero Card & Save Contact (.vcf)'
+            : 'Updates your Memory Book cover';
+        }
+        if (modePillDesk) modePillDesk.dataset.modeType = selectedProfileType;
+        if (modePillText) {
+          modePillText.textContent = isBiz ? 'Business Mode Selected' : 'Personal Mode Selected';
+        }
+      };
+
+      modeTiles.forEach((tile) => {
+        tile.addEventListener('click', () => {
+          applyProfileModeUI(tile.dataset.profileType);
+        });
+        tile.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            applyProfileModeUI('business', { focusTile: true });
+          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            applyProfileModeUI('personal', { focusTile: true });
+          }
+        });
+      });
+
+      applyProfileModeUI(selectedProfileType);
 
       codeInput?.addEventListener('input', () => {
         const formatted = formatClaimCodeInput(codeInput.value);
@@ -180,7 +230,11 @@
           return;
         }
         if (!displayName) {
-          showClaimError('Please enter your Display Name.');
+          showClaimError(
+            selectedProfileType === 'business'
+              ? 'Please enter your Business / Brand Name.'
+              : 'Please enter your Display Name.'
+          );
           nameInput?.focus();
           return;
         }
@@ -208,6 +262,7 @@
             displayName,
             email,
             password,
+            profile_type: selectedProfileType,
           });
 
           if (!res.ok) {

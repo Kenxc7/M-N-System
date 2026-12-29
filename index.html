@@ -350,6 +350,10 @@
           </div>
 
           <span id="claim-slug-pill-desktop" class="mn-claim-pill">?u=card • Ready to claim</span>
+          <span id="claim-mode-pill-desktop" class="mn-claim-mode-pill" data-mode-type="personal">
+            <span class="mn-claim-mode-dot" aria-hidden="true"></span>
+            <span id="claim-mode-pill-text">Personal Mode Selected</span>
+          </span>
           <p class="mn-claim-visual-caption">Your digital profile activates as soon as you enter your code.</p>
         </div>
 
@@ -364,6 +368,54 @@
           <p class="mn-claim-subtitle">Enter the one-time code from your card sleeve.</p>
 
           <form id="mn-claim-form" class="mn-auth-form" novalidate>
+            <div class="mn-claim-mode-block">
+              <span id="claim-mode-group-label" class="mn-claim-mode-label">Choose Profile Mode</span>
+              <div class="mn-mode-grid" role="radiogroup" aria-labelledby="claim-mode-group-label">
+                <button type="button" id="claim-mode-personal" class="mn-mode-tile" role="radio"
+                  aria-checked="true" tabindex="0" data-profile-type="personal">
+                  <span class="mn-mode-tile__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                      stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="8" r="4.5" />
+                      <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+                    </svg>
+                  </span>
+                  <span class="mn-mode-tile__copy">
+                    <span class="mn-mode-tile__title">Personal</span>
+                    <span class="mn-mode-tile__sub">Socials, Music &amp; Diary</span>
+                  </span>
+                  <span class="mn-mode-tile__check" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor"
+                      stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </span>
+                </button>
+
+                <button type="button" id="claim-mode-business" class="mn-mode-tile" role="radio"
+                  aria-checked="false" tabindex="-1" data-profile-type="business">
+                  <span class="mn-mode-tile__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                      stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="7" width="18" height="13" rx="2" />
+                      <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+                      <path d="M3 13h18" />
+                    </svg>
+                  </span>
+                  <span class="mn-mode-tile__copy">
+                    <span class="mn-mode-tile__title">Business</span>
+                    <span class="mn-mode-tile__sub">Contact, Services &amp; QR</span>
+                  </span>
+                  <span class="mn-mode-tile__check" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor"
+                      stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </span>
+                </button>
+              </div>
+            </div>
+
             <div class="form-field">
               <label for="claim-code-input" class="form-label">Claim Code</label>
               <div class="mn-key-input-wrap">
@@ -379,10 +431,10 @@
             </div>
 
             <div class="form-field">
-              <label for="claim-name-input" class="form-label">Display Name</label>
+              <label id="claim-name-label" for="claim-name-input" class="form-label">Display Name</label>
               <input id="claim-name-input" class="form-input mn-input" type="text" maxlength="40"
                 autocomplete="name" placeholder="e.g. Maria Santos" required>
-              <span class="mn-field-hint">Updates your Memory Book cover</span>
+              <span id="claim-name-hint" class="mn-field-hint">Updates your Memory Book cover</span>
             </div>
 
             <div class="form-field">

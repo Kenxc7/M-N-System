@@ -116,6 +116,20 @@ Deno.serve(async (req) => {
   const displayName = String(body.displayName ?? '').trim().slice(0, 40);
   const email = String(body.email ?? '').trim().toLowerCase();
   const password = String(body.password ?? '');
+  const rawProfileType = body.profile_type ?? body.profileType;
+
+  let requestedProfileType: 'personal' | 'business' | null = null;
+  if (rawProfileType !== undefined && rawProfileType !== null && String(rawProfileType).trim() !== '') {
+    const normalizedType = String(rawProfileType).trim().toLowerCase();
+    if (normalizedType !== 'personal' && normalizedType !== 'business') {
+      return jsonResponse(
+        { ok: false, error: 'Invalid profile mode. Please choose Personal or Business.' },
+        400,
+        corsHeaders,
+      );
+    }
+    requestedProfileType = normalizedType;
+  }
 
   if (!SLUG_REGEX.test(slug)) {
     return jsonResponse({ ok: false, error: 'Invalid card slug.' }, 400, corsHeaders);
@@ -138,22 +152,54 @@ Deno.serve(async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  // 1. Fetch profile slot
-  const { data: profile, error: profileErr } = await adminClient
+  // 1. Fetch profile slot (gracefully detect whether 002_business_mode.sql columns exist)
+  let hasBusinessCols = true;
+  let profile: {
+    id: string;
+    slug: string;
+    status: string;
+    user_id: string | null;
+    profile_type?: string | null;
+    business_meta?: Record<string, unknown> | null;
+  } | null = null;
+
+  const fullProfileRes = await adminClient
     .from('profiles')
-    .select('id, slug, status, user_id')
+    .select('id, slug, status, user_id, profile_type, business_meta')
     .eq('slug', slug)
     .maybeSingle();
 
-  if (profileErr) {
-    return jsonResponse({ ok: false, error: 'Unable to look up card right now.' }, 500, corsHeaders);
+  if (fullProfileRes.error) {
+    const code = String(fullProfileRes.error.code ?? '');
+    const msg = String(fullProfileRes.error.message ?? '').toLowerCase();
+    const missingBizCol = code === '42703' || msg.includes('profile_type') || msg.includes('business_meta');
+    if (missingBizCol) {
+      hasBusinessCols = false;
+      const baseRes = await adminClient
+        .from('profiles')
+        .select('id, slug, status, user_id')
+        .eq('slug', slug)
+        .maybeSingle();
+      if (baseRes.error) {
+        return jsonResponse({ ok: false, error: 'Unable to look up card right now.' }, 500, corsHeaders);
+      }
+      profile = baseRes.data;
+    } else {
+      return jsonResponse({ ok: false, error: 'Unable to look up card right now.' }, 500, corsHeaders);
+    }
+  } else {
+    profile = fullProfileRes.data;
   }
+
   if (!profile) {
     return jsonResponse({ ok: false, error: 'Card not found.' }, 404, corsHeaders);
   }
   if (profile.status !== 'unclaimed' || profile.user_id !== null) {
     return jsonResponse({ ok: false, error: 'This card has already been claimed.' }, 409, corsHeaders);
   }
+
+  const validatedProfileType: 'personal' | 'business' =
+    requestedProfileType ?? (profile.profile_type === 'business' ? 'business' : 'personal');
 
   // 2. Fetch private claim record
   const { data: claim, error: claimErr } = await adminClient
@@ -255,16 +301,33 @@ Deno.serve(async (req) => {
   const nowIso = new Date().toISOString();
 
   // 6. Atomically link profile (guard against race condition)
+  // Never copy buyer's private login email into public business_meta.email.
+  const updatePayload: Record<string, unknown> = {
+    user_id: newUserId,
+    status: 'active',
+    display_name: displayName,
+    handle: buildHandleFromName(displayName, slug),
+    claimed_at: nowIso,
+    updated_at: nowIso,
+  };
+
+  if (hasBusinessCols) {
+    updatePayload.profile_type = validatedProfileType;
+    const existingMeta = profile.business_meta && typeof profile.business_meta === 'object'
+      ? profile.business_meta
+      : null;
+    if (validatedProfileType === 'business' && (!existingMeta || Object.keys(existingMeta).length === 0)) {
+      updatePayload.business_meta = {
+        servicesTitle: 'Services & Price List',
+        services: [],
+        payments: [],
+      };
+    }
+  }
+
   const { data: linkedProfile, error: linkErr } = await adminClient
     .from('profiles')
-    .update({
-      user_id: newUserId,
-      status: 'active',
-      display_name: displayName,
-      handle: buildHandleFromName(displayName, slug),
-      claimed_at: nowIso,
-      updated_at: nowIso,
-    })
+    .update(updatePayload)
     .eq('id', profile.id)
     .eq('status', 'unclaimed')
     .is('user_id', null)
@@ -302,8 +365,21 @@ Deno.serve(async (req) => {
     admin_id: null,
     target_profile_id: profile.id,
     action: 'claim_card',
-    metadata: { slug: profile.slug, autoConfirmed: autoConfirmEmail },
+    metadata: {
+      slug: profile.slug,
+      profile_type: validatedProfileType,
+      autoConfirmed: autoConfirmEmail,
+    },
   });
 
-  return jsonResponse({ ok: true, slug: profile.slug, autoConfirmed: autoConfirmEmail }, 200, corsHeaders);
+  return jsonResponse(
+    {
+      ok: true,
+      slug: profile.slug,
+      profile_type: validatedProfileType,
+      autoConfirmed: autoConfirmEmail,
+    },
+    200,
+    corsHeaders,
+  );
 });

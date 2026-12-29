@@ -9,6 +9,12 @@
 
 ---
 
+## v2.41.2 Changelog — Buyer Profile Mode Selector on Claim Screen (`index.html`, `js/claim.js`, `claim-card`)
+
+- **Onboarding Mode Choice (`Personal` vs. `Business`):** Added a 2-column theme-aware Bento radiogroup tile selector (`role="radiogroup"` with `ArrowLeft`/`ArrowRight` keyboard switching and circular top-right checkmark badges) directly above `Claim Code` on `#mn-claim-screen`. Defaults to the unclaimed slot's pre-set `profile_type` (or `'personal'`), updates name label (`Display Name` ↔ `Business / Brand Name`), placeholder, helper text, and left-panel mode pill live (`Personal Mode Selected` ↔ `Business Mode Selected`), and sends `profile_type` to the `claim-card` Edge Function. Updated `supabase/functions/claim-card/index.ts` to strictly whitelist `'personal' | 'business'`, seed minimal empty `business_meta` (`{ servicesTitle, services: [], payments: [] }` — never leaking the buyer's login email), gracefully tolerate pre-migration schemas, preserve Auth user rollback protection, and return/audit `profile_type`.
+
+---
+
 ## v2.41.1 Changelog — Business Profile Mode + Services & Price List (`index.html`, `js/business.js`, `002_business_mode.sql`)
 
 - **Full Business Mode Foundation (`v2.41`) + Services & Price List (`v2.41.1`):** Added `supabase/migrations/002_business_mode.sql` (`profile_type` `'personal' | 'business'` protected from non-admin self-updates + `business_meta jsonb` on `profiles`), `window.BusinessStore` in `js/storage.js` (with `?type=business` local demo starter seed, `[]` default on remote profiles, field clamping, URL validation, and graceful local fallback), Business Mode Bento cards (`#business-info`, `#business-services`, `#business-payments`) strictly hidden in Personal Mode (`data-profile-type="personal"`), optional category filter chips (2+ categories only), 4-item auto-collapse (`View all X services` / `Show less`), 1-tap pre-filled `Inquire ->` Messenger/WhatsApp/email/phone handoff, static same-root 3-tab `#business-modal` (`Business Info` | `Services & Prices` | `Payment & QR`) with reorderable `↑`/`↓`/`Edit`/`Delete` controls, and 5-item Business Mode Floating Dock sync (`Home`, `Services`, `Channels`, `Portfolio`, `Payment` + Theme Orb). Zero impact on Personal cards or `shop.html`.

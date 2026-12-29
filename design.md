@@ -7,6 +7,12 @@
 
 ---
 
+## v2.41.2 Changelog — Claim Screen Profile Mode Bento Selector
+
+- **4-Theme Onboarding Selector (`css/style.css`):** Added `.mn-mode-grid` / `.mn-mode-tile` (`Personal` vs. `Business`) and `.mn-claim-mode-pill` using existing `--accent-warm`, `--accent-warm-text`, `--bg-pill`, `--text-main`, and `--text-muted` tokens (stacking cleanly icon-above-text at `< 480px`, `16px` mobile inputs, `0px` horizontal overflow at `360px`, reduced-motion guard).
+
+---
+
 ## v2.41.1 Changelog — Business Profile Mode & Services / Price List Bento Card
 
 - **Theme-Aware Business Bento System:** Added `#business-info`, `#business-services`, `#business-payments`, and the static 3-tab `#business-modal` (`max-height: 92dvh` mobile bottom sheet, `16px` inputs, `>= 44px` hit areas) strictly scoped to `body[data-profile-type="business"]` using existing `--bg-card`, `--bg-subtle`, `--bg-pill`, `--text-main`, `--text-muted`, `--accent-warm-text`, `--accent-warm-soft`, `--accent-dark`, and `--hero-wash-rgb` tokens for automatic WCAG AA contrast across **Pastel Aura**, **Midnight Velvet**, **Matcha Cream**, and **Rose Quartz**.
