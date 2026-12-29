@@ -9,6 +9,12 @@
 
 ---
 
+## v2.42.2 Changelog — Direct Contact & Info Card, 2-Button Hero, Auto-Scroll Moments & 3-Band Desktop Grid
+
+- **Executive Web Cleanup & Contact Hub (`index.html`, `css/style.css`, `js/storage.js`, `js/business.js`, `js/moments.js`, `js/socials.js`):** Removed circular icon buttons from the Business Hero keeping strictly `Save Contact` (`.vcf` exporting all `contactNumbers[]` with CRLF sanitization) + `Book / Inquire →`; replaced `#business-quick-info` with the unified **`DIRECT CONTACT & INFO`** Bento card (`contactNumbers[]` synthesized from legacy `phone`, `Call`/`Copy` pills, Email, Website, merged 2-col Location/Hours bottom strip, and Tab 1 `Contact Numbers` mini-editor up to 5 numbers); restored the Personal-style alternating **`40%/80%` (`44%/82%` mobile) Infinite Auto-Scroll Carousel** for Business `FEATURED MOMENTS` in full-width Band 3 (hiding personal subtitle/default captions/heart stickers); defensively stripped raw `"Description:"` / `"Category:"` prefixes on `#business-services`; made `#socials` `Official Channels` full-width `1fr` when `<= 2` links (odd last spans cleanly when `>= 3`); balanced Band 2 (`repeat(2, minmax(0, 1fr))`) with strict `v2.42.1` 3D Rolodex Wallet containment and exact mobile order via `display: contents`. Zero SQL migrations or Personal Mode regressions.
+
+---
+
 ## v2.42.1 Changelog — 3D Rolodex / Perspective Payment Wallet Stack (`css/style.css`, `js/business.js`)
 
 - **Interactive 3D Rolodex Wallet:** Upgraded `.wallet-deck` to a true CSS 3D perspective stage (`perspective: 1100px; perspective-origin: 50% 35%`) with persistent layered `.wallet-card` nodes across depth slots `0..4`, dynamic top headroom (`0–68px`), legible peeking top-edge brand strips, desktop hover peek-up lift (`-14px`), signature 3D X-axis hinge-down fold (`walletRolodexDrop` `460ms`), reverse hinge-up rise (`walletRolodexRise` `440ms`), staggered `110ms` multi-card riffle cascade (2–4 steps) with cancellation token safety, mobile vertical swipe (`>= 36px`, button-safe), single-card desktop hover tilt, clickable pagination dots, brand-tinted pulsing floor shadow (`.wallet-floor-shadow`), locked `48×48` QR thumbnail framing (`overflow: hidden; object-fit: cover;`), and reduced-motion crossfade fallback. Zero changes to `index.html`, `js/storage.js`, or any excluded files.

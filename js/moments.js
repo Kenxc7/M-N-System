@@ -416,8 +416,20 @@
       }
 
       const cap = document.createElement('figcaption');
+      const isBizCard = isBizProfile();
+      const genericCap = isBizCard && isGenericMomentCaption(moment.caption);
       cap.className = 'moment-card__caption';
-      cap.textContent = moment.caption;
+      if (genericCap) {
+        cap.hidden = true;
+      } else {
+        cap.textContent = moment.caption;
+      }
+
+      if (isBizCard) {
+        reactionBtn.hidden = true;
+        reactionBtn.setAttribute('aria-hidden', 'true');
+        reactionBtn.tabIndex = -1;
+      }
 
       fig.appendChild(media);
       fig.appendChild(cap);
@@ -670,7 +682,7 @@
       sectionEl.classList.toggle('is-biz-moments', isBiz);
 
       if (momentsHeadingEl && isBiz) {
-        momentsHeadingEl.textContent = 'Featured Moments';
+        momentsHeadingEl.textContent = 'FEATURED MOMENTS';
       }
       if (momentsSubtitleEl && isBiz) {
         momentsSubtitleEl.hidden = true;
@@ -680,15 +692,13 @@
         momentsCountPill.hidden = !isBiz || moments.length === 0;
       }
 
+      // Always hide legacy static gallery in v2.42.2; both Personal & Business use the smooth infinite carousel
+      if (bizGalleryEl) bizGalleryEl.hidden = true;
+      if (bizDotsEl) bizDotsEl.hidden = true;
+
       if (moments.length === 0) {
-        if (isBiz && isPublicView()) {
-          sectionEl.hidden = true;
-        } else {
-          sectionEl.hidden = false;
-        }
+        sectionEl.hidden = isBiz && isPublicView();
         viewport.hidden = true;
-        if (bizGalleryEl) bizGalleryEl.hidden = true;
-        if (bizDotsEl) bizDotsEl.hidden = true;
         if (emptyEl) emptyEl.hidden = isBiz && isPublicView();
         track.textContent = '';
         loopWidth = 0;
@@ -702,28 +712,17 @@
       }
 
       sectionEl.hidden = false;
+      viewport.hidden = false;
       if (emptyEl) emptyEl.hidden = true;
 
       if (isEditing) {
-        viewport.hidden = false;
-        if (bizGalleryEl) bizGalleryEl.hidden = true;
-        if (bizDotsEl) bizDotsEl.hidden = true;
         const savedScroll = viewport.scrollLeft;
         renderEditTrack(moments);
         viewport.scrollLeft = savedScroll;
-      } else if (isBiz) {
-        viewport.hidden = true;
-        track.textContent = '';
-        loopWidth = 0;
-        offset = 0;
-        renderBizMomentsGallery(moments);
       } else {
-        viewport.hidden = false;
-        if (bizGalleryEl) bizGalleryEl.hidden = true;
-        if (bizDotsEl) bizDotsEl.hidden = true;
         renderCarousel(moments);
       }
-      window.AppLoader?.bindImages?.(isBiz && !isEditing && bizGalleryEl ? bizGalleryEl : track);
+      window.AppLoader?.bindImages?.(track);
       try {
         window.dispatchEvent(new CustomEvent('mn:business-section-visibility'));
       } catch {
@@ -1884,7 +1883,7 @@
       const nextSubtitle = typeof header?.subtitle === 'string' ? header.subtitle.trim() : HEADER_DEFAULT_SUBTITLE;
       currentHeader = { title: nextTitle, subtitle: nextSubtitle };
       if (isBizProfile()) {
-        if (momentsHeadingEl) momentsHeadingEl.textContent = 'Featured Moments';
+        if (momentsHeadingEl) momentsHeadingEl.textContent = 'FEATURED MOMENTS';
         if (momentsSubtitleEl) momentsSubtitleEl.hidden = true;
         return;
       }

@@ -7,6 +7,12 @@
 
 ---
 
+## v2.42.2 Changelog — 3-Band Desktop Bento, Direct Contact Hub & Auto-Scroll Moments
+
+- **Layout Rhythm & Containment (`css/style.css`):** Balanced Business Mode into Band 1 (Full-width Hero, 2 CTA pills), Band 2 (Symmetric `1fr / 1fr` Bento grid: `Services` + `Official Channels` left, `Direct Contact & Info` + contained `3D Rolodex Wallet` right), and Band 3 (Full-width `FEATURED MOMENTS` infinite auto-scroll carousel) with uniform `20px 22px` desktop / `16px 18px` mobile card padding and crisp `white-space: nowrap` single-row headers.
+
+---
+
 ## v2.42.1 Changelog — 3D Rolodex Perspective Card Stack & Locked QR Thumbnail
 
 - **Wallet Motion & Framing (`css/style.css`):** Added 3D depth-slot transforms (`translate3d` + `scale` + brightness falloff), desktop peek-up hover lift, hinge-down/rise-up keyframes, brand-tinted ambient floor shadow pulse, minimal pagination dots, and clipped `48×48` rounded QR thumbnail framing (`object-fit: cover`).

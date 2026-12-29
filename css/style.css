@@ -13809,3 +13809,433 @@ body[data-profile-type="business"] .page-shell {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   v2.42.2 Executive Business Layout Cleanup, Direct Contact & Info Card,
+   Streamlined 2-Button Hero Row & Full-Width Featured Moments Auto-Scroll
+   100% isolated to body[data-profile-type="business"].
+   ========================================================================== */
+
+body[data-profile-type="personal"] .biz-moments-band {
+  display: contents;
+}
+
+/* 1. Uniform Generous Padding & Crisp Single-Row Headers on Business Cards */
+body[data-profile-type="business"] .biz-services-card,
+body[data-profile-type="business"] .biz-contact-card,
+body[data-profile-type="business"] .biz-payments-card,
+body[data-profile-type="business"] #socials.socials-card,
+body[data-profile-type="business"] #moments.moments-card {
+  padding: 20px 22px;
+  border-radius: 22px;
+}
+
+body[data-profile-type="business"] .biz-card-header,
+body[data-profile-type="business"] #socials .socials-header,
+body[data-profile-type="business"] #moments .moments-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: nowrap;
+}
+
+body[data-profile-type="business"] .biz-edit-btn,
+body[data-profile-type="business"] #socials .socials-edit-toggle,
+body[data-profile-type="business"] #socials .socials-add-btn,
+body[data-profile-type="business"] #moments .moments-edit-toggle,
+body[data-profile-type="business"] #moments .moments-add-btn {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+body[data-profile-type="business"] #moments .moments-header-copy,
+body[data-profile-type="business"] #socials .socials-header-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+body[data-profile-type="business"] #moments .moments-title-row,
+body[data-profile-type="business"] #socials .socials-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+body[data-profile-type="business"] #moments #moments-heading,
+body[data-profile-type="business"] #socials #socials-heading {
+  white-space: nowrap;
+  margin: 0;
+}
+
+body[data-profile-type="business"] #moments .moments-controls,
+body[data-profile-type="business"] #socials .socials-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
+
+body[data-profile-type="business"] .biz-count-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 2. Streamlined 2-Button Hero Action Row (NO circular icons) */
+body[data-profile-type="business"] .biz-action-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+  padding: 0 16px 16px;
+}
+
+body[data-profile-type="business"] .biz-action-row .biz-btn-primary,
+body[data-profile-type="business"] .biz-action-row .biz-btn-accent {
+  height: 44px;
+  padding: 0 20px;
+  font-size: 0.86rem;
+}
+
+@media (max-width: 767px) {
+  body[data-profile-type="business"] .biz-action-row .biz-btn-primary,
+  body[data-profile-type="business"] .biz-action-row .biz-btn-accent {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 14px;
+    font-size: 0.82rem;
+  }
+
+  body[data-profile-type="business"] .biz-action-row.is-single-cta .biz-btn-primary {
+    flex: 1 1 100%;
+  }
+
+  body[data-profile-type="business"] .biz-services-card,
+  body[data-profile-type="business"] .biz-contact-card,
+  body[data-profile-type="business"] .biz-payments-card,
+  body[data-profile-type="business"] #socials.socials-card,
+  body[data-profile-type="business"] #moments.moments-card {
+    padding: 16px 18px;
+  }
+
+  body[data-profile-type="business"] #moments .moments-controls .moments-add-btn,
+  body[data-profile-type="business"] #moments .moments-controls .moments-edit-toggle {
+    padding: 0 10px;
+    font-size: 0.74rem;
+  }
+}
+
+/* 3. Unified DIRECT CONTACT & INFO Card (#business-contact) */
+.biz-contact-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.biz-header-icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--accent-warm-soft);
+  color: var(--accent-warm-text);
+  flex-shrink: 0;
+}
+
+.biz-contact-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.biz-contact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 16px;
+  background: var(--bg-subtle);
+  border: var(--border-subtle);
+  transition: border-color var(--transition-fast);
+}
+
+.biz-contact-row:hover {
+  border-color: color-mix(in srgb, var(--accent-warm) 35%, transparent);
+}
+
+.biz-contact-row__main {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.biz-contact-row__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-warm-soft);
+  color: var(--accent-warm-text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-warm) 22%, transparent);
+  flex-shrink: 0;
+}
+
+.biz-contact-row__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.biz-contact-row__value {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.biz-contact-row__value.is-tabular {
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.biz-contact-row__value.is-email {
+  word-break: break-all;
+  font-size: 0.86rem;
+}
+
+.biz-contact-row__label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.biz-contact-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.biz-contact-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 9999px;
+  border: var(--border-subtle);
+  background: var(--bg-pill);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.biz-contact-pill.is-accent {
+  background: var(--accent-warm-soft);
+  border-color: color-mix(in srgb, var(--accent-warm) 38%, transparent);
+  color: var(--accent-warm-text);
+}
+
+.biz-contact-pill.is-copied {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+  color: var(--accent-dark-text);
+}
+
+.biz-contact-pill:hover {
+  border-color: var(--accent-warm);
+}
+
+.biz-info-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: var(--border-subtle);
+}
+
+.biz-info-strip.is-single-tile {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.biz-info-strip__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  border: var(--border-subtle);
+  min-width: 0;
+}
+
+.biz-info-strip__icon {
+  color: var(--accent-warm-text);
+  display: grid;
+  place-items: center;
+  padding-top: 2px;
+  flex-shrink: 0;
+}
+
+.biz-info-strip__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.biz-contacts-editor {
+  margin-top: 2px;
+}
+
+/* 4. Smart Official Channels Grid (1fr for <=2 links, 2-col for >=3, odd last spans) */
+#socials.is-biz-channels .socials-grid.is-biz-single-col {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#socials.is-biz-channels .socials-grid.is-biz-odd-grid > .social-mini-card:last-child {
+  grid-column: 1 / -1;
+}
+
+/* 5. Featured Moments Auto-Scroll Carousel Polish in Business Mode */
+body[data-profile-type="business"] #moments .reaction-pill {
+  display: none !important;
+}
+
+body[data-profile-type="business"] #moments .moment-card__caption[hidden] {
+  display: none !important;
+}
+
+body[data-profile-type="business"] #moments .moments-viewport {
+  min-height: 215px;
+}
+
+body[data-profile-type="business"] #moments .moment-card__media {
+  height: 215px;
+}
+
+body[data-profile-type="business"] #moments .moment-card--narrow {
+  flex: 0 0 44%;
+}
+
+body[data-profile-type="business"] #moments .moment-card--wide {
+  flex: 0 0 82%;
+}
+
+/* 6. Strict 3D Wallet Containment Inside #business-payments */
+body[data-profile-type="business"] .biz-payments-card {
+  padding-bottom: 24px;
+  overflow: visible;
+}
+
+body[data-profile-type="business"] .wallet-floor-shadow {
+  margin-bottom: 2px;
+}
+
+/* 7. Exact 3-Band Desktop (>= 1024px) & Clean Mobile (< 1024px) Ordering */
+@media (max-width: 1023px) {
+  body[data-profile-type="business"] .biz-bento-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  body[data-profile-type="business"] .biz-col-primary,
+  body[data-profile-type="business"] .biz-col-secondary,
+  body[data-profile-type="business"] .biz-moments-band {
+    display: contents;
+  }
+
+  body[data-profile-type="business"] #business-contact { order: 1; }
+  body[data-profile-type="business"] #business-services { order: 2; }
+  body[data-profile-type="business"] #socials { order: 3; }
+  body[data-profile-type="business"] #moments { order: 4; }
+  body[data-profile-type="business"] #business-payments { order: 5; }
+}
+
+@media (max-width: 767px) {
+  .biz-contact-pill::after {
+    content: "";
+    position: absolute;
+    inset: -6px -2px;
+  }
+
+  .biz-info-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  body[data-profile-type="business"] .biz-action-row {
+    justify-content: flex-end;
+    padding: 0 28px 22px;
+  }
+
+  /* Band 2: Clean Symmetric 2-Column Bento Grid */
+  body[data-profile-type="business"] .biz-bento-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+
+  body[data-profile-type="business"] .biz-col-primary,
+  body[data-profile-type="business"] .biz-col-secondary {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  /* Band 3: Full-Width Featured Moments Infinite Auto-Scroll Showcase */
+  body[data-profile-type="business"] .biz-moments-band {
+    display: block;
+    grid-column: 1 / -1;
+    margin-top: 0;
+    min-width: 0;
+  }
+
+  body[data-profile-type="business"] #moments .moments-viewport {
+    min-height: 270px;
+  }
+
+  body[data-profile-type="business"] #moments .moment-card__media {
+    height: 270px;
+  }
+
+  body[data-profile-type="business"] #moments .moment-card--narrow {
+    flex: 0 0 40%;
+  }
+
+  body[data-profile-type="business"] #moments .moment-card--wide {
+    flex: 0 0 80%;
+  }
+
+  body[data-profile-type="business"] .biz-bento-grid.is-single-col {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 780px;
+    width: 100%;
+    margin: 0 auto;
+  }
+}

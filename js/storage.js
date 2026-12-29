@@ -3122,13 +3122,19 @@
     tagline: 'Your daily dose of happiness, one cup at a time.',
     category: 'Coffee Shop & Café',
     openStatus: 'Open Now · Until 10 PM',
-    location: 'Quezon City, PH',
+    location: 'Quezon City, Philippines',
+    address: 'Quezon City, Philippines',
     hours: 'Mon – Sun · 8:00 AM – 10:00 PM',
+    storeHours: 'Mon – Sun · 8:00 AM – 10:00 PM',
+    contactNumbers: [
+      { id: 'tel-1', label: 'Mobile · Main Line', number: '+63 917 555 0148' },
+    ],
     phone: '+63 917 555 0148',
     email: 'hello@kapeco.ph',
     bookingUrl: 'https://m.me/61596858306428',
     mapsUrl: 'https://maps.google.com/?q=Quezon+City+Metro+Manila',
     website: '',
+    websiteUrl: '',
     servicesTitle: DEFAULT_SERVICES_TITLE,
     services: [
       {
@@ -3199,12 +3205,16 @@
     category: '',
     openStatus: '',
     location: '',
+    address: '',
     hours: '',
+    storeHours: '',
+    contactNumbers: [],
     phone: '',
     email: '',
     bookingUrl: '',
     mapsUrl: '',
     website: '',
+    websiteUrl: '',
     servicesTitle: DEFAULT_SERVICES_TITLE,
     services: [],
     paymentAccounts: [],
@@ -3279,6 +3289,17 @@
     };
   };
 
+  const normalizeContactNumber = (raw, idx) => {
+    if (!raw || typeof raw !== 'object') return null;
+    const number = clampStr(raw.number, 28);
+    if (!number) return null;
+    return {
+      id: clampStr(raw.id, 48) || `tel-${idx + 1}`,
+      label: clampStr(raw.label, 32) || (idx === 0 ? 'Mobile · Main Line' : 'Phone'),
+      number,
+    };
+  };
+
   const normalizeBusinessMeta = (raw, { isRemote = false } = {}) => {
     const base = isRemote ? EMPTY_REMOTE_BUSINESS_META : STARTER_BUSINESS_META;
     const src = raw && typeof raw === 'object' ? raw : {};
@@ -3302,14 +3323,43 @@
       paymentAccounts = paymentAccounts.map((acc, idx) => (idx === 0 ? { ...acc, qrUrl: legacyQr } : acc));
     }
 
+    // Contact numbers[] with automatic synthesis from legacy `phone` & mirror back
+    const hasExplicitContacts = Array.isArray(src.contactNumbers);
+    const hasExplicitPhone = Object.prototype.hasOwnProperty.call(src, 'phone');
+    const legacyPhone = hasExplicitPhone ? clampStr(src.phone, 28) : base.phone;
+    let contactNumbers = hasExplicitContacts
+      ? src.contactNumbers.map(normalizeContactNumber).filter(Boolean).slice(0, 5)
+      : (isRemote || hasExplicitPhone ? [] : base.contactNumbers.map((c) => ({ ...c })));
+    if (contactNumbers.length === 0 && !hasExplicitContacts && legacyPhone) {
+      contactNumbers = [{ id: 'tel-primary', label: 'Mobile · Main Line', number: legacyPhone }];
+    }
+    const syncedPhone = contactNumbers[0]?.number || (hasExplicitContacts ? '' : legacyPhone);
+
+    const hasAddr = Object.prototype.hasOwnProperty.call(src, 'address');
+    const hasLoc = Object.prototype.hasOwnProperty.call(src, 'location');
+    const location = hasAddr ? clampStr(src.address, 80) : (hasLoc ? clampStr(src.location, 80) : base.location);
+
+    const hasStoreHrs = Object.prototype.hasOwnProperty.call(src, 'storeHours');
+    const hasHrs = Object.prototype.hasOwnProperty.call(src, 'hours');
+    const hours = hasStoreHrs ? clampStr(src.storeHours, 60) : (hasHrs ? clampStr(src.hours, 60) : base.hours);
+
+    const hasWebUrl = Object.prototype.hasOwnProperty.call(src, 'websiteUrl');
+    const hasWeb = Object.prototype.hasOwnProperty.call(src, 'website');
+    const website = hasWebUrl
+      ? sanitizeBusinessUrl(src.websiteUrl, { allowContact: false })
+      : (hasWeb ? sanitizeBusinessUrl(src.website, { allowContact: false }) : base.website);
+
     return {
       businessName: Object.prototype.hasOwnProperty.call(src, 'businessName') ? clampStr(src.businessName, 60) : base.businessName,
       tagline: Object.prototype.hasOwnProperty.call(src, 'tagline') ? clampStr(src.tagline, 120) : base.tagline,
       category: Object.prototype.hasOwnProperty.call(src, 'category') ? clampStr(src.category, 36) : base.category,
       openStatus: Object.prototype.hasOwnProperty.call(src, 'openStatus') ? clampStr(src.openStatus, 40) : base.openStatus,
-      location: Object.prototype.hasOwnProperty.call(src, 'location') ? clampStr(src.location, 80) : base.location,
-      hours: Object.prototype.hasOwnProperty.call(src, 'hours') ? clampStr(src.hours, 60) : base.hours,
-      phone: Object.prototype.hasOwnProperty.call(src, 'phone') ? clampStr(src.phone, 28) : base.phone,
+      location,
+      address: location,
+      hours,
+      storeHours: hours,
+      contactNumbers,
+      phone: syncedPhone,
       email: Object.prototype.hasOwnProperty.call(src, 'email') ? clampStr(src.email, 80) : base.email,
       bookingUrl: Object.prototype.hasOwnProperty.call(src, 'bookingUrl')
         ? sanitizeBusinessUrl(src.bookingUrl, { allowContact: true })
@@ -3317,9 +3367,8 @@
       mapsUrl: Object.prototype.hasOwnProperty.call(src, 'mapsUrl')
         ? sanitizeBusinessUrl(src.mapsUrl, { allowContact: false })
         : base.mapsUrl,
-      website: Object.prototype.hasOwnProperty.call(src, 'website')
-        ? sanitizeBusinessUrl(src.website, { allowContact: false })
-        : base.website,
+      website,
+      websiteUrl: website,
       servicesTitle,
       services,
       paymentAccounts,

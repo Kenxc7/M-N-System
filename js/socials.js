@@ -431,6 +431,8 @@
 
       sectionEl.classList.toggle('is-editing', isEditing);
       sectionEl.classList.toggle('is-biz-channels', isBiz);
+      gridEl.classList.toggle('is-biz-single-col', isBiz && socials.length <= 2);
+      gridEl.classList.toggle('is-biz-odd-grid', isBiz && socials.length >= 3 && socials.length % 2 === 1);
       if (editToggleBtn) {
         editToggleBtn.disabled = isEmpty;
         editToggleBtn.setAttribute('aria-pressed', String(isEditing));

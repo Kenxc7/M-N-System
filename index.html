@@ -667,8 +667,8 @@
         </div>
       </div>
 
-      <!-- v2.42 Business Mode Single-Row Luminous Action Dock -->
-      <div id="biz-hero-dock" class="biz-hero-dock biz-only">
+      <!-- v2.42.2 Business Mode Streamlined 2-Button Action Row (NO circular icons) -->
+      <div id="biz-hero-dock" class="biz-action-row biz-hero-dock biz-only">
         <button type="button" id="biz-save-contact-btn" class="biz-btn-primary">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -683,40 +683,6 @@
           <span>Book / Inquire</span>
           <span aria-hidden="true">→</span>
         </a>
-
-        <div class="biz-dock-icons" id="biz-dock-icons">
-          <a id="biz-call-cta" class="biz-btn-icon" href="#" aria-label="Call business" title="Call" hidden>
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z" />
-            </svg>
-          </a>
-          <a id="biz-maps-cta" class="biz-btn-icon" href="#" target="_blank" rel="noopener noreferrer"
-            aria-label="Directions on Maps" title="Directions" hidden>
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-              <circle cx="12" cy="10" r="3" />
-            </svg>
-          </a>
-          <a id="biz-web-cta" class="biz-btn-icon" href="#" target="_blank" rel="noopener noreferrer"
-            aria-label="Visit website" title="Website" hidden>
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <path d="M12 3a15 15 0 0 1 0 18" />
-              <path d="M12 3a15 15 0 0 0 0 18" />
-            </svg>
-          </a>
-          <a id="biz-email-cta" class="biz-btn-icon" href="#" aria-label="Email business" title="Email" hidden>
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="2" y="4" width="20" height="16" rx="2" />
-              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-            </svg>
-          </a>
-        </div>
       </div>
     </section>
 
@@ -1154,46 +1120,12 @@
     <!-- v2.35 Mobile Slim Dark Music Strip Mount Slot (moved cleanly across 768px) -->
     <div id="flow-player-mobile-slot" class="flow-player-mobile-slot" data-personal-only="true" hidden></div>
 
-    <!-- v2.42 Business Bento Wrapper (display:contents in Personal Mode — zero DOM order change) -->
+    <!-- v2.42.2 3-Band Business Bento Wrapper (display:contents in Personal Mode — zero DOM order change) -->
     <div id="biz-bento-grid" class="biz-bento-grid">
       <div class="biz-col-primary">
-        <!-- Asymmetric 2-Col Location & Store Hours Bento Row (Business Mode Only) -->
-        <section id="business-quick-info" class="biz-quick-info biz-only biz-reveal" aria-label="Location and store hours">
-          <article id="biz-location-tile" class="card biz-info-tile" hidden>
-            <span class="biz-info-tile__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
-            </span>
-            <div class="biz-info-tile__copy">
-              <span class="biz-info-tile__label">Location</span>
-              <strong id="biz-location-value" class="biz-info-tile__value"></strong>
-              <a id="biz-open-maps-link" class="biz-info-tile__link" href="#" target="_blank"
-                rel="noopener noreferrer" hidden>Open Maps <span aria-hidden="true">↗</span></a>
-            </div>
-          </article>
-
-          <article id="biz-hours-tile" class="card biz-info-tile" hidden>
-            <span class="biz-info-tile__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"
-                stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 7v5l3 2" />
-              </svg>
-            </span>
-            <div class="biz-info-tile__copy">
-              <span class="biz-info-tile__label">Store Hours</span>
-              <strong id="biz-hours-value" class="biz-info-tile__value"></strong>
-              <span id="biz-hours-sub" class="biz-info-tile__sub" hidden></span>
-            </div>
-          </article>
-        </section>
-
         <!-- v2.42 Visual Signature Menu / Services Card (Business Mode Only) -->
         <section id="business-services" class="card biz-services-card biz-only biz-reveal" aria-labelledby="biz-services-title">
-          <div class="biz-section-header">
+          <div class="biz-card-header biz-section-header">
             <div class="biz-section-heading-group">
               <div class="biz-services-title-row">
                 <h2 id="biz-services-title" class="biz-services-eyebrow">Signature Menu &amp; Services</h2>
@@ -1361,7 +1293,101 @@
       </div>
 
       <div class="biz-col-secondary">
-    <!-- ROW 4: Full-Width "Favorite Moments" / Business "Featured Moments" Card -->
+        <!-- v2.42.2 Unified DIRECT CONTACT & INFO Bento Card (Business Mode Only) -->
+        <section id="business-contact" class="card biz-contact-card biz-only biz-reveal" aria-labelledby="biz-contact-heading">
+          <div class="biz-card-header biz-section-header">
+            <div class="biz-services-title-row">
+              <span class="biz-header-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="2" />
+                  <circle cx="9" cy="11" r="2.2" />
+                  <path d="M5.5 16.5a3.5 3.5 0 0 1 7 0" />
+                  <line x1="15" y1="10" x2="19" y2="10" />
+                  <line x1="15" y1="14" x2="19" y2="14" />
+                </svg>
+              </span>
+              <h2 id="biz-contact-heading" class="biz-services-eyebrow">Direct Contact &amp; Info</h2>
+            </div>
+            <div class="biz-controls-inline" data-role="business-controls">
+              <button type="button" id="open-biz-contact-btn" class="btn btn-secondary biz-edit-btn"
+                aria-label="Edit contact numbers and store info" aria-haspopup="dialog" aria-controls="business-modal">
+                <span>Edit</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="biz-contact-rows" class="biz-contact-rows"></div>
+
+          <div id="biz-info-strip" class="biz-info-strip" hidden>
+            <div id="biz-location-tile" class="biz-info-strip__item" hidden>
+              <span class="biz-info-strip__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+              </span>
+              <div class="biz-info-strip__copy">
+                <span class="biz-info-tile__label">Location</span>
+                <strong id="biz-location-value" class="biz-info-tile__value"></strong>
+                <a id="biz-open-maps-link" class="biz-info-tile__link" href="#" target="_blank"
+                  rel="noopener noreferrer" hidden>Open Maps <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+
+            <div id="biz-hours-tile" class="biz-info-strip__item" hidden>
+              <span class="biz-info-strip__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+              </span>
+              <div class="biz-info-strip__copy">
+                <span class="biz-info-tile__label">Store Hours</span>
+                <strong id="biz-hours-value" class="biz-info-tile__value"></strong>
+                <span id="biz-hours-sub" class="biz-info-tile__sub" hidden></span>
+              </div>
+            </div>
+          </div>
+
+          <div id="biz-contact-empty" class="biz-empty-state" data-role="business-controls" hidden>
+            <p class="biz-empty-state__text">Add your phone numbers, email, website, address, and store hours.</p>
+            <button type="button" id="empty-add-contact-btn" class="btn btn-primary">+ Add Contact Number &amp; Store Info</button>
+          </div>
+        </section>
+
+        <!-- v2.42.1 Multi-Payment Brand-Colored 3D Rolodex Digital Payment Wallet (Business Mode Only) -->
+        <section id="business-payments" class="card biz-payments-card biz-only biz-reveal" aria-labelledby="biz-payments-heading">
+          <div class="biz-card-header biz-section-header">
+            <div class="biz-services-title-row">
+              <h2 id="biz-payments-heading" class="biz-services-eyebrow">Digital Payment Wallet</h2>
+              <span id="biz-payments-count" class="biz-count-pill" hidden>0</span>
+            </div>
+            <div class="biz-controls-inline" data-role="business-controls">
+              <button type="button" id="open-biz-payments-btn" class="btn btn-secondary biz-edit-btn"
+                aria-label="Manage payment wallet accounts" aria-haspopup="dialog" aria-controls="business-modal">
+                <span id="biz-payments-edit-label">+ Add / Edit</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="biz-wallet-wrap" class="biz-wallet-wrap" hidden>
+            <div id="biz-wallet-tabs" class="wallet-tabs" role="tablist" aria-label="Payment accounts"></div>
+            <div id="biz-wallet-deck" class="wallet-deck"></div>
+          </div>
+
+          <div id="biz-payments-empty" class="biz-empty-state" data-role="business-controls" hidden>
+            <p class="biz-empty-state__text">Add GCash, Maya, BPI, BDO, or custom payment cards &amp; QR passes.</p>
+            <button type="button" id="empty-add-payment-btn" class="btn btn-primary">+ Add Payment Card</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Band 3 (Full Width on Desktop >= 1024px; order:4 on Mobile): Infinite Auto-Scroll Carousel -->
+      <div class="biz-moments-band">
+    <!-- ROW 4: Full-Width "Favorite Moments" / Business "FEATURED MOMENTS" Card -->
     <section id="moments" class="card moments-card" aria-labelledby="moments-heading">
       <div class="moments-header">
         <div class="moments-header-copy">
@@ -1470,32 +1496,6 @@
       <div id="moments-empty" class="moments-empty" hidden>
         <p class="moments-empty__text">No moments yet</p>
         <button type="button" id="empty-add-moment-btn" class="btn btn-primary moments-add-btn">+ Add Photo</button>
-      </div>
-    </section>
-
-    <!-- v2.42 Multi-Payment Brand-Colored Digital Payment Wallet (Business Mode Only) -->
-    <section id="business-payments" class="card biz-payments-card biz-only biz-reveal" aria-labelledby="biz-payments-heading">
-      <div class="biz-section-header">
-        <div class="biz-services-title-row">
-          <h2 id="biz-payments-heading" class="biz-services-eyebrow">Digital Payment Wallet</h2>
-          <span id="biz-payments-count" class="biz-count-pill" hidden>0</span>
-        </div>
-        <div class="biz-controls-inline" data-role="business-controls">
-          <button type="button" id="open-biz-payments-btn" class="btn btn-secondary biz-edit-btn"
-            aria-label="Manage payment wallet accounts" aria-haspopup="dialog" aria-controls="business-modal">
-            <span id="biz-payments-edit-label">+ Add / Edit</span>
-          </button>
-        </div>
-      </div>
-
-      <div id="biz-wallet-wrap" class="biz-wallet-wrap" hidden>
-        <div id="biz-wallet-tabs" class="wallet-tabs" role="tablist" aria-label="Payment accounts"></div>
-        <div id="biz-wallet-deck" class="wallet-deck"></div>
-      </div>
-
-      <div id="biz-payments-empty" class="biz-empty-state" data-role="business-controls" hidden>
-        <p class="biz-empty-state__text">Add GCash, Maya, BPI, BDO, or custom payment cards &amp; QR passes.</p>
-        <button type="button" id="empty-add-payment-btn" class="btn btn-primary">+ Add Payment Card</button>
       </div>
     </section>
       </div>
@@ -1840,12 +1840,33 @@
             <label class="form-label" for="biz-in-maps">Google Maps / Directions URL (optional)</label>
             <input id="biz-in-maps" class="form-input" type="url" maxlength="240" placeholder="https://maps.google.com/?q=...">
           </div>
-          <div class="form-field">
-            <label class="form-label" for="biz-in-phone">Phone / Mobile</label>
-            <input id="biz-in-phone" class="form-input" type="tel" maxlength="28" placeholder="+63 917 555 0148">
+          <div class="biz-span-2 biz-subform biz-contacts-editor">
+            <div class="biz-subform__head biz-subform__head--split">
+              <h3 class="biz-subform__title">Contact Numbers</h3>
+              <span class="biz-field-hint"><span id="biz-tel-editor-count">0</span>/5 numbers</span>
+            </div>
+            <div class="biz-form-grid">
+              <div class="form-field">
+                <label class="form-label" for="biz-tel-label-in">Label</label>
+                <input id="biz-tel-label-in" class="form-input" type="text" maxlength="32"
+                  placeholder="Mobile · Main Line, Viber...">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="biz-tel-num-in">Phone Number *</label>
+                <input id="biz-tel-num-in" class="form-input" type="tel" maxlength="28"
+                  placeholder="+63 917 555 0148">
+              </div>
+            </div>
+            <p id="biz-tel-error" class="biz-form-error" role="alert" hidden></p>
+            <div class="biz-subform__actions">
+              <button type="button" id="biz-tel-save-btn" class="btn btn-primary">+ Add Number</button>
+              <button type="button" id="biz-tel-cancel-edit-btn" class="btn btn-secondary" hidden>Cancel Edit</button>
+            </div>
+            <div id="biz-tel-editor-list" class="biz-editor-list"></div>
           </div>
-          <div class="form-field">
-            <label class="form-label" for="biz-in-email">Email</label>
+
+          <div class="form-field biz-span-2">
+            <label class="form-label" for="biz-in-email">Business Email</label>
             <input id="biz-in-email" class="form-input" type="email" maxlength="80" placeholder="hello@business.com">
           </div>
           <div class="form-field biz-span-2">

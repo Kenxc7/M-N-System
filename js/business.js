@@ -13,6 +13,7 @@
 
   const MAX_SERVICES = 24;
   const MAX_PAYMENTS = 10;
+  const MAX_CONTACTS = 5;
   const COLLAPSE_LIMIT = 4;
 
   const PAYMENT_BRANDS = {
@@ -46,8 +47,10 @@
   let activeTab = 'info';
   let editingServiceId = null;
   let editingPaymentId = null;
+  let editingContactId = null;
   let draftServices = [];
   let draftServicePhotoUrl = '';
+  let draftContacts = [];
   let draftPayments = [];
   let draftPayQrUrl = '';
   let lastTriggerEl = null;
@@ -163,8 +166,26 @@
   const hasAnyInquiryChannel = (meta) => Boolean(
     sanitizeUrl(meta?.bookingUrl, true) ||
     (meta?.email && meta.email.trim()) ||
-    sanitizePhoneForTel(meta?.phone)
+    sanitizePhoneForTel(meta?.contactNumbers?.[0]?.number || meta?.phone)
   );
+
+  const stripRawLabelPrefix = (raw, kind) => {
+    const str = String(raw || '').trim();
+    if (!str) return '';
+    if (kind === 'description') return str.replace(/^(?:description|desc)\s*:\s*/i, '').trim();
+    if (kind === 'category') return str.replace(/^(?:category|cat)\s*:\s*/i, '').trim();
+    return str;
+  };
+
+  const formatDisplayHost = (rawUrl) => {
+    try {
+      const u = new URL(rawUrl);
+      const path = u.pathname === '/' ? '' : u.pathname.replace(/\/+$/, '');
+      return `${u.hostname.replace(/^www\./i, '')}${path}`;
+    } catch {
+      return String(rawUrl || '').replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+    }
+  };
 
   /* ------------------------------------------------------------------------
      Client-Side <canvas> Image Compression (Services <= 400px, QR <= 800px)
@@ -248,13 +269,24 @@
       `ORG:${escapeVCard(name)}`,
     ];
     if (meta.category) lines.push(`TITLE:${escapeVCard(meta.category)}`);
-    const tel = sanitizePhoneForTel(meta.phone);
-    if (tel) lines.push(`TEL;TYPE=WORK,VOICE:${tel}`);
-    if (meta.email) lines.push(`EMAIL;TYPE=WORK:${escapeVCard(meta.email)}`);
-    const url = sanitizeUrl(meta.website, false) || window.location.href;
+    const contacts = Array.isArray(meta.contactNumbers) && meta.contactNumbers.length
+      ? meta.contactNumbers
+      : (meta.phone ? [{ label: 'Mobile', number: meta.phone }] : []);
+    contacts.forEach((c) => {
+      const tel = sanitizePhoneForTel(c.number);
+      if (!tel) return;
+      const lbl = String(c.label || '').toLowerCase();
+      const telType = lbl.includes('land') || lbl.includes('office') ? 'WORK,VOICE' : 'CELL,VOICE';
+      lines.push(`TEL;TYPE=${telType}:${tel}`);
+    });
+    if (meta.email) lines.push(`EMAIL;TYPE=WORK:${escapeVCard(meta.email.replace(/[\r\n]/g, ''))}`);
+    const web = sanitizeUrl(meta.websiteUrl || meta.website, false);
+    const url = web || window.location.href.replace(/[\r\n]/g, '');
     if (url) lines.push(`URL:${url}`);
-    if (meta.location) lines.push(`ADR;TYPE=WORK:;;${escapeVCard(meta.location)};;;;`);
-    const noteParts = [meta.tagline, meta.hours].filter(Boolean);
+    const addr = meta.address || meta.location;
+    if (addr) lines.push(`ADR;TYPE=WORK:;;${escapeVCard(addr)};;;;`);
+    const hrs = meta.storeHours || meta.hours;
+    const noteParts = [meta.tagline, hrs].filter(Boolean);
     if (noteParts.length) lines.push(`NOTE:${escapeVCard(noteParts.join(' | '))}`);
     lines.push('END:VCARD');
 
@@ -308,22 +340,14 @@
       taglineEl.hidden = !meta.tagline;
     }
 
-    // Single-row Luminous Action Dock
+    // Streamlined 2-Button Action Row (Save Contact + optional Book / Inquire ->)
     const primaryCta = $('biz-primary-cta');
-    const callCta = $('biz-call-cta');
-    const mapsCta = $('biz-maps-cta');
-    const webCta = $('biz-web-cta');
-    const emailCta = $('biz-email-cta');
-
     const bookingUrl = sanitizeUrl(meta.bookingUrl, true);
-    const tel = sanitizePhoneForTel(meta.phone);
-    const mapsUrl = sanitizeUrl(meta.mapsUrl, false);
-    const webUrl = sanitizeUrl(meta.website, false);
-    const email = (meta.email || '').trim();
+    const hasBooking = Boolean(bookingUrl);
 
     if (primaryCta) {
-      primaryCta.hidden = !bookingUrl;
-      if (bookingUrl) {
+      primaryCta.hidden = !hasBooking;
+      if (hasBooking) {
         primaryCta.href = bookingUrl;
         if (/^(mailto:|tel:)/i.test(bookingUrl)) {
           primaryCta.removeAttribute('target');
@@ -335,78 +359,245 @@
       }
     }
 
-    if (callCta) {
-      callCta.hidden = !tel;
-      if (tel) callCta.href = `tel:${tel}`;
-    }
-    if (mapsCta) {
-      mapsCta.hidden = !mapsUrl;
-      if (mapsUrl) mapsCta.href = mapsUrl;
-    }
-    if (webCta) {
-      webCta.hidden = !webUrl;
-      if (webUrl) webCta.href = webUrl;
-    }
-    if (emailCta) {
-      emailCta.hidden = !email;
-      if (email) emailCta.href = `mailto:${encodeURIComponent(email)}`;
-    }
+    const heroDock = $('biz-hero-dock');
+    if (heroDock) heroDock.classList.toggle('is-single-cta', !hasBooking);
 
-    const iconsWrap = $('biz-dock-icons');
-    if (iconsWrap) {
-      iconsWrap.hidden = !Boolean(tel || mapsUrl || webUrl || email);
-    }
-
-    const dockTitle = $('biz-save-contact-btn');
-    if (dockTitle) {
-      dockTitle.setAttribute('aria-label', `Save ${displayName} contact (.vcf)`);
+    const saveBtn = $('biz-save-contact-btn');
+    if (saveBtn) {
+      saveBtn.setAttribute('aria-label', `Save ${displayName} contact (.vcf)`);
     }
   };
 
   /* ------------------------------------------------------------------------
-     2. Asymmetric 2-Column Location & Store Hours (#business-quick-info)
+     2. Unified DIRECT CONTACT & INFO Card (#business-contact — v2.42.2)
      ------------------------------------------------------------------------ */
-  const renderQuickInfo = (meta) => {
-    const sec = $('business-quick-info');
+  const renderContactCard = (meta) => {
+    const sec = $('business-contact');
+    const rowsWrap = $('biz-contact-rows');
+    const infoStrip = $('biz-info-strip');
     const locTile = $('biz-location-tile');
     const locVal = $('biz-location-value');
     const mapsLink = $('biz-open-maps-link');
     const hrsTile = $('biz-hours-tile');
     const hrsVal = $('biz-hours-value');
     const hrsSub = $('biz-hours-sub');
-    if (!sec) return;
+    const emptyEl = $('biz-contact-empty');
+    if (!sec || !rowsWrap) return;
 
-    const hasLoc = Boolean(meta.location);
-    const hasHrs = Boolean(meta.hours);
+    const contacts = Array.isArray(meta.contactNumbers) ? meta.contactNumbers : [];
+    const email = (meta.email || '').trim();
+    const website = sanitizeUrl(meta.websiteUrl || meta.website, false);
+    const address = (meta.address || meta.location || '').trim();
+    const storeHours = (meta.storeHours || meta.hours || '').trim();
+    const mapsUrl = sanitizeUrl(meta.mapsUrl, false);
 
-    if (locTile && locVal) {
-      locTile.hidden = !hasLoc;
-      locVal.textContent = meta.location || '';
-      const safeMaps = sanitizeUrl(meta.mapsUrl, false);
-      if (mapsLink) {
-        mapsLink.hidden = !safeMaps;
-        if (safeMaps) mapsLink.href = safeMaps;
-      }
+    const hasRows = Boolean(contacts.length || email || website);
+    const hasStrip = Boolean(address || storeHours);
+    const viewOnly = isViewMode();
+
+    if (!hasRows && !hasStrip) {
+      sec.hidden = viewOnly;
+      rowsWrap.textContent = '';
+      rowsWrap.hidden = true;
+      if (infoStrip) infoStrip.hidden = true;
+      if (emptyEl) emptyEl.hidden = viewOnly;
+      return;
     }
 
-    if (hrsTile && hrsVal) {
-      hrsTile.hidden = !hasHrs;
-      const parts = String(meta.hours || '').split(/\s*[·|]\s*/);
-      if (parts.length >= 2) {
-        hrsVal.textContent = parts[0];
-        if (hrsSub) {
-          hrsSub.textContent = parts.slice(1).join(' · ');
-          hrsSub.hidden = false;
+    sec.hidden = false;
+    if (emptyEl) emptyEl.hidden = true;
+    rowsWrap.textContent = '';
+    rowsWrap.hidden = !hasRows;
+
+    const makeIconBadge = (paths, extraCircle = null) => {
+      const span = document.createElement('span');
+      span.className = 'biz-contact-row__icon';
+      span.setAttribute('aria-hidden', 'true');
+      const svg = createSvgEl('svg', {
+        viewBox: '0 0 24 24',
+        width: '17',
+        height: '17',
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': '1.9',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+      });
+      paths.forEach((d) => svg.appendChild(createSvgEl('path', { d })));
+      if (extraCircle) svg.appendChild(createSvgEl('circle', extraCircle));
+      span.appendChild(svg);
+      return span;
+    };
+
+    const makeCopyPill = (textToCopy, toastLabel, ariaLabel) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'biz-contact-pill';
+      btn.textContent = 'Copy';
+      btn.setAttribute('aria-label', ariaLabel);
+      btn.addEventListener('click', async () => {
+        const ok = await copySafe(textToCopy);
+        if (ok) {
+          btn.textContent = 'Copied ✓';
+          btn.classList.add('is-copied');
+          window.setTimeout(() => {
+            if (btn.isConnected) {
+              btn.textContent = 'Copy';
+              btn.classList.remove('is-copied');
+            }
+          }, 1800);
+          showToast(toastLabel);
+        } else {
+          showToast('Please select and copy manually.');
         }
-      } else {
-        hrsVal.textContent = meta.hours || '';
-        if (hrsSub) hrsSub.hidden = true;
+      });
+      return btn;
+    };
+
+    // Multi-number Call / Copy rows
+    contacts.forEach((entry) => {
+      const row = document.createElement('div');
+      row.className = 'biz-contact-row';
+
+      const main = document.createElement('div');
+      main.className = 'biz-contact-row__main';
+      main.appendChild(makeIconBadge([
+        'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z',
+      ]));
+
+      const copy = document.createElement('div');
+      copy.className = 'biz-contact-row__copy';
+      const valEl = document.createElement('span');
+      valEl.className = 'biz-contact-row__value is-tabular';
+      valEl.textContent = entry.number;
+      const lblEl = document.createElement('span');
+      lblEl.className = 'biz-contact-row__label';
+      lblEl.textContent = entry.label || 'Phone';
+      copy.append(valEl, lblEl);
+      main.appendChild(copy);
+
+      const actions = document.createElement('div');
+      actions.className = 'biz-contact-row__actions';
+      const tel = sanitizePhoneForTel(entry.number);
+      if (tel) {
+        const callLink = document.createElement('a');
+        callLink.className = 'biz-contact-pill is-accent';
+        callLink.href = `tel:${tel}`;
+        callLink.textContent = 'Call';
+        callLink.setAttribute('aria-label', `Call ${entry.label || entry.number}`);
+        actions.appendChild(callLink);
       }
+      actions.appendChild(makeCopyPill(entry.number, 'Number copied!', `Copy ${entry.number}`));
+
+      row.append(main, actions);
+      rowsWrap.appendChild(row);
+    });
+
+    // Business Email Row
+    if (email) {
+      const row = document.createElement('div');
+      row.className = 'biz-contact-row';
+
+      const main = document.createElement('div');
+      main.className = 'biz-contact-row__main';
+      main.appendChild(makeIconBadge([
+        'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z',
+        'm22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7',
+      ]));
+      const copy = document.createElement('div');
+      copy.className = 'biz-contact-row__copy';
+      const valEl = document.createElement('span');
+      valEl.className = 'biz-contact-row__value is-email';
+      valEl.textContent = email;
+      const lblEl = document.createElement('span');
+      lblEl.className = 'biz-contact-row__label';
+      lblEl.textContent = 'Business Email';
+      copy.append(valEl, lblEl);
+      main.appendChild(copy);
+
+      const actions = document.createElement('div');
+      actions.className = 'biz-contact-row__actions';
+      const mailLink = document.createElement('a');
+      mailLink.className = 'biz-contact-pill is-accent';
+      mailLink.href = `mailto:${encodeURIComponent(email)}`;
+      mailLink.textContent = 'Email';
+      mailLink.setAttribute('aria-label', `Email ${email}`);
+      actions.appendChild(mailLink);
+      actions.appendChild(makeCopyPill(email, 'Email copied!', `Copy ${email}`));
+
+      row.append(main, actions);
+      rowsWrap.appendChild(row);
     }
 
-    const visibleCount = (hasLoc ? 1 : 0) + (hasHrs ? 1 : 0);
-    sec.hidden = visibleCount === 0;
-    sec.classList.toggle('is-single-tile', visibleCount === 1);
+    // Official Website Row
+    if (website) {
+      const row = document.createElement('div');
+      row.className = 'biz-contact-row';
+
+      const main = document.createElement('div');
+      main.className = 'biz-contact-row__main';
+      main.appendChild(makeIconBadge([
+        'M3 12h18',
+        'M12 3a15 15 0 0 1 0 18',
+        'M12 3a15 15 0 0 0 0 18',
+      ], { cx: '12', cy: '12', r: '9' }));
+      const copy = document.createElement('div');
+      copy.className = 'biz-contact-row__copy';
+      const valEl = document.createElement('span');
+      valEl.className = 'biz-contact-row__value';
+      valEl.textContent = formatDisplayHost(website);
+      const lblEl = document.createElement('span');
+      lblEl.className = 'biz-contact-row__label';
+      lblEl.textContent = 'Official Website';
+      copy.append(valEl, lblEl);
+      main.appendChild(copy);
+
+      const actions = document.createElement('div');
+      actions.className = 'biz-contact-row__actions';
+      const openLink = document.createElement('a');
+      openLink.className = 'biz-contact-pill is-accent';
+      openLink.href = website;
+      openLink.target = '_blank';
+      openLink.rel = 'noopener noreferrer';
+      openLink.textContent = 'Open ↗';
+      openLink.setAttribute('aria-label', `Open ${formatDisplayHost(website)} in a new tab`);
+      actions.appendChild(openLink);
+
+      row.append(main, actions);
+      rowsWrap.appendChild(row);
+    }
+
+    // Merged Bottom 2-Column Sub-Strip (Location & Store Hours)
+    if (infoStrip) {
+      const hasLoc = Boolean(address);
+      const hasHrs = Boolean(storeHours);
+      infoStrip.hidden = !hasStrip;
+      infoStrip.classList.toggle('is-single-tile', (hasLoc ? 1 : 0) + (hasHrs ? 1 : 0) === 1);
+
+      if (locTile && locVal) {
+        locTile.hidden = !hasLoc;
+        locVal.textContent = address;
+        if (mapsLink) {
+          mapsLink.hidden = !mapsUrl;
+          if (mapsUrl) mapsLink.href = mapsUrl;
+        }
+      }
+
+      if (hrsTile && hrsVal) {
+        hrsTile.hidden = !hasHrs;
+        const parts = storeHours.split(/\s*[·|]\s*/);
+        if (parts.length >= 2) {
+          hrsVal.textContent = parts[0];
+          if (hrsSub) {
+            hrsSub.textContent = parts.slice(1).join(' · ');
+            hrsSub.hidden = false;
+          }
+        } else {
+          hrsVal.textContent = storeHours;
+          if (hrsSub) hrsSub.hidden = true;
+        }
+      }
+    }
   };
 
   /* ------------------------------------------------------------------------
@@ -580,22 +771,24 @@
       topRow.append(nameWrap, priceEl);
       body.appendChild(topRow);
 
-      // Clean editorial copy (NO "Description:" or "Category:" prefixes!)
-      if (service.description) {
+      // Clean editorial copy — defensively strip any legacy "Description:" or "Category:" prefixes
+      const cleanDesc = stripRawLabelPrefix(service.description, 'description');
+      const cleanCat = stripRawLabelPrefix(service.category, 'category');
+      if (cleanDesc) {
         const descEl = document.createElement('p');
         descEl.className = 'biz-service-desc';
-        descEl.textContent = service.description;
+        descEl.textContent = cleanDesc;
         body.appendChild(descEl);
       }
 
-      if (service.category || canInquire) {
+      if (cleanCat || canInquire) {
         const bottomRow = document.createElement('div');
         bottomRow.className = 'biz-service-bottom';
 
         const catSlot = document.createElement('span');
         catSlot.className = 'biz-service-cat-pill';
-        if (service.category) {
-          catSlot.textContent = service.category;
+        if (cleanCat) {
+          catSlot.textContent = cleanCat;
         } else {
           catSlot.hidden = true;
         }
@@ -1249,9 +1442,9 @@
   const syncDesktopGridCollapse = () => {
     const grid = $('biz-bento-grid');
     if (!grid) return;
-    const momHidden = $('moments')?.hidden ?? true;
-    const payHidden = $('business-payments')?.hidden ?? true;
-    grid.classList.toggle('is-single-col', momHidden && payHidden);
+    const leftEmpty = Boolean($('business-services')?.hidden) && Boolean($('socials')?.hidden);
+    const rightEmpty = Boolean($('business-contact')?.hidden) && Boolean($('business-payments')?.hidden);
+    grid.classList.toggle('is-single-col', leftEmpty || rightEmpty);
   };
 
   const initStaggeredReveal = () => {
@@ -1298,7 +1491,7 @@
     currentMeta = meta;
     if (profileType !== 'business') return;
     renderBusinessHero(meta);
-    renderQuickInfo(meta);
+    renderContactCard(meta);
     renderServicesCard(meta);
     renderWalletCard(meta);
     initStaggeredReveal();
@@ -1605,6 +1798,67 @@
     });
   };
 
+  const resetContactForm = () => {
+    editingContactId = null;
+    if ($('biz-tel-label-in')) $('biz-tel-label-in').value = '';
+    if ($('biz-tel-num-in')) $('biz-tel-num-in').value = '';
+    if ($('biz-tel-save-btn')) $('biz-tel-save-btn').textContent = '+ Add Number';
+    if ($('biz-tel-cancel-edit-btn')) $('biz-tel-cancel-edit-btn').hidden = true;
+    if ($('biz-tel-error')) { $('biz-tel-error').hidden = true; $('biz-tel-error').textContent = ''; }
+  };
+
+  const renderContactsEditorList = () => {
+    const listEl = $('biz-tel-editor-list');
+    const countEl = $('biz-tel-editor-count');
+    if (countEl) countEl.textContent = String(draftContacts.length);
+    if (!listEl) return;
+    listEl.textContent = '';
+
+    draftContacts.forEach((c) => {
+      const row = document.createElement('div');
+      row.className = 'biz-editor-row';
+
+      const info = document.createElement('div');
+      info.className = 'biz-editor-row__copy';
+      const title = document.createElement('strong');
+      title.textContent = c.number;
+      const meta = document.createElement('span');
+      meta.textContent = c.label || 'Phone';
+      info.append(title, meta);
+
+      const actions = document.createElement('div');
+      actions.className = 'biz-editor-row__actions';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'biz-row-btn';
+      editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', () => {
+        editingContactId = c.id;
+        if ($('biz-tel-label-in')) $('biz-tel-label-in').value = c.label || '';
+        if ($('biz-tel-num-in')) $('biz-tel-num-in').value = c.number || '';
+        if ($('biz-tel-save-btn')) $('biz-tel-save-btn').textContent = 'Update Number';
+        if ($('biz-tel-cancel-edit-btn')) $('biz-tel-cancel-edit-btn').hidden = false;
+        if ($('biz-tel-error')) $('biz-tel-error').hidden = true;
+        $('biz-tel-num-in')?.focus();
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'biz-row-btn is-danger';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', () => {
+        draftContacts = draftContacts.filter((item) => item.id !== c.id);
+        if (editingContactId === c.id) resetContactForm();
+        renderContactsEditorList();
+      });
+
+      actions.append(editBtn, delBtn);
+      row.append(info, actions);
+      listEl.appendChild(row);
+    });
+  };
+
   const openBusinessModal = (tabKey = 'info', triggerEl = null) => {
     if (isViewMode() || !currentMeta) return;
     const modal = $('business-modal');
@@ -1613,18 +1867,20 @@
 
     lastTriggerEl = triggerEl || document.activeElement;
 
-    // Populate Tab 1: Business Info
+    // Populate Tab 1: Business Info & Contact Numbers
     if ($('biz-in-name')) $('biz-in-name').value = currentMeta.businessName || '';
     if ($('biz-in-tagline')) $('biz-in-tagline').value = currentMeta.tagline || '';
     if ($('biz-in-category')) $('biz-in-category').value = currentMeta.category || '';
     if ($('biz-in-open-status')) $('biz-in-open-status').value = currentMeta.openStatus || '';
-    if ($('biz-in-hours')) $('biz-in-hours').value = currentMeta.hours || '';
-    if ($('biz-in-location')) $('biz-in-location').value = currentMeta.location || '';
+    if ($('biz-in-hours')) $('biz-in-hours').value = currentMeta.storeHours || currentMeta.hours || '';
+    if ($('biz-in-location')) $('biz-in-location').value = currentMeta.address || currentMeta.location || '';
     if ($('biz-in-maps')) $('biz-in-maps').value = currentMeta.mapsUrl || '';
-    if ($('biz-in-phone')) $('biz-in-phone').value = currentMeta.phone || '';
+    draftContacts = Array.isArray(currentMeta.contactNumbers) ? currentMeta.contactNumbers.map((c) => ({ ...c })) : [];
+    resetContactForm();
+    renderContactsEditorList();
     if ($('biz-in-email')) $('biz-in-email').value = currentMeta.email || '';
     if ($('biz-in-booking')) $('biz-in-booking').value = currentMeta.bookingUrl || '';
-    if ($('biz-in-website')) $('biz-in-website').value = currentMeta.website || '';
+    if ($('biz-in-website')) $('biz-in-website').value = currentMeta.websiteUrl || currentMeta.website || '';
     if ($('biz-info-error')) { $('biz-info-error').hidden = true; $('biz-info-error').textContent = ''; }
 
     // Populate Tab 2: Services
@@ -1702,18 +1958,24 @@
       return;
     }
 
+    const addr = ($('biz-in-location')?.value || '').trim();
+    const hrs = ($('biz-in-hours')?.value || '').trim();
     const patch = {
       businessName: ($('biz-in-name')?.value || '').trim(),
       tagline: ($('biz-in-tagline')?.value || '').trim(),
       category: ($('biz-in-category')?.value || '').trim(),
       openStatus: ($('biz-in-open-status')?.value || '').trim(),
-      hours: ($('biz-in-hours')?.value || '').trim(),
-      location: ($('biz-in-location')?.value || '').trim(),
+      hours: hrs,
+      storeHours: hrs,
+      location: addr,
+      address: addr,
       mapsUrl: rawMaps,
-      phone: ($('biz-in-phone')?.value || '').trim(),
+      contactNumbers: draftContacts,
+      phone: draftContacts[0]?.number || '',
       email: ($('biz-in-email')?.value || '').trim(),
       bookingUrl: rawBooking,
       website: rawWebsite,
+      websiteUrl: rawWebsite,
       servicesTitle: ($('biz-in-services-title')?.value || '').trim() || 'Signature Menu & Services',
       services: draftServices,
       paymentAccounts: draftPayments,
@@ -1737,10 +1999,41 @@
      ------------------------------------------------------------------------ */
   const bindEvents = () => {
     $('open-biz-info-btn')?.addEventListener('click', (e) => openBusinessModal('info', e.currentTarget));
+    $('open-biz-contact-btn')?.addEventListener('click', (e) => openBusinessModal('info', e.currentTarget));
+    $('empty-add-contact-btn')?.addEventListener('click', (e) => openBusinessModal('info', e.currentTarget));
     $('open-biz-services-btn')?.addEventListener('click', (e) => openBusinessModal('services', e.currentTarget));
     $('empty-add-service-btn')?.addEventListener('click', (e) => openBusinessModal('services', e.currentTarget));
     $('open-biz-payments-btn')?.addEventListener('click', (e) => openBusinessModal('payments', e.currentTarget));
     $('empty-add-payment-btn')?.addEventListener('click', (e) => openBusinessModal('payments', e.currentTarget));
+
+    $('biz-tel-save-btn')?.addEventListener('click', () => {
+      const label = ($('biz-tel-label-in')?.value || '').trim().slice(0, 32) || 'Mobile · Main Line';
+      const number = ($('biz-tel-num-in')?.value || '').trim().slice(0, 28);
+      const errEl = $('biz-tel-error');
+      if (!number) {
+        if (errEl) {
+          errEl.textContent = 'Please enter a phone number.';
+          errEl.hidden = false;
+        }
+        $('biz-tel-num-in')?.focus();
+        return;
+      }
+      if (!editingContactId && draftContacts.length >= MAX_CONTACTS) {
+        if (errEl) {
+          errEl.textContent = `Maximum of ${MAX_CONTACTS} contact numbers reached.`;
+          errEl.hidden = false;
+        }
+        return;
+      }
+      if (editingContactId) {
+        draftContacts = draftContacts.map((c) => (c.id === editingContactId ? { ...c, label, number } : c));
+      } else {
+        draftContacts = [...draftContacts, { id: window.BusinessStore.makeId('tel'), label, number }];
+      }
+      resetContactForm();
+      renderContactsEditorList();
+    });
+    $('biz-tel-cancel-edit-btn')?.addEventListener('click', resetContactForm);
     $('biz-save-contact-btn')?.addEventListener('click', () => {
       if (currentMeta) downloadBusinessVCard(currentMeta);
     });
