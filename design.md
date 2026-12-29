@@ -1,9 +1,15 @@
-# Design Specification — Clean White Bento Digital Diary (`design.md` v2.39)
+# Design Specification — Clean White Bento Digital Diary (`design.md` v2.40)
 
 - **Project:** Personal Profile, Social Links Hub & Game IDs Directory (*"Tambayan ng Social Links"*) — **M&N Card**
 - **Aesthetic Direction:** *"Clean White with Soft Shadows"* modern Bento Grid over a 4-theme aura engine (`Pastel Aura`, `Midnight Velvet`, `Matcha Cream`, `Rose Quartz`)
 - **Companion Implementation Plan:** [plan.md](./plan.md) · **Supabase Setup:** [supabase/SETUP.md](./supabase/SETUP.md)
 - **Target Stack:** Pure Vanilla HTML5, CSS3 Custom Properties, ES6+ JavaScript + pinned `@supabase/supabase-js@2` UMD script (zero build tools)
+
+---
+
+## v2.40 Changelog — Smart-Adaptive WebGL + GSAP Showcase (`shop.html`)
+
+- **Volumetric 3D Stage & Tiered Fallback:** Upgraded `shop.html` to a persistent shared-stage **Three.js + GSAP** showcase (`ACESFilmicToneMapping`, `RoomEnvironment` PMREM studio reflections, dual warm champagne + cool violet rim lights, beveled metallic card body, sharp UV-normalized front/back textures, 3D phone chassis, translucent crystal cube, spheres, torus, and 3D NFC ripple rings) layered behind crisp DOM HUD controls (`5` orbiting feature tiles, `M&N Card Detected` banner, `Flip Card`, and frosted Messenger order panel), automatically degrading to `"lite"` on budget/in-app Android devices and `"fallback"` CSS 3D under reduced-motion or missing WebGL/CDN.
 
 ---
 

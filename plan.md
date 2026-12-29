@@ -1,4 +1,4 @@
-# Project Implementation Plan — Tambayan ng Social Links (`plan.md` v2.39)
+# Project Implementation Plan — Tambayan ng Social Links (`plan.md` v2.40)
 
 - **Project Name / Theme:** Personal Profile, Social Links Hub & Game IDs Directory (*"Tambayan ng Social Links"*) — **M&N Card**
 - **Tech Stack:** Pure Vanilla HTML5, CSS3, ES6+ JavaScript + pinned `@supabase/supabase-js@2` UMD script (single approved external SDK for Auth, Postgres, Storage & Edge Functions; zero React, Tailwind, Vite, or build step)
@@ -6,6 +6,12 @@
 - **Companion Specification:** All CSS custom properties, typography rules, Bento Grid tracks, shadow tokens, and component details defer to [design.md](./design.md)
 - **Supabase Rollout Guide:** [supabase/SETUP.md](./supabase/SETUP.md)
 - **Primary Hosting Target:** GitHub Pages (100% free static hosting)
+
+---
+
+## v2.40 Changelog — Smart-Adaptive Level 2 WebGL + GSAP Showcase (`shop.html`)
+
+- **Three.js + GSAP Shared-Stage Upgrade (`shop.html`, `css/shop.css`, `js/shop.js`):** Upgraded the standalone promotional showcase with a native ES `<script type="importmap">` loading **Three.js `0.170.0`** + **GSAP `3.12.5`** (zero build step) and a 3-tier `window.PERF_TIER` engine (`high` / `lite` / `fallback` with dynamic `import('three')` safety net for offline/blocked networks). Built one persistent volumetric rounded metallic **M&N Card** with `RoomEnvironment` PMREM studio lighting, dual orbiting rim lights, UV-normalized `mn-card-front.jpg` / `mn-card-back.jpg` artwork (with procedural `<canvas>` fallback textures), persistent 3D smartphone with stylized canvas profile screen, floating crystal cube/spheres/torus, `3` concentric 3D NFC ripple rings, deep starfield (`1100` High / `320` Lite), warp-ring circular wrap transition, crisp DOM `M&N Card Detected` banner, interactive front/back card flip, and preserved Messenger pre-filled order flow. Zero edits to the existing profile card, auth, admin, or Supabase files.
 
 ---
 

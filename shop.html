@@ -19,21 +19,34 @@
   <link rel="icon" type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111116'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='22' font-weight='600' fill='%23ffffff'%3EM%26amp%3BN%3C/text%3E%3C/svg%3E">
 
-  <!-- Google Fonts: Playfair Display & Inter (matching main M&N Card site) -->
+  <!-- Google Fonts: Playfair Display & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap">
 
+  <!-- Native ES Import Map for Three.js 0.170.0 (Zero build step) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <!-- GSAP 3.12.5 Motion Engine -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+
   <link rel="stylesheet" href="css/shop.css">
-  <script src="js/shop.js" defer></script>
+  <script type="module" src="js/shop.js"></script>
 </head>
 
-<body>
-  <!-- Deep Cosmic Backdrop & Starfield Canvas -->
+<body data-perf-tier="init">
+  <!-- Deep Cosmic Backdrop, Persistent Three.js WebGL Stage & Warp Ring -->
   <div class="shop-backdrop" aria-hidden="true">
     <div class="shop-ambient-glow"></div>
-    <canvas id="shop-starfield" class="shop-starfield"></canvas>
+    <canvas id="shop-webgl" class="shop-webgl"></canvas>
     <div id="shop-warp-ring" class="warp-ring"></div>
   </div>
 
@@ -103,15 +116,15 @@
       data-goto-scene="3"></button>
   </div>
 
-  <!-- Bottom-Right Contextual CTA (Hidden on Scene 4) -->
+  <!-- Bottom-Right Contextual CTA (Scenes 1–3 only) -->
   <button type="button" id="order-now-fab" class="shop-order-fab" data-goto-scene="3">
     Order Now <span aria-hidden="true">→</span>
   </button>
 
-  <!-- Live Screen-Reader Scene Announcement -->
+  <!-- Screen-Reader Live Scene Announcement -->
   <p id="shop-live-region" class="sr-only" aria-live="polite" aria-atomic="true">Scene 1 of 4: Overview</p>
 
-  <!-- 4-Scene Stage Viewport -->
+  <!-- 4-Scene HUD Overlay Viewport -->
   <main id="shop-viewport" class="shop-viewport">
 
     <!-- ====================================================================
@@ -120,44 +133,21 @@
     <section id="overview" class="shop-scene is-active" data-scene-index="0" aria-labelledby="scene-1-title">
       <div class="scene-inner scene-hero">
         <div class="hero-stage" id="hero-tilt-stage">
-          <!-- Decorative Layered Cosmic Accents -->
-          <div class="hero-orbit-ring" aria-hidden="true"></div>
-          <span class="hero-sphere hero-sphere--a" aria-hidden="true"></span>
-          <span class="hero-sphere hero-sphere--b" aria-hidden="true"></span>
-          <span class="hero-sphere hero-sphere--c" aria-hidden="true"></span>
-
-          <div class="hero-cube" aria-hidden="true">
-            <span class="cube-face cube-front"></span>
-            <span class="cube-face cube-back"></span>
-            <span class="cube-face cube-right"></span>
-            <span class="cube-face cube-left"></span>
-            <span class="cube-face cube-top"></span>
-            <span class="cube-face cube-bottom"></span>
-          </div>
-
-          <!-- 3D Matte Black M&N Card -->
-          <div class="hero-card-float">
-            <div class="hero-card-tilt" id="hero-card-tilt">
+          <!-- CSS 3D Fallback Only (Hidden when WebGL High/Lite is active) -->
+          <div class="fallback-only hero-fallback-wrap">
+            <div class="hero-orbit-ring" aria-hidden="true"></div>
+            <div class="hero-card-float">
               <div class="mn-phys-card" data-fallback-container>
                 <img class="mn-phys-card__img" src="assets/images/mn-card-front.jpg"
                   alt="Matte black M&amp;N Card front design" decoding="async">
                 <div class="mn-phys-card__fallback mn-phys-card__fallback--front" aria-hidden="true">
-                  <div class="fb-top">
-                    <span class="fb-spark">✦</span>
-                    <svg class="fb-nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                      stroke-linecap="round">
-                      <path d="M8.5 16.5a5 5 0 0 1 0-9" />
-                      <path d="M12 19a9 9 0 0 1 0-14" />
-                      <path d="M15.5 21.5a13 13 0 0 1 0-19" />
-                    </svg>
-                  </div>
                   <div class="fb-mid">
                     <span class="fb-mono">M&amp;N</span>
                     <span class="fb-brand">M&amp;N CARD</span>
                   </div>
                   <span class="fb-tag">THE MARK OF CONNECTION</span>
                 </div>
-                <span class="mn-phys-card__sheen" id="hero-card-sheen" aria-hidden="true"></span>
+                <span class="mn-phys-card__sheen" aria-hidden="true"></span>
               </div>
             </div>
           </div>
@@ -176,54 +166,37 @@
     <section id="features" class="shop-scene" data-scene-index="1" aria-labelledby="scene-2-title" aria-hidden="true">
       <div class="scene-inner scene-features">
         <div class="features-stage">
-          <div class="features-orbit-track" aria-hidden="true"></div>
-
-          <!-- 3D Tilted Dark Smartphone Mockup -->
-          <div class="shop-phone shop-phone--features" aria-hidden="true">
-            <div class="phone-island"></div>
-            <div class="phone-screen">
-              <div class="mini-hero">
-                <div class="mini-banner"></div>
-                <div class="mini-hero-row">
-                  <div class="mini-id">
-                    <span class="mini-name">M&amp;N Card</span>
-                    <span class="mini-handle">@mncard</span>
+          <!-- CSS 3D Fallback Phone (Hidden when WebGL is active) -->
+          <div class="fallback-only features-fallback-phone" aria-hidden="true">
+            <div class="shop-phone shop-phone--features">
+              <div class="phone-island"></div>
+              <div class="phone-screen">
+                <div class="mini-hero">
+                  <div class="mini-banner"></div>
+                  <div class="mini-hero-row">
+                    <div class="mini-id">
+                      <span class="mini-name">M&amp;N Card</span>
+                      <span class="mini-handle">@mncard</span>
+                    </div>
+                    <div class="mini-avatar">MN</div>
                   </div>
-                  <div class="mini-avatar">MN</div>
-                </div>
-                <div class="mini-pills">
-                  <span>129 Visits</span>
-                  <span>11 Followers</span>
-                  <span>6 Likes</span>
-                </div>
-              </div>
-
-              <div class="mini-bento">
-                <div class="mini-tile mini-tile--note">
-                  <span class="mini-tile-label">Flow's note</span>
-                  <div class="mini-bar-row">
-                    <span class="mini-play-dot"></span>
-                    <span class="mini-line"></span>
+                  <div class="mini-pills">
+                    <span>129 Visits</span>
+                    <span>11 Followers</span>
+                    <span>6 Likes</span>
                   </div>
                 </div>
-                <div class="mini-tile mini-tile--book">
-                  <span class="mini-book-kicker">M&amp;N</span>
-                  <span class="mini-book-title">Memory Book</span>
+                <div class="mini-bento">
+                  <div class="mini-tile"><span class="mini-tile-label">Flow's note</span></div>
+                  <div class="mini-tile mini-tile--book"><span class="mini-book-title">Memory Book</span></div>
                 </div>
-              </div>
-
-              <div class="mini-socials">
-                <span class="mini-soc-row"></span>
-                <span class="mini-soc-row"></span>
-                <span class="mini-soc-row"></span>
               </div>
             </div>
           </div>
 
-          <!-- 5 Orbiting Frosted Feature Tiles with Tooltips -->
+          <!-- 5 Interactive Orbiting Frosted Feature Tiles (Always Crisp DOM HUD) -->
           <div class="feature-orbit-tiles" role="group" aria-label="M&amp;N Card features">
-            <button type="button" class="feature-tile feature-tile--1" data-feature-tip="Socials &amp; Links"
-              aria-label="Socials and Links">
+            <button type="button" class="feature-tile feature-tile--1" aria-label="Socials and Links">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
                 stroke-linejoin="round" aria-hidden="true">
                 <path d="M9 17H7A5 5 0 0 1 7 7h2" />
@@ -233,8 +206,7 @@
               <span class="feature-tooltip">Socials &amp; Links</span>
             </button>
 
-            <button type="button" class="feature-tile feature-tile--2" data-feature-tip="Built-in Music"
-              aria-label="Built-in Music">
+            <button type="button" class="feature-tile feature-tile--2" aria-label="Built-in Music">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
                 stroke-linejoin="round" aria-hidden="true">
                 <path d="M9 18V5l12-2v13" />
@@ -244,8 +216,7 @@
               <span class="feature-tooltip">Built-in Music</span>
             </button>
 
-            <button type="button" class="feature-tile feature-tile--3" data-feature-tip="Game IDs"
-              aria-label="Game IDs">
+            <button type="button" class="feature-tile feature-tile--3" aria-label="Game IDs">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
                 stroke-linejoin="round" aria-hidden="true">
                 <line x1="6" y1="11" x2="10" y2="11" />
@@ -257,8 +228,7 @@
               <span class="feature-tooltip">Game IDs</span>
             </button>
 
-            <button type="button" class="feature-tile feature-tile--4" data-feature-tip="Favorite Moments"
-              aria-label="Favorite Moments">
+            <button type="button" class="feature-tile feature-tile--4" aria-label="Favorite Moments">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
                 stroke-linejoin="round" aria-hidden="true">
                 <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
@@ -267,8 +237,7 @@
               <span class="feature-tooltip">Favorite Moments</span>
             </button>
 
-            <button type="button" class="feature-tile feature-tile--5" data-feature-tip="3D Memory Book"
-              aria-label="3D Memory Book">
+            <button type="button" class="feature-tile feature-tile--5" aria-label="3D Memory Book">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
                 stroke-linejoin="round" aria-hidden="true">
                 <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
@@ -286,66 +255,40 @@
     </section>
 
     <!-- ====================================================================
-         SCENE 3 — NFC TAP DEMO (Smartphone + M&N Card Contactless Scan)
+         SCENE 3 — NFC TAP DEMO (3D Contactless Scan + Crisp DOM Banner)
          ==================================================================== -->
     <section id="nfc" class="shop-scene" data-scene-index="2" aria-labelledby="scene-3-title" aria-hidden="true">
       <div class="scene-inner scene-nfc">
         <div id="nfc-stage" class="nfc-stage" role="button" tabindex="0"
           aria-label="Replay contactless NFC card tap animation">
-          <!-- Dark Frameless Smartphone -->
-          <div class="shop-phone shop-phone--nfc" aria-hidden="true">
-            <div class="phone-island"></div>
-            <div class="phone-screen nfc-phone-screen">
-              <!-- Slide-Down NFC Detection Banner -->
-              <div class="nfc-notif-banner">
-                <span class="nfc-notif-badge">MN</span>
-                <div class="nfc-notif-copy">
-                  <strong>M&amp;N Card Detected</strong>
-                  <span>@mncard • Profile Loaded</span>
-                </div>
-              </div>
-
-              <div class="nfc-screen-glow"></div>
-
-              <div class="nfc-lock-ui">
-                <span class="nfc-lock-time">9:41</span>
-                <div class="nfc-preview-card">
-                  <span class="nfc-preview-avatar">MN</span>
-                  <div class="nfc-preview-meta">
-                    <span class="nfc-preview-name">M&amp;N Card</span>
-                    <span class="nfc-preview-sub">Ready to view</span>
-                  </div>
-                </div>
-              </div>
+          <!-- Crisp Legible Notification Overlay (Synced with 3D Tap Contact) -->
+          <div id="nfc-hud-banner" class="nfc-hud-banner" role="status" aria-live="polite">
+            <span class="nfc-notif-badge">MN</span>
+            <div class="nfc-notif-copy">
+              <strong>M&amp;N Card Detected</strong>
+              <span>@mncard • Profile Loaded</span>
             </div>
           </div>
 
-          <!-- 3 Luminous Concentric NFC Ripple Waves -->
-          <div class="nfc-ripples" aria-hidden="true">
-            <span class="nfc-ripple nfc-ripple--1"></span>
-            <span class="nfc-ripple nfc-ripple--2"></span>
-            <span class="nfc-ripple nfc-ripple--3"></span>
-          </div>
-
-          <!-- Gliding Matte Black M&N Card -->
-          <div class="nfc-card-mover" aria-hidden="true">
-            <div class="mn-phys-card mn-phys-card--nfc" data-fallback-container>
-              <img class="mn-phys-card__img" src="assets/images/mn-card-front.jpg" alt="" decoding="async">
-              <div class="mn-phys-card__fallback mn-phys-card__fallback--front">
-                <div class="fb-top">
-                  <span class="fb-spark">✦</span>
-                  <svg class="fb-nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                    stroke-linecap="round">
-                    <path d="M8.5 16.5a5 5 0 0 1 0-9" />
-                    <path d="M12 19a9 9 0 0 1 0-14" />
-                    <path d="M15.5 21.5a13 13 0 0 1 0-19" />
-                  </svg>
+          <!-- CSS Fallback Stage (Hidden when WebGL is active) -->
+          <div class="fallback-only nfc-fallback-stage" aria-hidden="true">
+            <div class="shop-phone shop-phone--nfc">
+              <div class="phone-island"></div>
+              <div class="phone-screen nfc-phone-screen">
+                <span class="nfc-lock-time">9:41</span>
+              </div>
+            </div>
+            <div class="nfc-ripples">
+              <span class="nfc-ripple nfc-ripple--1"></span>
+              <span class="nfc-ripple nfc-ripple--2"></span>
+              <span class="nfc-ripple nfc-ripple--3"></span>
+            </div>
+            <div class="nfc-card-mover">
+              <div class="mn-phys-card" data-fallback-container>
+                <img class="mn-phys-card__img" src="assets/images/mn-card-front.jpg" alt="" decoding="async">
+                <div class="mn-phys-card__fallback mn-phys-card__fallback--front">
+                  <div class="fb-mid"><span class="fb-mono">M&amp;N</span></div>
                 </div>
-                <div class="fb-mid">
-                  <span class="fb-mono">M&amp;N</span>
-                  <span class="fb-brand">M&amp;N CARD</span>
-                </div>
-                <span class="fb-tag">THE MARK OF CONNECTION</span>
               </div>
             </div>
           </div>
@@ -368,65 +311,33 @@
     </section>
 
     <!-- ====================================================================
-         SCENE 4 — ORDER SPLIT-SCREEN (Front/Back Flip + Messenger Order Form)
+         SCENE 4 — ORDER SPLIT-SCREEN (3D Flip Showcase + Messenger Form)
          ==================================================================== -->
     <section id="order" class="shop-scene shop-scene--order" data-scene-index="3" aria-labelledby="scene-4-title"
       aria-hidden="true">
       <div class="scene-inner scene-order">
-        <!-- Left Column: Interactive 3D Front & Back Flip Showcase -->
+        <!-- Left Column (Desktop) / Upper Compact Zone (Mobile): Interactive Flip Trigger -->
         <div class="order-card-col">
           <div class="flip-stage">
-            <div class="flip-ghost-card" aria-hidden="true"></div>
-
+            <!-- WebGL mode uses an invisible accessible hit-zone over the live 3D card -->
             <button type="button" id="flip-card-trigger" class="flip-card-btn" aria-pressed="false"
               aria-label="Flip M&amp;N Card to view back design">
-              <div class="flip-card-inner" id="flip-card-inner">
-                <!-- Front Face -->
+              <!-- CSS 3D Fallback Faces (Hidden when WebGL is active) -->
+              <div class="fallback-only flip-card-inner" id="flip-card-inner">
                 <div class="flip-face flip-face--front mn-phys-card" data-fallback-container>
                   <img class="mn-phys-card__img" src="assets/images/mn-card-front.jpg"
                     alt="M&amp;N Card front — matte black obsidian" decoding="async">
                   <div class="mn-phys-card__fallback mn-phys-card__fallback--front" aria-hidden="true">
-                    <div class="fb-top">
-                      <span class="fb-spark">✦</span>
-                      <svg class="fb-nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                        stroke-linecap="round">
-                        <path d="M8.5 16.5a5 5 0 0 1 0-9" />
-                        <path d="M12 19a9 9 0 0 1 0-14" />
-                        <path d="M15.5 21.5a13 13 0 0 1 0-19" />
-                      </svg>
-                    </div>
                     <div class="fb-mid">
                       <span class="fb-mono">M&amp;N</span>
                       <span class="fb-brand">M&amp;N CARD</span>
                     </div>
-                    <span class="fb-tag">THE MARK OF CONNECTION</span>
                   </div>
                 </div>
-
-                <!-- Back Face -->
                 <div class="flip-face flip-face--back mn-phys-card" data-fallback-container>
                   <img class="mn-phys-card__img" src="assets/images/mn-card-back.jpg"
                     alt="M&amp;N Card back — QR code and brand mark" decoding="async">
                   <div class="mn-phys-card__fallback mn-phys-card__fallback--back" aria-hidden="true">
-                    <div class="fb-qr-box">
-                      <svg viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
-                        <rect x="2" y="2" width="10" height="10" rx="1.5" />
-                        <rect x="4" y="4" width="6" height="6" fill="#14141B" />
-                        <rect x="5.5" y="5.5" width="3" height="3" />
-                        <rect x="24" y="2" width="10" height="10" rx="1.5" />
-                        <rect x="26" y="4" width="6" height="6" fill="#14141B" />
-                        <rect x="27.5" y="5.5" width="3" height="3" />
-                        <rect x="2" y="24" width="10" height="10" rx="1.5" />
-                        <rect x="4" y="26" width="6" height="6" fill="#14141B" />
-                        <rect x="5.5" y="27.5" width="3" height="3" />
-                        <rect x="16" y="4" width="4" height="4" />
-                        <rect x="16" y="12" width="4" height="4" />
-                        <rect x="14" y="18" width="8" height="4" />
-                        <rect x="24" y="18" width="6" height="4" />
-                        <rect x="16" y="26" width="6" height="6" />
-                        <rect x="26" y="26" width="8" height="8" rx="1" />
-                      </svg>
-                    </div>
                     <span class="fb-back-caption">SCAN TO CONNECT</span>
                   </div>
                 </div>
