@@ -307,6 +307,9 @@
   document.addEventListener('DOMContentLoaded', async () => {
     const store = window.SocialsStore;
     const sectionEl = document.getElementById('socials');
+    const socialsHeadingEl = document.getElementById('socials-heading');
+    const socialsSubtitleEl = sectionEl?.querySelector('.socials-header-copy .section-subtitle');
+    const socialsCountPill = document.getElementById('socials-count-pill');
     const gridEl = document.getElementById('socials-grid') || sectionEl?.querySelector('.socials-grid');
     const emptyEl = document.getElementById('socials-empty');
     const emptyAddBtn = document.getElementById('empty-add-social-btn');
@@ -394,9 +397,32 @@
       inlineDeleteTimers.clear();
     };
 
+    const isBizProfile = () => document.body.dataset.profileType === 'business';
+    const isPublicView = () => document.body.dataset.mode === 'view';
+
     const updateEditControlsState = () => {
       const isEmpty = socials.length === 0;
-      if (emptyEl) emptyEl.hidden = !isEmpty;
+      const isBiz = isBizProfile();
+
+      if (socialsHeadingEl) {
+        socialsHeadingEl.textContent = isBiz ? 'OFFICIAL CHANNELS' : 'My Socials & Links';
+      }
+      if (socialsSubtitleEl) {
+        socialsSubtitleEl.hidden = isBiz;
+      }
+      if (socialsCountPill) {
+        socialsCountPill.textContent = String(socials.length);
+        socialsCountPill.hidden = !isBiz || isEmpty;
+      }
+
+      // Public View Mode in Business Mode: hide empty section completely (zero dashed empty box)
+      if (isBiz && isPublicView() && isEmpty) {
+        sectionEl.hidden = true;
+      } else {
+        sectionEl.hidden = false;
+      }
+
+      if (emptyEl) emptyEl.hidden = !isEmpty || (isBiz && isPublicView());
       gridEl.hidden = isEmpty;
 
       if (isEmpty && isEditing) {
@@ -404,12 +430,18 @@
       }
 
       sectionEl.classList.toggle('is-editing', isEditing);
+      sectionEl.classList.toggle('is-biz-channels', isBiz);
       if (editToggleBtn) {
         editToggleBtn.disabled = isEmpty;
         editToggleBtn.setAttribute('aria-pressed', String(isEditing));
       }
       if (editToggleLabel) {
         editToggleLabel.textContent = isEditing ? 'Done' : 'Edit';
+      }
+      try {
+        window.dispatchEvent(new CustomEvent('mn:business-section-visibility'));
+      } catch {
+        // Ignore
       }
     };
 
@@ -671,6 +703,13 @@
           );
 
           link.appendChild(main);
+          if (isBizProfile()) {
+            const arrow = document.createElement('span');
+            arrow.className = 'social-biz-arrow';
+            arrow.setAttribute('aria-hidden', 'true');
+            arrow.textContent = '→';
+            link.appendChild(arrow);
+          }
           gridEl.appendChild(link);
           return;
         }
@@ -1047,6 +1086,11 @@
       } finally {
         setBusy(false);
       }
+    });
+
+    // Re-sync Official Channels presentation when profile type is resolved
+    window.addEventListener('mn:profile-type-changed', () => {
+      renderSocials();
     });
   });
 })();

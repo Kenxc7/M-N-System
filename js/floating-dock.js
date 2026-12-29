@@ -143,18 +143,18 @@
       iconSvg: DOCK_ITEMS[2].iconSvg,
     },
     {
-      title: 'Portfolio',
+      title: 'Moments',
       href: '#moments',
       sectionId: 'moments',
       iconSvg: DOCK_ITEMS[3].iconSvg,
     },
     {
-      title: 'Payment',
+      title: 'Wallet',
       href: '#business-payments',
       sectionId: 'business-payments',
       iconSvg:
         '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<rect x="2" y="5" width="20" height="14" rx="2" />' +
+        '<rect x="2" y="5" width="20" height="14" rx="2.5" />' +
         '<line x1="2" y1="10" x2="22" y2="10" />' +
         '</svg>',
     },
@@ -172,7 +172,7 @@
   const getActiveDesktopItems = () => {
     if (!isBusinessMode()) return DOCK_ITEMS;
     return BUSINESS_DOCK_ITEMS.filter((item) => {
-      if (item.sectionId === 'business-services' || item.sectionId === 'business-payments') {
+      if (item.sectionId !== 'home') {
         const el = document.getElementById(item.sectionId);
         return !(el && el.hidden);
       }
@@ -1020,12 +1020,18 @@
     }, { signal });
   };
 
+  const getDockSignature = () => {
+    const type = isBusinessMode() ? 'business' : 'personal';
+    const svc = document.getElementById('business-services')?.hidden ? 0 : 1;
+    const soc = document.getElementById('socials')?.hidden ? 0 : 1;
+    const mom = document.getElementById('moments')?.hidden ? 0 : 1;
+    const pay = document.getElementById('business-payments')?.hidden ? 0 : 1;
+    return `${type}:${svc}:${soc}:${mom}:${pay}`;
+  };
+
   let lastDockSignature = '';
   const syncDockForBusiness = () => {
-    const type = isBusinessMode() ? 'business' : 'personal';
-    const svcEl = document.getElementById('business-services');
-    const payEl = document.getElementById('business-payments');
-    const sig = `${type}:${svcEl?.hidden ? 0 : 1}:${payEl?.hidden ? 0 : 1}`;
+    const sig = getDockSignature();
     if (sig === lastDockSignature) return;
     lastDockSignature = sig;
     initFloatingDock();
@@ -1037,7 +1043,7 @@
   };
 
   const bootDock = () => {
-    lastDockSignature = `${isBusinessMode() ? 'business' : 'personal'}:${document.getElementById('business-services')?.hidden ? 0 : 1}:${document.getElementById('business-payments')?.hidden ? 0 : 1}`;
+    lastDockSignature = getDockSignature();
     initFloatingDock();
     window.addEventListener('mn:profile-type-changed', syncDockForBusiness);
     window.addEventListener('mn:business-rendered', syncDockForBusiness);

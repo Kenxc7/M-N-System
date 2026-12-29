@@ -119,6 +119,9 @@
     const sectionEl = document.getElementById('moments');
     const momentsHeadingEl = document.getElementById('moments-heading');
     const momentsSubtitleEl = document.getElementById('moments-subtitle');
+    const momentsCountPill = document.getElementById('moments-count-pill');
+    const bizGalleryEl = document.getElementById('biz-moments-gallery');
+    const bizDotsEl = document.getElementById('biz-moments-dots');
     const openHeaderEditBtn = document.getElementById('open-edit-moments-header-btn');
     const headerBackdropEl = document.getElementById('moments-header-backdrop');
     const headerModalEl = document.getElementById('moments-header-modal');
@@ -580,29 +583,152 @@
       }
     };
 
-    const renderView = () => {
-      syncEditHeaderUI();
+    const isBizProfile = () => document.body.dataset.profileType === 'business';
+    const isPublicView = () => document.body.dataset.mode === 'view';
+    const isGenericMomentCaption = (cap) => {
+      const s = String(cap || '').trim().toLowerCase();
+      return !s || s === 'memory moment' || /^moment\s+\d+$/.test(s);
+    };
 
-      if (moments.length === 0) {
-        viewport.hidden = true;
-        if (emptyEl) emptyEl.hidden = false;
-        track.textContent = '';
-        loopWidth = 0;
-        offset = 0;
+    const renderBizMomentsGallery = (list) => {
+      if (!bizGalleryEl) return;
+      bizGalleryEl.textContent = '';
+      if (bizDotsEl) bizDotsEl.textContent = '';
+
+      if (list.length === 0) {
+        bizGalleryEl.hidden = true;
+        if (bizDotsEl) bizDotsEl.hidden = true;
         return;
       }
 
-      viewport.hidden = false;
+      bizGalleryEl.hidden = false;
+      const count = list.length;
+      const extraCount = Math.max(0, count - 3);
+      bizGalleryEl.dataset.count = String(Math.min(count, 3));
+
+      list.forEach((item, idx) => {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'biz-moment-tile';
+        if (idx === 0) tile.classList.add('is-featured');
+        if (idx >= 3) tile.classList.add('is-overflow-desktop');
+        tile.dataset.momentId = item.id;
+        const hasCustomCap = !isGenericMomentCaption(item.caption);
+        tile.setAttribute(
+          'aria-label',
+          hasCustomCap ? `Open photo: ${item.caption}` : `Open featured photo ${idx + 1}`
+        );
+
+        const img = document.createElement('img');
+        img.src = item.imageUrl;
+        img.alt = hasCustomCap ? item.caption : `Featured photo ${idx + 1}`;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.draggable = false;
+        tile.appendChild(img);
+
+        if (hasCustomCap) {
+          const cap = document.createElement('span');
+          cap.className = 'biz-moment-caption';
+          cap.textContent = item.caption;
+          tile.appendChild(cap);
+        }
+
+        if (idx === 2 && extraCount > 0) {
+          const more = document.createElement('span');
+          more.className = 'biz-moment-more';
+          more.setAttribute('aria-hidden', 'true');
+          more.textContent = `+${extraCount} more`;
+          tile.appendChild(more);
+        }
+
+        tile.addEventListener('click', () => openLightbox(item.id, tile));
+        bizGalleryEl.appendChild(tile);
+
+        if (bizDotsEl && count > 1) {
+          const dot = document.createElement('span');
+          dot.className = idx === 0 ? 'biz-moment-dot is-active' : 'biz-moment-dot';
+          bizDotsEl.appendChild(dot);
+        }
+      });
+
+      if (bizDotsEl) bizDotsEl.hidden = count <= 1;
+      bizGalleryEl.onscroll = () => {
+        if (!bizDotsEl || count <= 1) return;
+        const firstTile = bizGalleryEl.querySelector('.biz-moment-tile');
+        const stepW = firstTile ? firstTile.getBoundingClientRect().width + 12 : bizGalleryEl.clientWidth * 0.78;
+        const activeIdx = Math.min(count - 1, Math.max(0, Math.round(bizGalleryEl.scrollLeft / Math.max(1, stepW))));
+        Array.from(bizDotsEl.children).forEach((d, i) => {
+          d.classList.toggle('is-active', i === activeIdx);
+        });
+      };
+    };
+
+    const renderView = () => {
+      const isBiz = isBizProfile();
+      syncEditHeaderUI();
+      sectionEl.classList.toggle('is-biz-moments', isBiz);
+
+      if (momentsHeadingEl && isBiz) {
+        momentsHeadingEl.textContent = 'Featured Moments';
+      }
+      if (momentsSubtitleEl && isBiz) {
+        momentsSubtitleEl.hidden = true;
+      }
+      if (momentsCountPill) {
+        momentsCountPill.textContent = moments.length === 1 ? '1 Photo' : `${moments.length} Photos`;
+        momentsCountPill.hidden = !isBiz || moments.length === 0;
+      }
+
+      if (moments.length === 0) {
+        if (isBiz && isPublicView()) {
+          sectionEl.hidden = true;
+        } else {
+          sectionEl.hidden = false;
+        }
+        viewport.hidden = true;
+        if (bizGalleryEl) bizGalleryEl.hidden = true;
+        if (bizDotsEl) bizDotsEl.hidden = true;
+        if (emptyEl) emptyEl.hidden = isBiz && isPublicView();
+        track.textContent = '';
+        loopWidth = 0;
+        offset = 0;
+        try {
+          window.dispatchEvent(new CustomEvent('mn:business-section-visibility'));
+        } catch {
+          // Ignore
+        }
+        return;
+      }
+
+      sectionEl.hidden = false;
       if (emptyEl) emptyEl.hidden = true;
 
       if (isEditing) {
+        viewport.hidden = false;
+        if (bizGalleryEl) bizGalleryEl.hidden = true;
+        if (bizDotsEl) bizDotsEl.hidden = true;
         const savedScroll = viewport.scrollLeft;
         renderEditTrack(moments);
         viewport.scrollLeft = savedScroll;
+      } else if (isBiz) {
+        viewport.hidden = true;
+        track.textContent = '';
+        loopWidth = 0;
+        offset = 0;
+        renderBizMomentsGallery(moments);
       } else {
+        viewport.hidden = false;
+        if (bizGalleryEl) bizGalleryEl.hidden = true;
+        if (bizDotsEl) bizDotsEl.hidden = true;
         renderCarousel(moments);
       }
-      window.AppLoader?.bindImages?.(track);
+      window.AppLoader?.bindImages?.(isBiz && !isEditing && bizGalleryEl ? bizGalleryEl : track);
+      try {
+        window.dispatchEvent(new CustomEvent('mn:business-section-visibility'));
+      } catch {
+        // Ignore
+      }
     };
 
     const stopEdgeScroll = () => {
@@ -1757,6 +1883,11 @@
       const nextTitle = (header?.title || '').trim() || HEADER_DEFAULT_TITLE;
       const nextSubtitle = typeof header?.subtitle === 'string' ? header.subtitle.trim() : HEADER_DEFAULT_SUBTITLE;
       currentHeader = { title: nextTitle, subtitle: nextSubtitle };
+      if (isBizProfile()) {
+        if (momentsHeadingEl) momentsHeadingEl.textContent = 'Featured Moments';
+        if (momentsSubtitleEl) momentsSubtitleEl.hidden = true;
+        return;
+      }
       if (momentsHeadingEl) momentsHeadingEl.textContent = nextTitle;
       if (momentsSubtitleEl) {
         momentsSubtitleEl.textContent = nextSubtitle;
@@ -1887,6 +2018,11 @@
        Initial Render & Delayed Auto-Scroll Start (startDelay: 100ms)
        ====================================================================== */
     renderView();
+
+    window.addEventListener('mn:profile-type-changed', () => {
+      applyHeaderToDom(currentHeader);
+      renderView();
+    });
 
     window.setTimeout(() => {
       isStarted = true;

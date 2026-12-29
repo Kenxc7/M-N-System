@@ -7,6 +7,12 @@
 
 ---
 
+## v2.42 Changelog — Executive Business Bento, Multi-Payment Brand Wallet & Featured Moments
+
+- **Luxury Visual Architecture:** Added unified cinematic Business Hero (specular top hairline glint, emerald status pill, gold verified mark, single-row luminous Action Dock), asymmetric `Location` / `Store Hours` tiles, thumbnail-ready `Signature Menu & Services`, `Official Channels` `2×2` tiles, editorial `Featured Moments` gallery, 10-brand metallic Apple Wallet-style stacked payment cards (`GCash`, `Maya`, `BPI`, `BDO`, `UnionBank`, `GoTyme`, `SeaBank`, `Metrobank`, `PayPal`, `Custom`) with pure-white scanner-safe QR lightbox, staggered reveal motion (reduced-motion guarded), and responsive `1.32fr / 1fr` desktop Bento layout — strictly scoped to `body[data-profile-type="business"]`.
+
+---
+
 ## v2.41.2 Changelog — Claim Screen Profile Mode Bento Selector
 
 - **4-Theme Onboarding Selector (`css/style.css`):** Added `.mn-mode-grid` / `.mn-mode-tile` (`Personal` vs. `Business`) and `.mn-claim-mode-pill` using existing `--accent-warm`, `--accent-warm-text`, `--bg-pill`, `--text-main`, and `--text-muted` tokens (stacking cleanly icon-above-text at `< 480px`, `16px` mobile inputs, `0px` horizontal overflow at `360px`, reduced-motion guard).

@@ -3098,17 +3098,36 @@
      Persists inside profiles.business_meta JSONB with localStorage fallback.
      ======================================================================== */
   const BUSINESS_STORAGE_KEY = 'mn_business_meta_v1';
-  const DEFAULT_SERVICES_TITLE = 'Services & Price List';
+  const DEFAULT_SERVICES_TITLE = 'Signature Menu & Services';
+  const VALID_PAYMENT_PROVIDERS = new Set([
+    'gcash', 'maya', 'bpi', 'bdo', 'unionbank', 'gotyme', 'seabank', 'metrobank', 'paypal', 'custom',
+  ]);
+
+  const inferPaymentProvider = (rawMethod) => {
+    const m = String(rawMethod || '').toLowerCase();
+    if (m.includes('gcash')) return 'gcash';
+    if (m.includes('maya') || m.includes('paymaya')) return 'maya';
+    if (m.includes('bpi')) return 'bpi';
+    if (m.includes('bdo')) return 'bdo';
+    if (m.includes('union')) return 'unionbank';
+    if (m.includes('gotyme') || m.includes('tyme')) return 'gotyme';
+    if (m.includes('sea') || m.includes('mari')) return 'seabank';
+    if (m.includes('metro')) return 'metrobank';
+    if (m.includes('paypal')) return 'paypal';
+    return 'custom';
+  };
 
   const STARTER_BUSINESS_META = {
-    businessName: 'M&N Coffee Bar',
-    tagline: 'Specialty espresso, mobile carts & fresh small-batch roasts.',
-    category: 'Cafe & Catering',
-    location: 'Quezon City, Metro Manila',
-    hours: 'Daily · 8:00 AM – 8:00 PM',
+    businessName: 'Kape & Co. Studio',
+    tagline: 'Your daily dose of happiness, one cup at a time.',
+    category: 'Coffee Shop & Café',
+    openStatus: 'Open Now · Until 10 PM',
+    location: 'Quezon City, PH',
+    hours: 'Mon – Sun · 8:00 AM – 10:00 PM',
     phone: '+63 917 555 0148',
-    email: 'hello@mncoffeebar.ph',
+    email: 'hello@kapeco.ph',
     bookingUrl: 'https://m.me/61596858306428',
+    mapsUrl: 'https://maps.google.com/?q=Quezon+City+Metro+Manila',
     website: '',
     servicesTitle: DEFAULT_SERVICES_TITLE,
     services: [
@@ -3119,40 +3138,58 @@
         description: 'Mobile espresso bar for weddings, birthdays & corporate events',
         category: 'Events',
         badge: 'Popular',
+        imageUrl: '',
       },
       {
         id: 'svc-2',
+        name: 'Iced Spanish Latte',
+        price: '₱160',
+        description: 'Signature house espresso balanced with silky sweetened milk',
+        category: 'Drinks',
+        badge: 'Best Seller',
+        imageUrl: '',
+      },
+      {
+        id: 'svc-3',
         name: 'Wholesale Roasted Beans',
         price: '₱850 / kg',
         description: 'Freshly roasted single-origin & house espresso blends',
         category: 'Products',
         badge: '',
-      },
-      {
-        id: 'svc-3',
-        name: 'Cold Brew Party Bottles',
-        price: '₱1,200',
-        description: 'Set of 6 × 350ml house-steeped iced coffee bottles',
-        category: 'Products',
-        badge: 'New',
+        imageUrl: '',
       },
     ],
-    payments: [
+    paymentAccounts: [
       {
         id: 'pay-1',
-        method: 'GCash',
-        accountName: 'M&N Coffee Bar',
-        accountNumber: '0917 555 0148',
-        notes: 'Send screenshot after transfer',
+        provider: 'gcash',
+        customLabel: '',
+        accountName: 'Kape & Co. Studio',
+        accountNumber: '+63 917 555 0148',
+        note: 'Main store account',
+        qrUrl: '',
       },
       {
         id: 'pay-2',
-        method: 'Maya',
-        accountName: 'M&N Coffee Bar',
-        accountNumber: '0917 555 0148',
-        notes: '',
+        provider: 'maya',
+        customLabel: '',
+        accountName: 'Kape & Co. Studio',
+        accountNumber: '+63 917 555 0148',
+        note: 'Instant wallet transfer',
+        qrUrl: '',
+      },
+      {
+        id: 'pay-3',
+        provider: 'bpi',
+        customLabel: '',
+        accountName: 'Kape & Co. Studio',
+        accountNumber: '1234 5678 90',
+        note: 'Send deposit slip after transfer',
+        qrUrl: '',
       },
     ],
+    payments: [],
+    paymentQrUrl: '',
     qrImageUrl: '',
   };
 
@@ -3160,15 +3197,19 @@
     businessName: '',
     tagline: '',
     category: '',
+    openStatus: '',
     location: '',
     hours: '',
     phone: '',
     email: '',
     bookingUrl: '',
+    mapsUrl: '',
     website: '',
     servicesTitle: DEFAULT_SERVICES_TITLE,
     services: [],
+    paymentAccounts: [],
     payments: [],
+    paymentQrUrl: '',
     qrImageUrl: '',
   };
 
@@ -3212,20 +3253,29 @@
       description: clampStr(raw.description, 140),
       category: clampStr(raw.category, 24),
       badge: clampStr(raw.badge, 18),
+      imageUrl: sanitizeQrImageUrl(raw.imageUrl),
     };
   };
 
-  const normalizePaymentItem = (raw, idx) => {
+  const normalizePaymentAccount = (raw, idx) => {
     if (!raw || typeof raw !== 'object') return null;
-    const method = clampStr(raw.method, 28);
+    const rawProvider = clampStr(raw.provider, 24).toLowerCase();
+    const legacyMethod = clampStr(raw.method, 28);
+    const provider = VALID_PAYMENT_PROVIDERS.has(rawProvider)
+      ? rawProvider
+      : inferPaymentProvider(legacyMethod || rawProvider);
+    const customLabel = clampStr(raw.customLabel, 28) || (provider === 'custom' ? legacyMethod : '');
     const accountNumber = clampStr(raw.accountNumber, 48);
-    if (!method && !accountNumber) return null;
+    const accountName = clampStr(raw.accountName, 60);
+    if (!accountNumber && !accountName) return null;
     return {
       id: clampStr(raw.id, 48) || `pay-${idx + 1}`,
-      method: method || 'Bank Transfer',
-      accountName: clampStr(raw.accountName, 60),
+      provider,
+      customLabel,
+      accountName,
       accountNumber,
-      notes: clampStr(raw.notes, 120),
+      note: clampStr(raw.note ?? raw.notes, 120),
+      qrUrl: sanitizeQrImageUrl(raw.qrUrl),
     };
   };
 
@@ -3238,14 +3288,25 @@
       ? src.services.map(normalizeServiceItem).filter(Boolean).slice(0, 24)
       : (isRemote ? [] : base.services.map((s) => ({ ...s })));
 
-    const payments = Array.isArray(src.payments)
-      ? src.payments.map(normalizePaymentItem).filter(Boolean).slice(0, 12)
-      : (isRemote ? [] : base.payments.map((p) => ({ ...p })));
+    const rawAccountList = Array.isArray(src.paymentAccounts)
+      ? src.paymentAccounts
+      : (Array.isArray(src.payments) ? src.payments : null);
+
+    let paymentAccounts = rawAccountList
+      ? rawAccountList.map(normalizePaymentAccount).filter(Boolean).slice(0, 10)
+      : (isRemote ? [] : base.paymentAccounts.map((p) => ({ ...p })));
+
+    // Legacy v2.41 QR fallback: preserve top-level paymentQrUrl / qrImageUrl on account[0]
+    const legacyQr = sanitizeQrImageUrl(src.paymentQrUrl || src.qrImageUrl || '');
+    if (legacyQr && paymentAccounts.length > 0 && !paymentAccounts[0].qrUrl) {
+      paymentAccounts = paymentAccounts.map((acc, idx) => (idx === 0 ? { ...acc, qrUrl: legacyQr } : acc));
+    }
 
     return {
       businessName: Object.prototype.hasOwnProperty.call(src, 'businessName') ? clampStr(src.businessName, 60) : base.businessName,
       tagline: Object.prototype.hasOwnProperty.call(src, 'tagline') ? clampStr(src.tagline, 120) : base.tagline,
       category: Object.prototype.hasOwnProperty.call(src, 'category') ? clampStr(src.category, 36) : base.category,
+      openStatus: Object.prototype.hasOwnProperty.call(src, 'openStatus') ? clampStr(src.openStatus, 40) : base.openStatus,
       location: Object.prototype.hasOwnProperty.call(src, 'location') ? clampStr(src.location, 80) : base.location,
       hours: Object.prototype.hasOwnProperty.call(src, 'hours') ? clampStr(src.hours, 60) : base.hours,
       phone: Object.prototype.hasOwnProperty.call(src, 'phone') ? clampStr(src.phone, 28) : base.phone,
@@ -3253,15 +3314,19 @@
       bookingUrl: Object.prototype.hasOwnProperty.call(src, 'bookingUrl')
         ? sanitizeBusinessUrl(src.bookingUrl, { allowContact: true })
         : base.bookingUrl,
+      mapsUrl: Object.prototype.hasOwnProperty.call(src, 'mapsUrl')
+        ? sanitizeBusinessUrl(src.mapsUrl, { allowContact: false })
+        : base.mapsUrl,
       website: Object.prototype.hasOwnProperty.call(src, 'website')
         ? sanitizeBusinessUrl(src.website, { allowContact: false })
         : base.website,
       servicesTitle,
       services,
-      payments,
-      qrImageUrl: Object.prototype.hasOwnProperty.call(src, 'qrImageUrl')
-        ? sanitizeQrImageUrl(src.qrImageUrl)
-        : base.qrImageUrl,
+      paymentAccounts,
+      // Keep legacy keys cleanly synchronized/emptied to prevent stale resurrection
+      payments: [],
+      paymentQrUrl: paymentAccounts[0]?.qrUrl || legacyQr || '',
+      qrImageUrl: paymentAccounts[0]?.qrUrl || legacyQr || '',
     };
   };
 
