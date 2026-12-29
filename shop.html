@@ -104,22 +104,25 @@
     <button type="button" class="rail-link" data-goto-scene="3">Order</button>
   </nav>
 
-  <!-- Right Edge (Desktop) / Bottom (Mobile) Pagination Dots -->
-  <div class="shop-dots" role="tablist" aria-label="Showcase scenes">
-    <button type="button" class="shop-dot is-active" role="tab" aria-selected="true" aria-label="Scene 1: Overview"
-      data-goto-scene="0"></button>
-    <button type="button" class="shop-dot" role="tab" aria-selected="false" aria-label="Scene 2: Features"
-      data-goto-scene="1"></button>
-    <button type="button" class="shop-dot" role="tab" aria-selected="false" aria-label="Scene 3: NFC Tap"
-      data-goto-scene="2"></button>
-    <button type="button" class="shop-dot" role="tab" aria-selected="false" aria-label="Scene 4: Order"
-      data-goto-scene="3"></button>
-  </div>
+  <!-- Unified Bottom Chrome (Desktop: independent fixed rail/FAB; Mobile: single bottom bar) -->
+  <div id="shop-bottom-bar" class="shop-bottom-bar">
+    <!-- Right Edge (Desktop) / Bottom-Left (Mobile) Pagination Dots -->
+    <div class="shop-dots" role="tablist" aria-label="Showcase scenes">
+      <button type="button" class="shop-dot is-active" role="tab" aria-selected="true" aria-label="Scene 1: Overview"
+        data-goto-scene="0"></button>
+      <button type="button" class="shop-dot" role="tab" aria-selected="false" aria-label="Scene 2: Features"
+        data-goto-scene="1"></button>
+      <button type="button" class="shop-dot" role="tab" aria-selected="false" aria-label="Scene 3: NFC Tap"
+        data-goto-scene="2"></button>
+      <button type="button" class="shop-dot" role="tab" aria-selected="false" aria-label="Scene 4: Order"
+        data-goto-scene="3"></button>
+    </div>
 
-  <!-- Bottom-Right Contextual CTA (Scenes 1–3 only) -->
-  <button type="button" id="order-now-fab" class="shop-order-fab" data-goto-scene="3">
-    Order Now <span aria-hidden="true">→</span>
-  </button>
+    <!-- Bottom-Right Contextual CTA (Scenes 1–3 only) -->
+    <button type="button" id="order-now-fab" class="shop-order-fab" data-goto-scene="3">
+      Order Now <span aria-hidden="true">→</span>
+    </button>
+  </div>
 
   <!-- Screen-Reader Live Scene Announcement -->
   <p id="shop-live-region" class="sr-only" aria-live="polite" aria-atomic="true">Scene 1 of 4: Overview</p>
@@ -317,7 +320,7 @@
       <div class="scene-inner scene-order">
         <!-- Left Column (Desktop) / Upper Compact Zone (Mobile): Interactive Flip Trigger -->
         <div class="order-card-col">
-          <div class="flip-stage">
+          <div class="flip-stage order-card-spacer">
             <!-- WebGL mode uses an invisible accessible hit-zone over the live 3D card -->
             <button type="button" id="flip-card-trigger" class="flip-card-btn" aria-pressed="false"
               aria-label="Flip M&amp;N Card to view back design">
@@ -366,7 +369,7 @@
               <p id="order-name-error" class="order-error" role="alert" hidden></p>
             </div>
 
-            <div class="order-field">
+            <div class="order-field order-field--qty">
               <label for="order-qty" class="order-label">Quantity</label>
               <div class="qty-stepper">
                 <button type="button" id="qty-minus-btn" class="qty-btn" aria-label="Decrease quantity">−</button>

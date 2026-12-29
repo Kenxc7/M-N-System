@@ -9,6 +9,12 @@
 
 ---
 
+## v2.40.3 Mobile UX Polish — Fixed CTA Heights, Header Scrim & Scene 4 Card Window (`shop.html`)
+
+- **Mobile Layout Fixes (`shop.html`, `css/shop.css`, `js/shop.js`):** Fixed the stretched mobile `Order via Messenger →` oval caused by `flex: 1 1 200px` in column direction by locking `.order-submit-btn` (`48px`) and `.order-demo-btn` (`44px`) to `flex: 0 0 auto`; gave `.shop-header` a compact `60px` height with top dark gradient scrim (`rgba(7,7,13,0.88) → transparent`) and `>= 44px` hit areas; redesigned mobile Scene 4 with a dedicated upper `.order-card-spacer` window (`clamp(190px, 28dvh, 240px)`), dynamically projected `cardGroup` Y-position tracking `scrollTop` 1:1, hidden `accentsGroup` spheres/torus on mobile Scene 4, single-row `QUANTITY` stepper, and scroll-safe downward-only swipe back to Scene 3; balanced the 3-zone mobile stack for Scenes 1–3 with a unified `.shop-bottom-bar` (pagination dots + `Order Now →`, centered dots on Scene 4) and compact `44px` Scene 2 feature tiles. Desktop (`>= 900px`) and `v2.40.2` 3D phone remain intact.
+
+---
+
 ## v2.40.2 Upgrade — Flagship Brushed-Titanium 3D Smartphone & Retina OLED UI (`js/shop.js`)
 
 - **3D Hardware & Screen Polish (`js/shop.js`):** Rebuilt `phoneGroup` (`< 4,000` triangles, zero external `.glb`) with a slim brushed-titanium outer rail (`color: 0x3a3d48, metalness: 0.90, roughness: 0.24`, `bevelSegments: 4`), hairline antenna breaks, protruding Power/Action/Volume side buttons, razor-thin rim exposing a glossy jet-black front glass bezel, recessed matte-glass rear panel with 3-lens camera island + flash/LiDAR, refined 3D Dynamic Island with front lens glint, and an additive coated-glass sheen overlay (`"high"` tier only). Upgraded screen texture to **`1024×2048` Retina Canvas** (iOS status bar, feathered Midnight Velvet Hero Card, micro-glass stat pills, `Flow's note` waveform bars, `Memory Book` miniature diary, real colored Instagram/TikTok/Spotify/Game ID badges, `Favorite Moments` strip, bottom floating dock & home indicator) with automatic `assets/images/mn-phone-screen.jpg` aspect-cover screenshot override.

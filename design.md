@@ -7,6 +7,12 @@
 
 ---
 
+## v2.40.3 Mobile UX Polish — 3-Zone Rhythm, Proportioned CTAs & Scroll-Safe Order Panel (`shop.html`)
+
+- **Mobile Viewport Polish (`360px–899px`):** Eliminated the inflated `Order via Messenger →` oval (`48px` / `44px` locked pills), added a compact `60px` gradient-scrimmed top header, unified the mobile bottom bar (dots + `Order Now →`, centered on Scene 4), compacted mobile Scene 4 with an unobstructed upper 3D flip-card window, hidden stray spheres, single-row `QUANTITY` stepper, `16px` inputs, and balanced Scene 1–3 typography & `44px` orbiting feature tiles.
+
+---
+
 ## v2.40.2 Upgrade — Brushed-Titanium Smartphone & Retina OLED Display (`js/shop.js`)
 
 - **Flagship Product Modeling:** Upgraded the 3D smartphone silhouette inside `shop.html` to a slim brushed-titanium frame with hairline antenna breaks, physical side buttons, jet-black glossy front glass bezel, subtle rear 3-lens camera island, refined 3D Dynamic Island with indigo lens glint, soft diagonal glass reflection (`"high"` tier), and a crisp `1024×2048` Midnight Velvet M&N Card UI with optional `assets/images/mn-phone-screen.jpg` live screenshot support.

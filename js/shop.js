@@ -1403,29 +1403,46 @@ async function initThreeStage(perf, onFallback) {
     const isMob = w < 900;
     const isShort = h < 740;
     const visW = getVisibleWidth();
-    // Safe left-column X for Scene 4 so card clears left nav rail cleanly
+    const fovRad = (camera.fov * Math.PI) / 180;
+
+    // Safe left-column X for Scene 4 desktop so card clears left nav rail cleanly
     const orderCardX = isMob ? 0 : -Math.max(1.55, Math.min(1.98, visW * 0.21));
-    const orderCardScale = isMob ? 0.68 : (w < 1220 ? 0.80 : 0.86);
-    const orderCardY = isMob ? 1.88 : (isShort ? 0.42 : 0.52);
+    const orderCardZ = 0.2;
+    const orderDist = Math.max(1, camera.position.z - orderCardZ);
+    const orderHalfH = Math.tan(fovRad / 2) * orderDist;
+
+    // Mobile Scene 4: project card directly into the upper `.order-card-spacer` window
+    const orderSpacerH = isMob ? Math.min(240, Math.max(190, h * 0.28)) : 0;
+    const orderHeaderPad = isMob ? 64 : 0;
+    const spacerMidPx = orderHeaderPad + orderSpacerH / 2;
+    const spacerNdcY = 1 - (2 * spacerMidPx) / Math.max(1, h);
+    const mobOrderCardY = camera.position.y + spacerNdcY * orderHalfH;
+    const mobOrderCardScale = w <= 375 ? 0.56 : (h < 780 ? 0.58 : 0.62);
+
+    const orderCardScale = isMob ? mobOrderCardScale : (w < 1220 ? 0.80 : 0.86);
+    const orderCardY = isMob ? mobOrderCardY : (isShort ? 0.42 : 0.52);
 
     return {
       isMob,
+      orderHalfH,
+      orderSpacerH,
       heroCardY: isMob ? 0.55 : (isShort ? 0.42 : 0.50),
-      heroCardScale: isMob ? 0.78 : (isShort ? 0.86 : 0.92),
+      heroCardScale: isMob ? 0.70 : (isShort ? 0.86 : 0.92),
       featPhoneY: isMob ? 0.55 : (isShort ? 0.42 : 0.48),
-      featPhoneScale: isMob ? 0.88 : (isShort ? 0.94 : 1.02),
-      nfcPhoneX: isMob ? -0.44 : -0.78,
-      nfcPhoneY: isMob ? 0.48 : 0.45,
-      nfcPhoneScale: isMob ? 0.80 : 1.0,
-      nfcCardX: isMob ? 0.54 : 0.92,
-      nfcCardY: isMob ? 0.46 : 0.48,
+      featPhoneScale: isMob ? 0.76 : (isShort ? 0.94 : 1.02),
+      nfcPhoneX: isMob ? -0.38 : -0.78,
+      nfcPhoneY: isMob ? 0.52 : 0.45,
+      nfcPhoneScale: isMob ? 0.72 : 1.0,
+      nfcCardX: isMob ? 0.48 : 0.92,
+      nfcCardY: isMob ? 0.48 : 0.48,
       nfcCardZ: isMob ? 0.44 : 0.48,
-      nfcCardScale: isMob ? 0.58 : 0.72,
+      nfcCardScale: isMob ? 0.54 : 0.72,
       nfcRippleX: isMob ? 0.12 : 0.15,
       nfcRippleY: 0.62,
       nfcRippleZ: 0.26,
       orderCardX,
       orderCardY,
+      orderCardZ,
       orderCardScale,
     };
   };
@@ -1531,6 +1548,7 @@ const perf = detectPerfTier();
 const scenes = Array.from(document.querySelectorAll('.shop-scene'));
 const railLinks = Array.from(document.querySelectorAll('.rail-link'));
 const dots = Array.from(document.querySelectorAll('.shop-dot'));
+const bottomBar = document.getElementById('shop-bottom-bar');
 const orderFab = document.getElementById('order-now-fab');
 const warpRing = document.getElementById('shop-warp-ring');
 const liveRegion = document.getElementById('shop-live-region');
@@ -1776,6 +1794,7 @@ const animateScene3D = (nextIdx, wrapped) => {
     runtime.cardBaseRotZ = 0.06;
 
     cardGroup.visible = true;
+    accentsGroup.visible = true;
     tl.to(cardGroup.position, { x: 0, y: L.heroCardY, z: 0, duration: wrapped ? 1.0 : 0.85, ease: 'power3.inOut' }, 0);
     tl.to(cardGroup.rotation, {
       x: 0.14,
@@ -1798,6 +1817,7 @@ const animateScene3D = (nextIdx, wrapped) => {
     // Explicitly show smartphone BEFORE animating in (fixes reverse-swipe disappearing phone)
     phoneGroup.visible = true;
     cardGroup.visible = true;
+    accentsGroup.visible = true;
 
     tl.to(cardGroup.position, { x: 0, y: 6.2, z: -0.8, duration: 0.8, ease: 'power3.inOut' }, 0);
     tl.to(cardGroup.rotation, { x: -0.55, y: 0.7, z: 0.16, duration: 0.8, ease: 'power3.inOut' }, 0);
@@ -1813,6 +1833,7 @@ const animateScene3D = (nextIdx, wrapped) => {
     // Side-by-side Scene 3 composition: smartphone clearly visible left-center
     phoneGroup.visible = true;
     cardGroup.visible = true;
+    accentsGroup.visible = true;
 
     tl.to(phoneGroup.position, { x: L.nfcPhoneX, y: L.nfcPhoneY, z: 0, duration: 0.8, ease: 'power3.inOut' }, 0);
     tl.to(phoneGroup.rotation, { x: 0.04, y: 0.24, z: 0, duration: 0.8, ease: 'power3.inOut' }, 0);
@@ -1829,14 +1850,21 @@ const animateScene3D = (nextIdx, wrapped) => {
     tl.to(phoneGroup.position, { x: 0, y: -7.0, z: -0.9, duration: 0.72, ease: 'power3.in' }, 0);
     tl.call(() => { if (currentIndex === 3) phoneGroup.visible = false; }, null, 0.72);
 
-    tl.to(cardGroup.position, { x: L.orderCardX, y: L.orderCardY, z: 0.2, duration: 0.88, ease: 'power3.inOut' }, 0);
+    tl.to(cardGroup.position, { x: L.orderCardX, y: L.orderCardY, z: L.orderCardZ, duration: 0.88, ease: 'power3.inOut' }, 0);
     tl.to(cardGroup.rotation, { x: 0.06, y: targetRotY, z: 0, duration: 0.88, ease: 'power3.inOut' }, 0);
     tl.to(cardGroup.scale, { x: L.orderCardScale, y: L.orderCardScale, z: L.orderCardScale, duration: 0.85, ease: 'power3.out' }, 0);
 
-    // Push accents deeply behind and soften ring opacity so Order card is 100% unobstructed
-    tl.to(accentsGroup.position, { x: L.orderCardX * 0.45, y: 0.2, z: -2.6, duration: 0.85, ease: 'power3.out' }, 0);
-    tl.to(accentsGroup.scale, { x: 0.82, y: 0.82, z: 0.82, duration: 0.85 }, 0);
-    tl.to(torusMat, { opacity: 0.16, duration: 0.6 }, 0);
+    if (L.isMob) {
+      // Hide floating spheres/torus completely on mobile Scene 4 (zero stray peek behind panel)
+      tl.to(torusMat, { opacity: 0, duration: 0.35 }, 0);
+      tl.to(accentsGroup.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.4 }, 0);
+      tl.call(() => { if (currentIndex === 3 && window.innerWidth < 900) accentsGroup.visible = false; }, null, 0.4);
+    } else {
+      accentsGroup.visible = true;
+      tl.to(accentsGroup.position, { x: L.orderCardX * 0.45, y: 0.2, z: -2.6, duration: 0.85, ease: 'power3.out' }, 0);
+      tl.to(accentsGroup.scale, { x: 0.82, y: 0.82, z: 0.82, duration: 0.85 }, 0);
+      tl.to(torusMat, { opacity: 0.16, duration: 0.6 }, 0);
+    }
   }
 };
 
@@ -1884,6 +1912,8 @@ const goToScene = (targetIdx, { updateHash = true, fromAutoTour = false } = {}) 
   });
 
   orderFab?.classList.toggle('is-hidden', currentIndex === 3);
+  bottomBar?.classList.toggle('is-order-scene', currentIndex === 3);
+  if (currentIndex === 3 && scenes[3]) scenes[3].scrollTop = 0;
 
   const g = gsapRef();
   const activeCopy = scenes[currentIndex]?.querySelector('.scene-copy');
@@ -1919,7 +1949,7 @@ const toggleFlip = () => {
 
   const g = gsapRef();
   if (stage3d && g) {
-    const baseAngle = window.innerWidth < 900 ? 0.1 : 0.28;
+    const baseAngle = window.innerWidth < 900 ? 0.1 : 0.24;
     const targetY = isFlipped ? Math.PI + baseAngle : baseAngle;
     g.to(stage3d.cardGroup.rotation, { y: targetY, duration: 0.85, ease: 'power3.inOut' });
   }
@@ -1995,15 +2025,21 @@ window.addEventListener('keydown', (e) => {
   else if (['1', '2', '3', '4'].includes(e.key)) goToScene(Number.parseInt(e.key, 10) - 1);
 });
 
-// Touch swipe navigation (>= 48px, ignored inside form controls / Scene 4 scroll)
+// Touch swipe navigation (>= 48px; scroll-safe in mobile Scene 4)
 let touchStartY = 0;
 let touchStartX = 0;
 let touchAllowed = false;
 window.addEventListener('touchstart', (e) => {
   if (e.touches.length !== 1) return;
-  if (e.target.closest?.('input, textarea, select, button, a, .shop-menu-panel')) { touchAllowed = false; return; }
+  if (e.target.closest?.('.order-panel, input, textarea, select, button, a, .shop-menu-panel')) {
+    touchAllowed = false;
+    return;
+  }
   const orderSec = scenes[3];
-  if (currentIndex === 3 && orderSec && orderSec.scrollHeight > orderSec.clientHeight + 8) { touchAllowed = false; return; }
+  if (currentIndex === 3 && orderSec && orderSec.scrollTop > 2) {
+    touchAllowed = false;
+    return;
+  }
   touchAllowed = true;
   touchStartY = e.touches[0].clientY;
   touchStartX = e.touches[0].clientX;
@@ -2013,17 +2049,30 @@ window.addEventListener('touchend', (e) => {
   touchAllowed = false;
   const dy = touchStartY - e.changedTouches[0].clientY;
   const dx = touchStartX - e.changedTouches[0].clientX;
-  if (Math.abs(dy) >= SWIPE_THRESHOLD_PX && Math.abs(dy) > Math.abs(dx)) {
+  if (Math.abs(dy) <= Math.abs(dx)) return;
+
+  if (currentIndex === 3) {
+    const orderSec = scenes[3];
+    // Only go back to Scene 3 on a deliberate downward swipe from the very top of Scene 4
+    if (dy <= -60 && (!orderSec || orderSec.scrollTop <= 2)) {
+      goToScene(2);
+    }
+    return;
+  }
+
+  if (Math.abs(dy) >= SWIPE_THRESHOLD_PX) {
     goToScene(dy > 0 ? currentIndex + 1 : currentIndex - 1);
   }
 }, { passive: true });
 
-// Keep Scene 4 mobile card gracefully synced when scrolling the Order panel
+// Keep Scene 4 mobile 3D card synced 1:1 with Order panel scrolling & hidden once past spacer
 scenes[3]?.addEventListener('scroll', () => {
   if (!stage3d || currentIndex !== 3 || window.innerWidth >= 900) return;
   const L = stage3d.getSceneLayout();
-  const offset = scenes[3].scrollTop * 0.009;
-  stage3d.cardGroup.position.y = L.orderCardY + offset;
+  const scrollPx = scenes[3].scrollTop;
+  const worldShift = (scrollPx / Math.max(1, window.innerHeight)) * 2 * L.orderHalfH;
+  stage3d.cardGroup.position.y = L.orderCardY + worldShift;
+  stage3d.cardGroup.visible = scrollPx < L.orderSpacerH + 80;
 }, { passive: true });
 
 // Quantity stepper & Messenger Order handoff
