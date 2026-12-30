@@ -234,7 +234,52 @@
   grid-template-columns: 236px minmax(0, 1fr);
   min-height: 100vh;
   width: 100%;
-  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: grid-template-columns 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 1024px) {
+  .admin-shell.is-slots-expanded {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .admin-shell.is-slots-expanded .admin-sidebar {
+    padding: 20px 10px;
+    align-items: center;
+  }
+
+  .admin-shell.is-slots-expanded .admin-sidebar__brand {
+    padding: 2px 0 22px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .admin-shell.is-slots-expanded .admin-brand__text,
+  .admin-shell.is-slots-expanded .admin-nav__label,
+  .admin-shell.is-slots-expanded .admin-nav__badge,
+  .admin-shell.is-slots-expanded .admin-utility-btn__text,
+  .admin-shell.is-slots-expanded .admin-utility-btn__meta {
+    display: none;
+  }
+
+  .admin-shell.is-slots-expanded .admin-nav,
+  .admin-shell.is-slots-expanded .admin-sidebar__footer {
+    width: 100%;
+    align-items: center;
+  }
+
+  .admin-shell.is-slots-expanded .admin-nav__item,
+  .admin-shell.is-slots-expanded .admin-utility-btn {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+body.is-resizing-slots,
+body.is-resizing-slots * {
+  user-select: none !important;
+  cursor: ns-resize !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1167,25 +1212,14 @@
 }
 
 /* --------------------------------------------------------------------------
-   ROW 2: Asymmetric 2-Column Workspace
+   ROW 2: Full-Width Stretchable Card Slots Directory
    -------------------------------------------------------------------------- */
-.admin-workspace-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-  gap: 18px;
-  align-items: start;
-}
-
-.admin-side-stack {
+.admin-directory-card {
+  grid-column: 1 / -1;
+  width: 100%;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  min-width: 0;
-}
-
-/* Left Panel: Card Slots Directory */
-.admin-directory-card {
-  overflow: hidden;
 }
 
 .admin-directory-head {
@@ -1201,6 +1235,63 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+.admin-directory-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.admin-expand-btn {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--adm-input-border);
+  background: var(--adm-surface-subtle);
+  color: var(--adm-text);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.admin-expand-btn:hover {
+  background: var(--adm-surface-hover);
+  border-color: var(--adm-focus);
+}
+
+.admin-expand-btn[aria-pressed="true"] {
+  background: var(--adm-cta-bg);
+  color: var(--adm-cta-text);
+  border-color: var(--adm-cta-bg);
+}
+
+.admin-expand-btn:focus-visible {
+  outline: 2px solid var(--adm-focus);
+  outline-offset: 2px;
+}
+
+.admin-expand-btn__icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.admin-expand-btn__icon[hidden] {
+  display: none !important;
+}
+
+@media (min-width: 1024px) {
+  .admin-expand-btn {
+    display: inline-flex;
+  }
 }
 
 .admin-section-title {
@@ -1284,35 +1375,62 @@
   outline: none;
 }
 
-/* Table */
+/* Table (internal scroll + sticky headers + thin theme scrollbar) */
 .admin-table-wrap {
   width: 100%;
   overflow-x: auto;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--adm-input-border) transparent;
+}
+
+.admin-table-wrap::-webkit-scrollbar,
+.admin-activity-feed::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.admin-table-wrap::-webkit-scrollbar-track,
+.admin-activity-feed::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-table-wrap::-webkit-scrollbar-thumb,
+.admin-activity-feed::-webkit-scrollbar-thumb {
+  background: var(--adm-input-border);
+  border-radius: 9999px;
+}
+
+.admin-table-wrap::-webkit-scrollbar-thumb:hover,
+.admin-activity-feed::-webkit-scrollbar-thumb:hover {
+  background: var(--adm-muted);
 }
 
 .admin-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   text-align: left;
 }
 
 .admin-table thead th {
-  padding: 12px 18px;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  padding: 12px 16px;
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--adm-muted);
+  background: color-mix(in srgb, var(--adm-card-bg) 96%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--adm-card-border);
   white-space: nowrap;
 }
 
 .admin-table tbody tr {
-  border-bottom: 1px solid var(--adm-card-border);
   transition: background-color 0.14s ease;
-}
-
-.admin-table tbody tr:last-child {
-  border-bottom: none;
 }
 
 .admin-table tbody tr:hover {
@@ -1320,13 +1438,68 @@
 }
 
 .admin-table td {
-  padding: 13px 18px;
+  padding: 12px 16px;
   vertical-align: middle;
   font-size: 0.85rem;
+  border-bottom: 1px solid var(--adm-card-border);
+}
+
+.admin-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .col-action {
   text-align: right;
+  white-space: nowrap;
+}
+
+/* Desktop Bottom Drag-to-Stretch Handle */
+.admin-slots-resize-handle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 16px;
+  border-top: 1px solid var(--adm-card-border);
+  background: transparent;
+  cursor: ns-resize;
+  touch-action: none;
+  transition: background-color 0.16s ease;
+}
+
+.admin-slots-resize-grip {
+  width: 44px;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--adm-input-border);
+  transition: background-color 0.16s ease, width 0.16s ease;
+}
+
+.admin-slots-resize-handle:hover,
+.admin-slots-resize-handle:focus-visible {
+  background: var(--adm-surface-subtle);
+  outline: none;
+}
+
+.admin-slots-resize-handle:hover .admin-slots-resize-grip,
+.admin-slots-resize-handle:focus-visible .admin-slots-resize-grip {
+  background: var(--adm-focus);
+  width: 58px;
+}
+
+@media (min-width: 1024px) and (pointer: fine) {
+  .admin-slots-resize-handle {
+    display: flex;
+  }
+}
+
+/* ROW 3: Balanced 2-Column Lower Row (Recent Activity + Card Breakdown) */
+.admin-lower-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 20px;
+  align-items: stretch;
 }
 
 .admin-slot-cell {
@@ -1436,7 +1609,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 185px;
+  max-width: 170px;
+}
+
+@media (min-width: 1180px) {
+  .admin-owner-email {
+    max-width: 280px;
+  }
 }
 
 .admin-unassigned {
@@ -1578,12 +1757,30 @@
   min-height: 38px;
 }
 
-/* Right Panel 1: Animated SVG Donut Card Breakdown */
+/* Lower Panel Right: Animated SVG Donut Card Breakdown */
 .admin-card-donut {
   padding: 20px 22px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+  height: 100%;
+}
+
+.admin-donut-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+@media (min-width: 1120px) {
+  .admin-donut-body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 22px;
+    align-items: center;
+  }
 }
 
 .admin-donut-total {
@@ -1597,9 +1794,10 @@
   position: relative;
   width: 176px;
   height: 176px;
-  margin: 2px auto 4px;
+  margin: 0 auto;
   display: grid;
   place-items: center;
+  flex-shrink: 0;
 }
 
 .admin-donut-svg {
@@ -1718,9 +1916,13 @@
   color: var(--adm-text);
 }
 
-/* Right Panel 2: Compact Recent Activity Feed */
+/* Lower Panel Left: Bounded Recent Activity Feed */
 .admin-card-activity {
-  padding: 18px 20px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
 }
 
 .admin-card-activity.is-highlighted {
@@ -1738,6 +1940,11 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  max-height: 310px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--adm-input-border) transparent;
 }
 
 .admin-feed-row {
@@ -2324,9 +2531,13 @@
   }
 
   .admin-analytics-grid,
-  .admin-workspace-grid {
+  .admin-lower-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
+  }
+
+  .admin-lower-grid {
+    margin-top: 14px;
   }
 
   .admin-card-spotlight,
@@ -2433,6 +2644,9 @@
   .admin-create-btn,
   .admin-ghost-btn,
   .admin-filter-pill,
+  .admin-expand-btn,
+  .admin-slots-resize-handle,
+  .admin-slots-resize-grip,
   .admin-row-btn,
   .admin-seg-btn,
   .admin-nav__item,

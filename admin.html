@@ -298,11 +298,11 @@
   </style>
 
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/admin.css?v=2.45.1">
+  <link rel="stylesheet" href="css/admin.css?v=2.45.2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/config.js" defer></script>
   <script src="js/supabase-client.js" defer></script>
-  <script src="js/admin.js?v=2.45.1" defer></script>
+  <script src="js/admin.js?v=2.45.2" defer></script>
 </head>
 
 <body class="admin-body">
@@ -377,7 +377,8 @@
     <!-- Desktop Left Sidebar (>= 1024px) -->
     <aside class="admin-sidebar" aria-label="Admin navigation">
       <div class="admin-sidebar__brand">
-        <a href="admin.html" class="admin-brand" aria-label="M&amp;N Card Admin Dashboard">
+        <a href="admin.html" class="admin-brand" aria-label="M&amp;N Card Admin Dashboard"
+          title="M&amp;N Card Admin Dashboard">
           <span class="mn-emblem-badge" aria-hidden="true">M&amp;N</span>
           <span class="admin-brand__text">
             <span class="admin-brand__word">M&amp;N CARD</span>
@@ -387,7 +388,8 @@
       </div>
 
       <nav class="admin-nav" aria-label="Dashboard sections">
-        <button type="button" class="admin-nav__item is-active" data-nav-target="overview" aria-current="page">
+        <button type="button" class="admin-nav__item is-active" data-nav-target="overview" aria-current="page"
+          title="Overview">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="3" width="7" height="7" rx="1.5" />
@@ -398,7 +400,7 @@
           <span class="admin-nav__label">Overview</span>
         </button>
 
-        <button type="button" class="admin-nav__item" data-nav-target="slots">
+        <button type="button" class="admin-nav__item" data-nav-target="slots" title="Card Slots">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true">
             <rect x="2" y="5" width="20" height="14" rx="3" />
@@ -408,7 +410,7 @@
           <span class="admin-nav__badge" id="nav-count-all">0</span>
         </button>
 
-        <button type="button" class="admin-nav__item" data-nav-target="unclaimed">
+        <button type="button" class="admin-nav__item" data-nav-target="unclaimed" title="Unclaimed">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -419,7 +421,7 @@
           <span class="admin-nav__badge is-warm" id="nav-count-unclaimed">0</span>
         </button>
 
-        <button type="button" class="admin-nav__item" data-nav-target="business">
+        <button type="button" class="admin-nav__item" data-nav-target="business" title="Business">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true">
             <rect x="2" y="7" width="20" height="14" rx="2" />
@@ -429,7 +431,7 @@
           <span class="admin-nav__badge" id="nav-count-business">0</span>
         </button>
 
-        <button type="button" class="admin-nav__item" data-nav-target="activity">
+        <button type="button" class="admin-nav__item" data-nav-target="activity" title="Activity Log">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true">
             <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
@@ -446,7 +448,8 @@
           <span class="admin-utility-btn__meta" id="admin-theme-label">Dark</span>
         </button>
 
-        <button type="button" id="admin-signout-btn" class="admin-utility-btn is-signout" aria-label="Sign out">
+        <button type="button" id="admin-signout-btn" class="admin-utility-btn is-signout" aria-label="Sign out"
+          title="Sign Out">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
@@ -669,13 +672,31 @@
         </article>
       </section>
 
-      <!-- ROW 2: Asymmetric 2-Column Workspace (Card Slots + Card Breakdown / Activity) -->
-      <div class="admin-workspace-grid">
-        <!-- Left Panel: Upgraded Card Slots Directory -->
-        <section id="admin-directory" class="admin-bento-card admin-directory-card" aria-labelledby="directory-heading">
-          <div class="admin-directory-head">
-            <div class="admin-directory-title-row">
-              <h2 id="directory-heading" class="admin-section-title">Card Slots</h2>
+      <!-- ROW 2: Full-Width Stretchable Card Slots Directory -->
+      <section id="admin-directory" class="admin-bento-card admin-directory-card" aria-labelledby="directory-heading">
+        <div class="admin-directory-head">
+          <div class="admin-directory-title-row">
+            <h2 id="directory-heading" class="admin-section-title">Card Slots</h2>
+            <div class="admin-directory-tools">
+              <button type="button" id="admin-expand-slots-btn" class="admin-expand-btn" aria-pressed="false"
+                aria-label="Expand Card Slots workspace" title="Collapse sidebar &amp; show 25 rows per page">
+                <svg class="admin-expand-btn__icon is-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 3 21 3 21 9" />
+                  <polyline points="9 21 3 21 3 15" />
+                  <line x1="21" y1="3" x2="14" y2="10" />
+                  <line x1="3" y1="21" x2="10" y2="14" />
+                </svg>
+                <svg class="admin-expand-btn__icon is-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <polyline points="4 14 10 14 10 20" />
+                  <polyline points="20 10 14 10 14 4" />
+                  <line x1="14" y1="10" x2="21" y2="3" />
+                  <line x1="3" y1="21" x2="10" y2="14" />
+                </svg>
+                <span id="admin-expand-slots-label">Expand</span>
+              </button>
+
               <label class="admin-sort-wrap" for="admin-sort-select">
                 <span class="admin-sort-label">Sort:</span>
                 <select id="admin-sort-select" class="admin-sort-select" aria-label="Sort cards">
@@ -685,81 +706,99 @@
                 </select>
               </label>
             </div>
-
-            <div class="admin-filter-pills" role="tablist" aria-label="Filter cards by status or type">
-              <button type="button" class="admin-filter-pill is-active" data-status-filter="all" role="tab"
-                aria-selected="true">
-                <span>All</span>
-                <span class="admin-pill-count" id="count-all">0</span>
-              </button>
-              <button type="button" class="admin-filter-pill" data-status-filter="unclaimed" role="tab"
-                aria-selected="false">
-                <span>Unclaimed</span>
-                <span class="admin-pill-count" id="count-unclaimed">0</span>
-              </button>
-              <button type="button" class="admin-filter-pill" data-status-filter="active" role="tab"
-                aria-selected="false">
-                <span>Active</span>
-                <span class="admin-pill-count" id="count-active">0</span>
-              </button>
-              <button type="button" class="admin-filter-pill" data-status-filter="suspended" role="tab"
-                aria-selected="false">
-                <span>Suspended</span>
-                <span class="admin-pill-count" id="count-suspended">0</span>
-              </button>
-              <button type="button" class="admin-filter-pill" data-status-filter="business" role="tab"
-                aria-selected="false">
-                <span>Business</span>
-                <span class="admin-pill-count" id="count-business">0</span>
-              </button>
-            </div>
           </div>
 
-          <!-- Desktop Table Header & Body -->
-          <div class="admin-table-wrap">
-            <table class="admin-table" aria-label="M&amp;N Card slots directory">
-              <thead>
-                <tr>
-                  <th scope="col">CARD SLOT</th>
-                  <th scope="col">OWNER</th>
-                  <th scope="col">STATUS</th>
-                  <th scope="col">ACTIVITY</th>
-                  <th scope="col" class="col-action">ACTION</th>
-                </tr>
-              </thead>
-              <tbody id="admin-table-body"></tbody>
-            </table>
+          <div class="admin-filter-pills" role="tablist" aria-label="Filter cards by status or type">
+            <button type="button" class="admin-filter-pill is-active" data-status-filter="all" role="tab"
+              aria-selected="true">
+              <span>All</span>
+              <span class="admin-pill-count" id="count-all">0</span>
+            </button>
+            <button type="button" class="admin-filter-pill" data-status-filter="unclaimed" role="tab"
+              aria-selected="false">
+              <span>Unclaimed</span>
+              <span class="admin-pill-count" id="count-unclaimed">0</span>
+            </button>
+            <button type="button" class="admin-filter-pill" data-status-filter="active" role="tab"
+              aria-selected="false">
+              <span>Active</span>
+              <span class="admin-pill-count" id="count-active">0</span>
+            </button>
+            <button type="button" class="admin-filter-pill" data-status-filter="suspended" role="tab"
+              aria-selected="false">
+              <span>Suspended</span>
+              <span class="admin-pill-count" id="count-suspended">0</span>
+            </button>
+            <button type="button" class="admin-filter-pill" data-status-filter="business" role="tab"
+              aria-selected="false">
+              <span>Business</span>
+              <span class="admin-pill-count" id="count-business">0</span>
+            </button>
           </div>
+        </div>
 
-          <!-- Mobile Stacked Bento Rows (< 768px) -->
-          <div id="admin-mobile-list" class="admin-mobile-list" aria-live="polite"></div>
+        <!-- Desktop Table Header & Body -->
+        <div id="admin-table-wrap" class="admin-table-wrap">
+          <table class="admin-table" aria-label="M&amp;N Card slots directory">
+            <thead>
+              <tr>
+                <th scope="col">CARD SLOT</th>
+                <th scope="col">OWNER</th>
+                <th scope="col">STATUS</th>
+                <th scope="col">ACTIVITY</th>
+                <th scope="col" class="col-action">ACTION</th>
+              </tr>
+            </thead>
+            <tbody id="admin-table-body"></tbody>
+          </table>
+        </div>
 
-          <!-- Loading / Empty State -->
-          <div id="admin-empty-state" class="admin-empty-state" hidden>
-            <p id="admin-empty-title" class="admin-empty-title">No card slots yet</p>
-            <p id="admin-empty-sub" class="admin-empty-sub">Create your first physical NFC/QR card slot to generate a
-              one-time claim code.</p>
-            <button type="button" id="admin-empty-create-btn" class="admin-create-btn">+ Create Card Slot</button>
+        <!-- Mobile Stacked Bento Rows (< 768px) -->
+        <div id="admin-mobile-list" class="admin-mobile-list" aria-live="polite"></div>
+
+        <!-- Loading / Empty State -->
+        <div id="admin-empty-state" class="admin-empty-state" hidden>
+          <p id="admin-empty-title" class="admin-empty-title">No card slots yet</p>
+          <p id="admin-empty-sub" class="admin-empty-sub">Create your first physical NFC/QR card slot to generate a
+            one-time claim code.</p>
+          <button type="button" id="admin-empty-create-btn" class="admin-create-btn">+ Create Card Slot</button>
+        </div>
+
+        <!-- Pagination Footer -->
+        <footer class="admin-pagination" id="admin-pagination">
+          <span id="admin-showing-text" class="admin-showing-text">Showing 0 of 0 cards</span>
+          <div class="admin-page-btns">
+            <button type="button" id="admin-prev-page-btn" class="admin-page-btn" disabled>Previous</button>
+            <button type="button" id="admin-next-page-btn" class="admin-page-btn" disabled>Next</button>
           </div>
+        </footer>
 
-          <!-- Pagination Footer -->
-          <footer class="admin-pagination" id="admin-pagination">
-            <span id="admin-showing-text" class="admin-showing-text">Showing 0 of 0 cards</span>
-            <div class="admin-page-btns">
-              <button type="button" id="admin-prev-page-btn" class="admin-page-btn" disabled>Previous</button>
-              <button type="button" id="admin-next-page-btn" class="admin-page-btn" disabled>Next</button>
-            </div>
-          </footer>
+        <!-- Desktop Drag-to-Stretch Handle -->
+        <div id="admin-slots-resize-handle" class="admin-slots-resize-handle" role="separator"
+          aria-orientation="horizontal" aria-label="Drag to resize Card Slots height"
+          title="Drag to stretch Card Slots height · Double-click to reset" tabindex="0">
+          <span class="admin-slots-resize-grip" aria-hidden="true"></span>
+        </div>
+      </section>
+
+      <!-- ROW 3: Balanced 2-Column Lower Row (Recent Activity + Card Breakdown) -->
+      <div class="admin-lower-grid">
+        <section id="admin-activity-panel" class="admin-bento-card admin-card-activity"
+          aria-labelledby="activity-log-heading">
+          <div class="admin-card-head">
+            <h2 id="activity-log-heading" class="admin-card-title">Recent Activity</h2>
+            <span class="admin-activity-count" id="admin-activity-count">0 events</span>
+          </div>
+          <div id="admin-activity-feed" class="admin-activity-feed"></div>
         </section>
 
-        <!-- Right Column: Animated Donut Breakdown + Compact Recent Activity Log -->
-        <div class="admin-side-stack">
-          <section class="admin-bento-card admin-card-donut" aria-labelledby="donut-heading">
-            <div class="admin-card-head">
-              <h2 id="donut-heading" class="admin-card-title">Card Breakdown</h2>
-              <span class="admin-donut-total" id="donut-total-readout">Total: 0</span>
-            </div>
+        <section class="admin-bento-card admin-card-donut" aria-labelledby="donut-heading">
+          <div class="admin-card-head">
+            <h2 id="donut-heading" class="admin-card-title">Card Breakdown</h2>
+            <span class="admin-donut-total" id="donut-total-readout">Total: 0</span>
+          </div>
 
+          <div class="admin-donut-body">
             <div class="admin-donut-wrap">
               <svg id="admin-donut-svg" class="admin-donut-svg" viewBox="0 0 180 180" role="img"
                 aria-label="Card status breakdown ring chart">
@@ -810,17 +849,8 @@
                 </span>
               </button>
             </div>
-          </section>
-
-          <section id="admin-activity-panel" class="admin-bento-card admin-card-activity"
-            aria-labelledby="activity-log-heading">
-            <div class="admin-card-head">
-              <h2 id="activity-log-heading" class="admin-card-title">Recent Activity</h2>
-              <span class="admin-activity-count" id="admin-activity-count">0 events</span>
-            </div>
-            <div id="admin-activity-feed" class="admin-activity-feed"></div>
-          </section>
-        </div>
+          </div>
+        </section>
       </div>
     </main>
   </div>

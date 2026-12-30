@@ -9,6 +9,13 @@
 
 ---
 
+## v2.45.2 Changelog — Full-Width Stretchable Card Slots, Relocated Recent Activity & Lower 2-Column Workspace
+
+- **3-Band Desktop Layout (`admin.html`, `css/admin.css`, `js/admin.js`):** Promoted `#admin-directory` (`Card Slots`) to full `100%` width directly beneath Row 1 analytics (removing tight horizontal squeeze so all 5 columns fit cleanly at `>= 1180px` with graceful email ellipsis on `1024px–1179px`), and relocated `Recent Activity` (`#admin-activity-panel`, left, bounded `310px` internal scroll) beside `Card Breakdown` (`.admin-card-donut`, right, side-by-side ring + clickable `2×2` tiles at `>= 1120px`) inside `.admin-lower-grid`. Preserves single-column mobile order (`Analytics -> Card Slots -> Recent Activity -> Card Breakdown`).
+- **Stretchable Height & 1-Click Expand Mode:** Added a desktop fine-pointer bottom drag handle (`#admin-slots-resize-handle`, clamped `240px`–`85vh`, sticky `<thead>`, `localStorage` persistence under `mn_admin_slots_height_v1`, double-click / `Home` / `Enter` reset, arrow-key resize) and a desktop `#admin-expand-slots-btn` (`Expand` / `Collapse`) toggle that slims `.admin-sidebar` from `236px` to a `72px` icon-only rail with hover tooltips and temporarily increases `pageSize` from `15` to `25`. Cache-busted `css/admin.css?v=2.45.2` and `js/admin.js?v=2.45.2`.
+
+---
+
 ## v2.45.1 Changelog — Unified 3D M&N Card Loading Curtain on Admin Dashboard
 
 - **Zero-Flash Auth Shield & Chart-Synced Reveal (`admin.html`, `css/admin.css`, `js/admin.js`):** Added synchronous `mn-admin-hydrating` class and frame-1 inline `#mn-admin-loader-critical` styles matching `login.html` (`v2.44`) and `index.html` (`v2.45`): two-sided matte-black 3D M&N Card (`mn-card-front.jpg` / `mn-card-back.jpg` + CSS/SVG fallbacks), diagonal specular sheen, 3 staggered concentric NFC ripple rings, dynamic frosted status pill (`Verifying Admin Console...` -> `Syncing card directory...`), `2px` shimmering bar, 4-theme backdrop support, and `?v=2.45.1` cache-busting. Keeps shell shielded during unauthenticated redirects, lifts immediately on directory/network errors or unconfigured Supabase, synchronizes SPECTRA chart entrance animations (count-up, bars, spline, donut) right as the curtain clears (`280ms` minimum beat, skipped under `prefers-reduced-motion: reduce`), and enforces a `5000ms` hard failsafe.

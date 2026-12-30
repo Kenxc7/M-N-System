@@ -7,6 +7,12 @@
 
 ---
 
+## v2.45.2 Changelog — Full-Width Card Slots & Lower 2-Column Workspace Design
+
+- **Spatial Hierarchy & Controls (`css/admin.css`):** Full-width `#admin-directory` table with sticky frosted `<thead>` headers, subtle theme-aware thin scrollbars (`--adm-input-border`), fine-pointer translucent `44×4px` resize grip pill on the bottom rim, compact frosted `Expand` / `Collapse` pill with slim `72px` icon-only sidebar rail (`prefers-reduced-motion` safe), bounded `310px` `Recent Activity` feed, and horizontal ring + `2×2` tile `Card Breakdown` composition across all 4 `--adm-*` themes.
+
+---
+
 ## v2.45.1 Changelog — Admin 3D Card & NFC Ripple Loading Curtain
 
 - **Cross-App Visual Continuity (`admin.html`, `css/admin.css`):** Unified the Admin Console entry curtain with Sign-In (`v2.44`) and Profile Card (`v2.45`) using `--adm-curtain-*` tokens across `Midnight Velvet`, `Pastel Aura`, `Matcha Cream`, and `Rose Quartz` (`opacity` transition on `.admin-shell` reveal, `prefers-reduced-motion: reduce` static fallback, zero FOUC or `0`-KPI flash).

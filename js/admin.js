@@ -24,6 +24,10 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const DONUT_RADIUS = 66;
   const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
+  const SLOTS_HEIGHT_KEY = 'mn_admin_slots_height_v1';
+  const SLOTS_MIN_HEIGHT = 240;
+  const SLOTS_EXPANDED_PAGE_SIZE = 25;
+  const SLOTS_DEFAULT_PAGE_SIZE = 15;
   const REDUCED_MOTION = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const state = {
@@ -34,9 +38,11 @@
     search: '',
     sort: 'newest',
     page: 1,
-    pageSize: 15,
+    pageSize: SLOTS_DEFAULT_PAGE_SIZE,
     total: 0,
     totalPages: 1,
+    slotsExpanded: false,
+    customSlotsHeight: 'auto',
     slotMode: 'single',
     starterCardType: 'personal',
     chartRange: 'week',
@@ -315,6 +321,11 @@
     const mobileSearchBar = document.getElementById('admin-mobile-search-bar');
     const mobileSearchToggle = document.getElementById('admin-mobile-search-toggle');
     const sortSelect = document.getElementById('admin-sort-select');
+    const adminAppShell = document.getElementById('admin-app');
+    const tableWrap = document.getElementById('admin-table-wrap');
+    const expandSlotsBtn = document.getElementById('admin-expand-slots-btn');
+    const expandSlotsLabel = document.getElementById('admin-expand-slots-label');
+    const slotsResizeHandle = document.getElementById('admin-slots-resize-handle');
     const contextMenu = document.getElementById('row-action-menu');
     const themeLabelEl = document.getElementById('admin-theme-label');
 
@@ -1770,6 +1781,145 @@
       state.page = 1;
       renderVisiblePage();
     });
+
+    // v2.45.2 Full-Width Stretchable Card Slots (Expand toggle + Drag handle)
+    const clampSlotsHeight = (px) => {
+      const maxH = Math.max(SLOTS_MIN_HEIGHT, Math.round(window.innerHeight * 0.85));
+      return Math.max(SLOTS_MIN_HEIGHT, Math.min(maxH, Math.round(px)));
+    };
+
+    const readSavedSlotsHeight = () => {
+      try {
+        const raw = localStorage.getItem(SLOTS_HEIGHT_KEY);
+        if (!raw || raw === 'auto') return 'auto';
+        const parsed = Number.parseInt(raw, 10);
+        return Number.isFinite(parsed) && parsed > 0 ? clampSlotsHeight(parsed) : 'auto';
+      } catch {
+        return 'auto';
+      }
+    };
+
+    const saveSlotsHeight = (value) => {
+      state.customSlotsHeight = value;
+      try {
+        localStorage.setItem(SLOTS_HEIGHT_KEY, value === 'auto' ? 'auto' : String(value));
+      } catch {
+        // Ignore storage quota/privacy errors
+      }
+    };
+
+    const applyTableWrapHeight = (value) => {
+      if (!tableWrap) return;
+      if (value === 'auto') {
+        tableWrap.style.height = '';
+        tableWrap.style.maxHeight = '';
+        slotsResizeHandle?.removeAttribute('aria-valuenow');
+      } else {
+        const clamped = clampSlotsHeight(value);
+        tableWrap.style.height = `${clamped}px`;
+        tableWrap.style.maxHeight = `${clamped}px`;
+        slotsResizeHandle?.setAttribute('aria-valuenow', String(clamped));
+      }
+    };
+
+    state.customSlotsHeight = readSavedSlotsHeight();
+    applyTableWrapHeight(state.customSlotsHeight);
+
+    expandSlotsBtn?.addEventListener('click', () => {
+      state.slotsExpanded = !state.slotsExpanded;
+      adminAppShell?.classList.toggle('is-slots-expanded', state.slotsExpanded);
+      expandSlotsBtn.setAttribute('aria-pressed', String(state.slotsExpanded));
+      expandSlotsBtn.setAttribute(
+        'aria-label',
+        state.slotsExpanded ? 'Collapse Card Slots workspace' : 'Expand Card Slots workspace',
+      );
+      expandSlotsBtn.title = state.slotsExpanded
+        ? 'Restore sidebar & show 15 rows per page'
+        : 'Collapse sidebar & show 25 rows per page';
+      if (expandSlotsLabel) expandSlotsLabel.textContent = state.slotsExpanded ? 'Collapse' : 'Expand';
+
+      const iconExpand = expandSlotsBtn.querySelector('.is-expand');
+      const iconCollapse = expandSlotsBtn.querySelector('.is-collapse');
+      if (iconExpand) iconExpand.hidden = state.slotsExpanded;
+      if (iconCollapse) iconCollapse.hidden = !state.slotsExpanded;
+
+      state.pageSize = state.slotsExpanded ? SLOTS_EXPANDED_PAGE_SIZE : SLOTS_DEFAULT_PAGE_SIZE;
+      state.page = 1;
+      if (state.slotsExpanded) {
+        applyTableWrapHeight('auto');
+      } else {
+        applyTableWrapHeight(state.customSlotsHeight);
+      }
+      renderVisiblePage();
+    });
+
+    if (slotsResizeHandle && tableWrap) {
+      let dragState = null;
+
+      const finishResize = (pointerId) => {
+        if (!dragState) return;
+        const finalH = dragState.lastHeight;
+        dragState = null;
+        document.body.classList.remove('is-resizing-slots');
+        if (pointerId !== undefined && slotsResizeHandle.hasPointerCapture?.(pointerId)) {
+          try {
+            slotsResizeHandle.releasePointerCapture(pointerId);
+          } catch {
+            // Ignore
+          }
+        }
+        if (finalH !== null) saveSlotsHeight(finalH);
+      };
+
+      slotsResizeHandle.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || window.innerWidth < 1024) return;
+        e.preventDefault();
+        const rect = tableWrap.getBoundingClientRect();
+        dragState = {
+          startY: e.clientY,
+          startHeight: Math.max(SLOTS_MIN_HEIGHT, rect.height),
+          lastHeight: null,
+        };
+        document.body.classList.add('is-resizing-slots');
+        try {
+          slotsResizeHandle.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore
+        }
+      });
+
+      slotsResizeHandle.addEventListener('pointermove', (e) => {
+        if (!dragState) return;
+        const nextH = clampSlotsHeight(dragState.startHeight + (e.clientY - dragState.startY));
+        dragState.lastHeight = nextH;
+        applyTableWrapHeight(nextH);
+      });
+
+      slotsResizeHandle.addEventListener('pointerup', (e) => finishResize(e.pointerId));
+      slotsResizeHandle.addEventListener('pointercancel', (e) => finishResize(e.pointerId));
+
+      slotsResizeHandle.addEventListener('dblclick', () => {
+        applyTableWrapHeight('auto');
+        saveSlotsHeight('auto');
+        showToast('Card Slots height reset.');
+      });
+
+      slotsResizeHandle.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          const current = tableWrap.getBoundingClientRect().height || SLOTS_MIN_HEIGHT;
+          const delta = e.key === 'ArrowDown' ? 24 : -24;
+          const nextH = clampSlotsHeight(current + delta);
+          applyTableWrapHeight(nextH);
+          saveSlotsHeight(nextH);
+        } else if (e.key === 'Home' || e.key === 'Enter') {
+          e.preventDefault();
+          applyTableWrapHeight('auto');
+          saveSlotsHeight('auto');
+          showToast('Card Slots height reset.');
+        }
+      });
+    }
 
     prevBtn?.addEventListener('click', () => {
       if (state.page > 1) {
