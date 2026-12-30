@@ -7,6 +7,12 @@
 
 ---
 
+## v2.44.1 Changelog — Locked Cosmic Starfield Sign-In Canvas
+
+- **Brand Continuity (`css/login.css`, `js/login.js`):** Locked `login.html` to the exact `shop.html` deep space palette (`#07070D` → `#120E1E` radial backdrop, soft violet-indigo/subtle aura glow, twinkling `#F3ECFF`/`#FFFFFF` starfield canvas) and removed light-theme overrides and Theme Orb UI strictly on Sign-In while preserving Crisp White & Frosted Liquid Glass controls (`>= 4.5:1` WCAG AA) and 4-theme support elsewhere.
+
+---
+
 ## v2.44 Changelog — Cinematic 3D Sign-In & NFC Handshake Design System
 
 - **Crisp White & Frosted Liquid Glass Auth (`css/login.css`):** Standalone `--login-*` palette defaulting to `Midnight Velvet` (`#0B0C11` obsidian canvas, subtle cool indigo glow, smoked glass panel, crisp `#F4F4F6` primary CTA with `#141418` text) plus full WCAG AA adaptations for `Pastel Aura`, `Matcha Cream`, and `Rose Quartz`, zero warm brown/peach/champagne/teal accents, iconic matte-black 3D physical card across all themes, `16px` mobile inputs, `>= 44px` tap targets, `:focus-visible` outlines, and calm static reduced-motion fallback.

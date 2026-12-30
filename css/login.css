@@ -1,7 +1,7 @@
 /* ==========================================================================
-   M&N Card — Cinematic 3D Card Sign-In & NFC Loading Transition (v2.44)
-   Standalone stylesheet: zero warm brown/peach/champagne/teal accents.
-   Crisp White & Frosted Liquid Glass across all 4 themes.
+   M&N Card — Cinematic 3D Card Sign-In & NFC Loading Transition (v2.44.1)
+   Locked dark cosmic starfield backdrop (continuous with shop.html) paired
+   with Crisp White & Frosted Liquid Glass controls.
    ========================================================================== */
 
 *,
@@ -11,21 +11,19 @@
 }
 
 /* --------------------------------------------------------------------------
-   4-Theme Token System (Midnight Velvet default)
+   Locked Cosmic Obsidian Palette (zero multi-theme overrides on Sign-In)
    -------------------------------------------------------------------------- */
-:root,
-[data-theme="midnight-velvet"] {
+:root {
   color-scheme: dark;
-  --login-bg: #0B0C11;
-  --login-aura:
-    radial-gradient(circle at 22% 24%, rgba(114, 108, 224, 0.16) 0%, transparent 48%),
-    radial-gradient(circle at 78% 76%, rgba(62, 86, 152, 0.13) 0%, transparent 46%),
-    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.03) 0%, transparent 56%);
-  --login-panel-bg: rgba(22, 23, 31, 0.82);
-  --login-panel-border: rgba(255, 255, 255, 0.11);
-  --login-panel-shadow: 0 24px 64px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --login-space-deep: #07070D;
+  --login-space-mid: #120E1E;
+  --login-violet-glow: rgba(124, 84, 186, 0.22);
+  --login-bg: #07070D;
+  --login-panel-bg: rgba(16, 16, 24, 0.72);
+  --login-panel-border: rgba(255, 255, 255, 0.12);
+  --login-panel-shadow: 0 24px 64px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   --login-text: #F4F4F6;
-  --login-muted: #9D9EB0;
+  --login-muted: #A4A5B8;
   --login-input-bg: rgba(255, 255, 255, 0.055);
   --login-input-border: rgba(255, 255, 255, 0.14);
   --login-input-focus: rgba(255, 255, 255, 0.58);
@@ -34,9 +32,9 @@
   --login-cta-hover: #FFFFFF;
   --login-pill-bg: rgba(255, 255, 255, 0.07);
   --login-pill-border: rgba(255, 255, 255, 0.16);
-  --login-pill-hover: rgba(255, 255, 255, 0.13);
+  --login-pill-hover: rgba(255, 255, 255, 0.14);
   --login-divider: rgba(255, 255, 255, 0.09);
-  --login-focus-ring: rgba(255, 255, 255, 0.48);
+  --login-focus-ring: rgba(255, 255, 255, 0.50);
   --login-error-bg: rgba(244, 63, 94, 0.15);
   --login-error-border: rgba(244, 63, 94, 0.34);
   --login-error-fg: #FDA4AF;
@@ -45,135 +43,17 @@
   --login-success-fg: #86EFAC;
   --login-notice-bg: rgba(255, 255, 255, 0.06);
   --login-notice-border: rgba(255, 255, 255, 0.14);
-  --login-overlay-bg: rgba(11, 12, 17, 0.90);
+  --login-overlay-bg: rgba(7, 7, 13, 0.88);
   --login-ring-color: rgba(196, 192, 255, 0.52);
   --login-ring-success: rgba(52, 211, 153, 0.65);
-  --login-card-shadow: rgba(0, 0, 0, 0.62);
-  --login-menu-bg: #171821;
+  --login-card-shadow: rgba(0, 0, 0, 0.68);
+  --login-menu-bg: #14141D;
   --login-wire-opacity: 0.14;
   --login-wire-fill: rgba(255, 255, 255, 0.12);
 }
 
-[data-theme="pastel-aura"] {
-  color-scheme: light;
-  --login-bg: #F3F2F8;
-  --login-aura:
-    radial-gradient(circle at 18% 20%, rgba(196, 192, 255, 0.42) 0%, transparent 48%),
-    radial-gradient(circle at 82% 18%, rgba(214, 232, 255, 0.50) 0%, transparent 46%),
-    radial-gradient(circle at 56% 86%, rgba(232, 224, 252, 0.44) 0%, transparent 48%);
-  --login-panel-bg: rgba(255, 255, 255, 0.84);
-  --login-panel-border: rgba(20, 20, 28, 0.10);
-  --login-panel-shadow: 0 22px 54px rgba(28, 26, 48, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.92);
-  --login-text: #16161D;
-  --login-muted: #555868;
-  --login-input-bg: rgba(20, 20, 28, 0.04);
-  --login-input-border: rgba(20, 20, 28, 0.14);
-  --login-input-focus: rgba(20, 20, 28, 0.48);
-  --login-cta-bg: #1A1A1A;
-  --login-cta-text: #FFFFFF;
-  --login-cta-hover: #000000;
-  --login-pill-bg: rgba(255, 255, 255, 0.72);
-  --login-pill-border: rgba(20, 20, 28, 0.13);
-  --login-pill-hover: rgba(255, 255, 255, 0.95);
-  --login-divider: rgba(20, 20, 28, 0.10);
-  --login-focus-ring: rgba(20, 20, 28, 0.36);
-  --login-error-bg: rgba(225, 29, 72, 0.10);
-  --login-error-border: rgba(225, 29, 72, 0.28);
-  --login-error-fg: #9F1239;
-  --login-success-bg: rgba(22, 163, 74, 0.11);
-  --login-success-border: rgba(22, 163, 74, 0.28);
-  --login-success-fg: #166534;
-  --login-notice-bg: rgba(20, 20, 28, 0.05);
-  --login-notice-border: rgba(20, 20, 28, 0.12);
-  --login-overlay-bg: rgba(243, 242, 248, 0.92);
-  --login-ring-color: rgba(99, 91, 206, 0.42);
-  --login-ring-success: rgba(22, 163, 74, 0.52);
-  --login-card-shadow: rgba(20, 20, 32, 0.28);
-  --login-menu-bg: #FFFFFF;
-  --login-wire-opacity: 0.22;
-  --login-wire-fill: rgba(20, 20, 28, 0.08);
-}
-
-[data-theme="matcha-cream"] {
-  color-scheme: light;
-  --login-bg: #F3F2EA;
-  --login-aura:
-    radial-gradient(circle at 18% 18%, rgba(208, 224, 200, 0.65) 0%, transparent 48%),
-    radial-gradient(circle at 82% 82%, rgba(222, 232, 218, 0.58) 0%, transparent 46%);
-  --login-panel-bg: rgba(253, 252, 247, 0.88);
-  --login-panel-border: rgba(42, 51, 40, 0.11);
-  --login-panel-shadow: 0 22px 54px rgba(42, 51, 40, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.90);
-  --login-text: #1E241C;
-  --login-muted: #50574C;
-  --login-input-bg: rgba(42, 51, 40, 0.045);
-  --login-input-border: rgba(42, 51, 40, 0.15);
-  --login-input-focus: rgba(42, 51, 40, 0.48);
-  --login-cta-bg: #2A3328;
-  --login-cta-text: #F7F9F5;
-  --login-cta-hover: #1C231A;
-  --login-pill-bg: rgba(255, 255, 255, 0.72);
-  --login-pill-border: rgba(42, 51, 40, 0.14);
-  --login-pill-hover: rgba(255, 255, 255, 0.95);
-  --login-divider: rgba(42, 51, 40, 0.10);
-  --login-focus-ring: rgba(42, 51, 40, 0.38);
-  --login-error-bg: rgba(225, 29, 72, 0.10);
-  --login-error-border: rgba(225, 29, 72, 0.28);
-  --login-error-fg: #9F1239;
-  --login-success-bg: rgba(22, 163, 74, 0.11);
-  --login-success-border: rgba(22, 163, 74, 0.28);
-  --login-success-fg: #166534;
-  --login-notice-bg: rgba(42, 51, 40, 0.06);
-  --login-notice-border: rgba(42, 51, 40, 0.12);
-  --login-overlay-bg: rgba(243, 242, 234, 0.92);
-  --login-ring-color: rgba(42, 51, 40, 0.34);
-  --login-ring-success: rgba(22, 163, 74, 0.52);
-  --login-card-shadow: rgba(30, 36, 28, 0.28);
-  --login-menu-bg: #FDFCF7;
-  --login-wire-opacity: 0.22;
-  --login-wire-fill: rgba(42, 51, 40, 0.09);
-}
-
-[data-theme="rose-quartz"] {
-  color-scheme: light;
-  --login-bg: #FAF2F5;
-  --login-aura:
-    radial-gradient(circle at 18% 18%, rgba(248, 214, 228, 0.62) 0%, transparent 48%),
-    radial-gradient(circle at 82% 82%, rgba(235, 220, 248, 0.56) 0%, transparent 46%);
-  --login-panel-bg: rgba(255, 252, 253, 0.88);
-  --login-panel-border: rgba(48, 34, 42, 0.11);
-  --login-panel-shadow: 0 22px 54px rgba(48, 34, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.92);
-  --login-text: #261C22;
-  --login-muted: #5F4E58;
-  --login-input-bg: rgba(48, 34, 42, 0.045);
-  --login-input-border: rgba(48, 34, 42, 0.15);
-  --login-input-focus: rgba(48, 34, 42, 0.48);
-  --login-cta-bg: #30222A;
-  --login-cta-text: #FDF8FA;
-  --login-cta-hover: #20161C;
-  --login-pill-bg: rgba(255, 255, 255, 0.74);
-  --login-pill-border: rgba(48, 34, 42, 0.14);
-  --login-pill-hover: rgba(255, 255, 255, 0.96);
-  --login-divider: rgba(48, 34, 42, 0.10);
-  --login-focus-ring: rgba(48, 34, 42, 0.38);
-  --login-error-bg: rgba(225, 29, 72, 0.10);
-  --login-error-border: rgba(225, 29, 72, 0.28);
-  --login-error-fg: #9F1239;
-  --login-success-bg: rgba(22, 163, 74, 0.11);
-  --login-success-border: rgba(22, 163, 74, 0.28);
-  --login-success-fg: #166534;
-  --login-notice-bg: rgba(48, 34, 42, 0.06);
-  --login-notice-border: rgba(48, 34, 42, 0.12);
-  --login-overlay-bg: rgba(250, 242, 245, 0.92);
-  --login-ring-color: rgba(48, 34, 42, 0.32);
-  --login-ring-success: rgba(22, 163, 74, 0.52);
-  --login-card-shadow: rgba(48, 34, 42, 0.28);
-  --login-menu-bg: #FFFCFD;
-  --login-wire-opacity: 0.22;
-  --login-wire-fill: rgba(48, 34, 42, 0.08);
-}
-
 /* --------------------------------------------------------------------------
-   Base
+   Base & Unified shop.html Cosmic Starfield Backdrop
    -------------------------------------------------------------------------- */
 html,
 body {
@@ -185,17 +65,43 @@ body {
 .login-body {
   position: relative;
   min-height: 100dvh;
-  background-color: var(--login-bg);
+  background-color: var(--login-space-deep);
   color: var(--login-text);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
-.login-aura {
+.login-backdrop {
   position: fixed;
   inset: 0;
-  background-image: var(--login-aura);
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 48%, rgba(36, 26, 56, 0.56) 0%, transparent 72%),
+    radial-gradient(circle at 50% 50%, var(--login-space-mid) 0%, var(--login-space-deep) 78%);
+}
+
+.login-ambient-glow {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: min(760px, 90vw);
+  height: min(560px, 75vh);
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 42% 45%, rgba(232, 213, 196, 0.12) 0%, transparent 55%),
+    radial-gradient(circle at 60% 55%, var(--login-violet-glow) 0%, transparent 62%);
+  filter: blur(42px);
+}
+
+.login-starfield {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
   pointer-events: none;
   z-index: 0;
 }
@@ -254,105 +160,6 @@ body.is-authenticating {
   align-items: center;
   gap: 10px;
 }
-
-.login-theme-wrap {
-  position: relative;
-}
-
-.login-theme-orb {
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: 9999px;
-  border: 1px solid var(--login-pill-border);
-  background: var(--login-pill-bg);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  position: relative;
-  transition: background-color 0.18s ease, transform 0.16s ease;
-}
-
-.login-theme-orb::after {
-  content: "";
-  position: absolute;
-  inset: -4px;
-}
-
-.login-theme-orb:hover {
-  background: var(--login-pill-hover);
-  transform: translateY(-1px);
-}
-
-.login-theme-orb__dot {
-  width: 18px;
-  height: 18px;
-  border-radius: 9999px;
-  background: conic-gradient(from 140deg, #9F99F7, #F4F4F6, #7FA27C, #D894AD, #9F99F7);
-  box-shadow: 0 0 10px rgba(180, 176, 252, 0.45);
-}
-
-.login-theme-menu[hidden] {
-  display: none !important;
-}
-
-.login-theme-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  min-width: 186px;
-  padding: 6px;
-  border-radius: 16px;
-  background: var(--login-menu-bg);
-  border: 1px solid var(--login-panel-border);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34);
-  z-index: 40;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.login-theme-opt {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 40px;
-  padding: 0 12px;
-  border: none;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--login-text);
-  font-family: inherit;
-  font-size: 0.84rem;
-  font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-}
-
-.login-theme-opt:hover {
-  background: var(--login-pill-hover);
-}
-
-.login-theme-opt[aria-checked="true"] {
-  background: var(--login-pill-bg);
-  font-weight: 700;
-}
-
-.login-theme-swatch {
-  width: 14px;
-  height: 14px;
-  border-radius: 9999px;
-  border: 1px solid rgba(128, 128, 140, 0.35);
-  flex-shrink: 0;
-}
-
-.login-theme-swatch.is-midnight { background: linear-gradient(135deg, #1E1F2A, #9F99F7); }
-.login-theme-swatch.is-pastel { background: linear-gradient(135deg, #FFFFFF, #C4C0FF); }
-.login-theme-swatch.is-matcha { background: linear-gradient(135deg, #F6F4EE, #5C7A56); }
-.login-theme-swatch.is-rose { background: linear-gradient(135deg, #FDF7F9, #C2768E); }
 
 .login-shop-pill {
   display: inline-flex;
@@ -902,8 +709,6 @@ body.is-authenticating {
 
 /* Focus-Visible */
 .login-brand:focus-visible,
-.login-theme-orb:focus-visible,
-.login-theme-opt:focus-visible,
 .login-shop-pill:focus-visible,
 .login-card-flipper:focus-visible,
 .login-flip-pill:focus-visible,
@@ -1235,7 +1040,6 @@ body.is-authenticating {
   .login-card-tilt,
   .login-card-flipper,
   .login-auth-stage,
-  .login-theme-orb,
   .login-shop-pill,
   .login-cta {
     transition: none !important;

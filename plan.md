@@ -9,6 +9,12 @@
 
 ---
 
+## v2.44.1 Changelog — Cosmic Starfield Background & Theme Switcher Removal on Sign-In
+
+- **Continuous `shop.html` Space Backdrop (`login.html`, `css/login.css`, `js/login.js`):** Replaced the multi-theme backdrop and Theme Orb / 4-theme popover on `login.html` with the locked `#07070D -> #120E1E` cosmic gradient, subtle ambient glow, and lightweight drifting HTML5 `<canvas id="login-starfield">` (`90` stars desktop / `45` mobile, DPR capped at `2`, pauses when `document.hidden`, static under `prefers-reduced-motion: reduce`). Removed the `<head>` `profile_theme_v1` reader and light-theme CSS overrides so Sign-In stays locked dark without mutating `localStorage`, leaving 4-theme support intact on `index.html` and `admin.html`. Top-right header now displays only `Back to Shop`.
+
+---
+
 ## v2.44 Changelog — Cinematic 3D M&N Card Sign-In Page & NFC Loading Transition
 
 - **Standalone Auth Showcase (`login.html`, `css/login.css`, `js/login.js`):** Rebuilt Sign-In as a balanced desktop split-stage (`>= 960px`) / compact mobile stack (`< 960px`) with zero dependencies and zero `css/style.css` warm-accent leakage. Features an interactive two-sided CSS 3D matte-black M&N Card (`mn-card-front.jpg` / `mn-card-back.jpg` with CSS/SVG fallback, gentle levitation float, desktop pointer tilt + glare shift, and click/tap/keyboard `180deg` flip), frosted liquid-glass Sign-In panel (password eye toggle, `Keep me signed in` checkbox, inline `Forgot password?` & recovery views, 4-theme popover synced to `profile_theme_v1` defaulting to `Midnight Velvet`), and a 4-stage cinematic authentication loading overlay (form dissolve + faint wireframe dashboard silhouette, centered 3D orbital card spin, 3 staggered NFC ripple rings, shimmering progress bar, `Authenticating M&N Card...` status -> emerald success burst -> `window.location.replace(...)`, with clean shake/error recovery on failure and full `prefers-reduced-motion: reduce` safety). Preserves 100% of existing Supabase Auth calls, `?next=` / `?redirect=` handling, and setup notice banner.

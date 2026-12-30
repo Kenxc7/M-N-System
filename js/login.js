@@ -1,31 +1,16 @@
 /**
- * M&N Card — Cinematic 3D Sign-In, Password Reset & NFC Auth Transition (v2.44)
- * Preserves full Supabase Auth flow (signInWithPassword, resetPasswordForEmail,
- * PASSWORD_RECOVERY, session redirect, ?next=/?redirect=) with zero raw innerHTML.
+ * M&N Card — Cinematic 3D Sign-In, Cosmic Starfield & NFC Auth Transition (v2.44.1)
+ * Locked to shop.html dark cosmic starfield; preserves full Supabase Auth flow
+ * (signInWithPassword, resetPasswordForEmail, PASSWORD_RECOVERY, session redirect,
+ * ?next= / ?redirect=) without touching profile_theme_v1 in localStorage.
  */
 (() => {
   'use strict';
 
-  const THEMES = ['midnight-velvet', 'pastel-aura', 'matcha-cream', 'rose-quartz'];
-  const THEME_LABELS = {
-    'midnight-velvet': 'Midnight Velvet',
-    'pastel-aura': 'Pastel Aura',
-    'matcha-cream': 'Matcha Cream',
-    'rose-quartz': 'Rose Quartz',
-  };
   const KEEP_SIGNED_IN_KEY = 'mn_keep_signed_in_v1';
+  const STAR_COLORS = ['#FFFFFF', '#F3ECFF', '#DED6FF'];
 
   const isReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  let toastTimer = null;
-  const showToast = (msg) => {
-    const el = document.getElementById('toast');
-    if (!el) return;
-    window.clearTimeout(toastTimer);
-    el.textContent = msg;
-    el.classList.add('is-visible');
-    toastTimer = window.setTimeout(() => el.classList.remove('is-visible'), 2500);
-  };
 
   const setBannerText = (el, msg) => {
     if (!el) return;
@@ -42,65 +27,109 @@
 
   const delay = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
-  /* 4-Theme Popover Picker (syncs with localStorage profile_theme_v1) */
-  const initThemePicker = () => {
-    const trigger = document.getElementById('login-theme-btn');
-    const menu = document.getElementById('login-theme-menu');
-    if (!trigger || !menu) return;
+  /* Lightweight Cosmic Starfield Canvas (mirrors shop.html ambiance) */
+  const initStarfield = () => {
+    const canvas = document.getElementById('login-starfield');
+    if (!(canvas instanceof HTMLCanvasElement)) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    const syncChecked = () => {
-      const cur = document.documentElement.dataset.theme || 'midnight-velvet';
-      menu.querySelectorAll('[data-theme-choice]').forEach((opt) => {
-        opt.setAttribute('aria-checked', String(opt.dataset.themeChoice === cur));
-      });
+    let width = 0;
+    let height = 0;
+    let stars = [];
+    let rafId = null;
+    let lastTs = 0;
+
+    const buildStars = () => {
+      const count = width >= 768 ? 90 : 45;
+      stars = Array.from({ length: count }, (_, idx) => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 1.15 + 0.45,
+        baseAlpha: Math.random() * 0.48 + 0.22,
+        twinkleSpeed: Math.random() * 0.0016 + 0.0007,
+        phase: Math.random() * Math.PI * 2,
+        vx: (Math.random() - 0.5) * 0.009,
+        vy: -(Math.random() * 0.012 + 0.004),
+        color: STAR_COLORS[idx % STAR_COLORS.length],
+      }));
     };
 
-    const closeMenu = () => {
-      menu.hidden = true;
-      trigger.setAttribute('aria-expanded', 'false');
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.max(1, Math.round(width * dpr));
+      canvas.height = Math.max(1, Math.round(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildStars();
+      draw(performance.now(), 0);
     };
 
-    const openMenu = () => {
-      syncChecked();
-      menu.hidden = false;
-      trigger.setAttribute('aria-expanded', 'true');
-    };
-
-    syncChecked();
-
-    trigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (menu.hidden) openMenu();
-      else closeMenu();
-    });
-
-    menu.querySelectorAll('[data-theme-choice]').forEach((opt) => {
-      opt.addEventListener('click', () => {
-        const next = THEMES.includes(opt.dataset.themeChoice)
-          ? opt.dataset.themeChoice
-          : 'midnight-velvet';
-        document.documentElement.dataset.theme = next;
-        try {
-          localStorage.setItem('profile_theme_v1', JSON.stringify({
-            themeId: next,
-            updatedAt: new Date().toISOString(),
-          }));
-        } catch {
-          // Ignore storage restrictions
+    const draw = (ts, dt) => {
+      ctx.clearRect(0, 0, width, height);
+      for (let i = 0; i < stars.length; i += 1) {
+        const s = stars[i];
+        if (dt > 0) {
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          if (s.y < -4) s.y = height + 4;
+          if (s.x < -4) s.x = width + 4;
+          if (s.x > width + 4) s.x = -4;
         }
-        syncChecked();
-        closeMenu();
-        showToast(`Theme: ${THEME_LABELS[next]}`);
-      });
+        const twinkle = isReducedMotion()
+          ? 1
+          : 0.65 + 0.35 * Math.sin(ts * s.twinkleSpeed + s.phase);
+        ctx.globalAlpha = s.baseAlpha * twinkle;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const stopLoop = () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    const loop = (ts) => {
+      if (document.hidden || isReducedMotion()) {
+        stopLoop();
+        return;
+      }
+      const dt = lastTs ? Math.min(ts - lastTs, 50) : 16;
+      lastTs = ts;
+      draw(ts, dt);
+      rafId = window.requestAnimationFrame(loop);
+    };
+
+    const startLoop = () => {
+      if (document.hidden || isReducedMotion() || rafId !== null) return;
+      lastTs = 0;
+      rafId = window.requestAnimationFrame(loop);
+    };
+
+    resize();
+    startLoop();
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(resize, 120);
     });
 
-    document.addEventListener('click', (e) => {
-      if (!menu.hidden && !menu.contains(e.target) && !trigger.contains(e.target)) {
-        closeMenu();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopLoop();
+      } else {
+        draw(performance.now(), 0);
+        startLoop();
       }
     });
-
-    return { isOpen: () => !menu.hidden, close: closeMenu };
   };
 
   /* Password Show / Hide Eye Toggles */
@@ -185,7 +214,7 @@
   };
 
   document.addEventListener('DOMContentLoaded', async () => {
-    const themeCtrl = initThemePicker();
+    initStarfield();
     initPasswordToggles();
     initCardImageFallbacks();
     initPhysicalCard();
@@ -263,13 +292,9 @@
       loginEmail?.focus();
     });
 
-    // Escape closes Theme Picker or returns from Forgot Password -> Sign In
+    // Escape returns from Forgot Password -> Sign In
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      if (themeCtrl?.isOpen?.()) {
-        themeCtrl.close();
-        return;
-      }
       if (currentView === 'forgot' && !document.body.classList.contains('is-authenticating')) {
         showView('signin');
         loginEmail?.focus();
