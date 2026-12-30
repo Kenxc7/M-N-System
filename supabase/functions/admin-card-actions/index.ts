@@ -196,7 +196,7 @@ Deno.serve(async (req) => {
 
     const { data: allProfiles, error: listErr } = await adminClient
       .from('profiles')
-      .select('id, user_id, slug, display_name, handle, role, status, is_verified, theme_id, visits_count, claimed_at, created_at, updated_at')
+      .select('id, user_id, slug, display_name, handle, avatar_url, role, status, is_verified, theme_id, visits_count, claimed_at, created_at, updated_at')
       .order('created_at', { ascending: false });
 
     if (listErr) {
@@ -238,6 +238,8 @@ Deno.serve(async (req) => {
       slug: r.slug,
       displayName: r.display_name,
       handle: r.handle,
+      avatarUrl: r.avatar_url ?? null,
+      avatar_url: r.avatar_url ?? null,
       ownerEmail: r.user_id ? (emailMap.get(r.user_id) ?? null) : null,
       role: r.role,
       status: r.status,

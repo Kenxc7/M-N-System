@@ -7,6 +7,12 @@
 
 ---
 
+## v2.45 Changelog — Admin Avatar Framing & Unified 3D Card Curtain
+
+- **Visual Continuity (`css/admin.css`, `index.html` critical CSS):** Framed uploaded circular profile photos cleanly inside `.admin-owner-avatar` (`34×34`) and `.admin-avatar__media` (leaving the online dot unclipped), and unified `index.html`'s frame-1 loading curtain with `login.html`'s matte-black 3D M&N Card + 3 concentric NFC ripple rings across all 4 themes with calm static reduced-motion fallbacks.
+
+---
+
 ## v2.44.2 Changelog — Sign-In Cosmic Orbit Stage & Fixed Starfield Layering
 
 - **Layered Depth & Orbit Composition (`css/login.css`):** Anchored `#login-starfield` strictly behind transparent layout wrappers on `html, body`'s cosmic obsidian-indigo backdrop and framed the matte-black 3D M&N Card inside a responsive `.login-orbit-stage` featuring a violet-indigo nebula glow, `1px` circular orbital ring, 4 glossy champagne-silver pearl spheres, and a pure-CSS 3D frosted glass cube.

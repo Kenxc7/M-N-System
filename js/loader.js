@@ -2,23 +2,7 @@
   'use strict';
 
   const curtain = document.getElementById('mn-curtain');
-  const curtainLogoFrame = curtain?.querySelector('.mn-curtain__logo-frame');
-  const curtainLogoImg = curtain?.querySelector('.mn-curtain__logo');
-  const curtainWordmark = curtain?.querySelector('.mn-wordmark');
-
-  const syncCurtainLogo = () => {
-    if (!curtainLogoImg || !curtainLogoFrame) return;
-    if (curtainLogoImg.complete) {
-      if (curtainLogoImg.naturalWidth > 0) {
-        curtainLogoFrame.hidden = false;
-        if (curtainWordmark) curtainWordmark.hidden = true;
-      } else {
-        curtainLogoFrame.hidden = true;
-        if (curtainWordmark) curtainWordmark.hidden = false;
-      }
-    }
-  };
-  syncCurtainLogo();
+  const curtainStatus = document.getElementById('mn-curtain-status-text');
   const topProgress = document.getElementById('mn-top-progress');
   const topBar = topProgress?.querySelector('.mn-top-progress__bar');
   const netPill = document.getElementById('mn-network-pill');
@@ -26,26 +10,76 @@
   const netRetry = document.getElementById('mn-network-retry');
   const netDismiss = document.getElementById('mn-network-dismiss');
 
+  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bootStartedAt = performance.now();
+
   let activeTasks = 0;
   let progressValue = 0;
   let trickleTimer = null;
   let hideBarTimer = null;
   let curtainDone = false;
+  let holdingForHydration = Boolean(window.__MN_HAS_CARD_SLUG || window.AppAuth?.isConfigured?.());
   let retryHandler = null;
+  let failsafeTimer = null;
+  const firedEvents = new Set();
+
+  ['mn:profile-type-changed', 'mn:business-rendered'].forEach((evt) => {
+    window.addEventListener(evt, () => firedEvents.add(evt));
+  });
+
+  // Ensure cached failed 3D loader card images flip cleanly to matte CSS fallback
+  curtain?.querySelectorAll('img[data-loader-img]').forEach((img) => {
+    const showFb = () => {
+      img.hidden = true;
+      if (img.nextElementSibling) img.nextElementSibling.hidden = false;
+    };
+    if (img.complete && img.naturalWidth === 0) showFb();
+    img.addEventListener('error', showFb, { once: true });
+  });
+
+  if (curtainStatus && window.__MN_HAS_CARD_SLUG) {
+    curtainStatus.textContent = 'Unlocking profile...';
+  }
 
   const setBarScale = (val) => {
     progressValue = val;
     if (topBar) topBar.style.transform = `scaleX(${val})`;
   };
 
-  const dismissCurtain = () => {
-    if (curtainDone || !curtain) return;
+  const revealContentAndFadeCurtain = () => {
+    if (curtainDone) return;
     curtainDone = true;
+    window.clearTimeout(failsafeTimer);
+    document.documentElement.classList.remove('mn-hydrating');
+    if (!curtain) return;
     curtain.classList.add('is-leaving');
+    curtain.style.pointerEvents = 'none';
+    const removeDelay = reducedMotion() ? 160 : 400;
     window.setTimeout(() => {
       curtain.hidden = true;
       curtain.remove();
-    }, 420);
+    }, removeDelay);
+  };
+
+  const dismissCurtain = () => {
+    revealContentAndFadeCurtain();
+  };
+
+  const holdForHydration = () => {
+    holdingForHydration = true;
+  };
+
+  const markHydrated = ({ useMinBeat = false } = {}) => {
+    holdingForHydration = false;
+    if (curtainDone) return;
+    const elapsed = performance.now() - bootStartedAt;
+    const minBeat = useMinBeat && !reducedMotion() ? 280 : 0;
+    const waitMs = Math.max(0, minBeat - elapsed);
+    if (waitMs > 0) {
+      window.setTimeout(revealContentAndFadeCurtain, waitMs);
+    } else {
+      window.requestAnimationFrame(revealContentAndFadeCurtain);
+    }
   };
 
   const start = () => {
@@ -151,22 +185,83 @@
     showSlowBanner,
     hideSlowBanner,
     dismissCurtain,
+    holdForHydration,
+    markHydrated,
   };
 
-  /* Hard 2.5s safety timeout + immediate DOMContentLoaded non-blocking clear */
-  window.setTimeout(dismissCurtain, 2500);
+  /* Hard 4.5s safety failsafe — never traps visitors even if Supabase hangs */
+  failsafeTimer = window.setTimeout(revealContentAndFadeCurtain, 4500);
 
-  const onReady = () => {
+  const waitForEvent = (eventName, timeoutMs = 450) => {
+    if (firedEvents.has(eventName)) return Promise.resolve();
+    return new Promise((resolve) => {
+      let settled = false;
+      const doneWait = () => {
+        if (settled) return;
+        settled = true;
+        window.removeEventListener(eventName, doneWait);
+        window.clearTimeout(timer);
+        resolve();
+      };
+      const timer = window.setTimeout(doneWait, timeoutMs);
+      window.addEventListener(eventName, doneWait, { once: true });
+    });
+  };
+
+  const awaitProfileHydration = async () => {
     bindImages(document);
     if (!navigator.onLine) {
       showSlowBanner('Offline · Showing saved view', retryHandler);
     }
-    window.requestAnimationFrame(dismissCurtain);
+
+    if (!window.AppCard?.ready) {
+      markHydrated({ useMinBeat: false });
+      return;
+    }
+
+    try {
+      const ctx = await window.AppCard.ready();
+      const useMinBeat = Boolean(ctx?.isSupabaseMode);
+
+      if (ctx?.mode === 'unclaimed' || ctx?.mode === 'suspended' || ctx?.mode === 'not-found' || ctx?.mode === 'error') {
+        // Give claim.js one frame to reveal its screen underneath before fading curtain
+        window.requestAnimationFrame(() => markHydrated({ useMinBeat: false }));
+        return;
+      }
+
+      const isBiz =
+        ctx?.profile?.profile_type === 'business' ||
+        /[?&]type=business(?:&|$)/i.test(window.location.search);
+
+      if (isBiz) {
+        await waitForEvent('mn:business-rendered', 700);
+      } else {
+        await waitForEvent('mn:profile-type-changed', 260);
+      }
+
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          bindImages(document);
+          markHydrated({ useMinBeat });
+        });
+      });
+    } catch {
+      markHydrated({ useMinBeat: false });
+    }
   };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', onReady, { once: true });
+    document.addEventListener('DOMContentLoaded', () => {
+      if (holdingForHydration) awaitProfileHydration();
+      else {
+        bindImages(document);
+        window.requestAnimationFrame(() => markHydrated({ useMinBeat: false }));
+      }
+    }, { once: true });
+  } else if (holdingForHydration) {
+    awaitProfileHydration();
   } else {
-    onReady();
+    bindImages(document);
+    window.requestAnimationFrame(() => markHydrated({ useMinBeat: false }));
   }
 })();

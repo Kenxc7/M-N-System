@@ -133,6 +133,48 @@
   const cardUrl = (slug) => window.MNConfigUtils?.resolveCardUrl(slug) || `index.html?u=${encodeURIComponent(slug)}`;
   const cardRelUrl = (slug) => window.MNConfigUtils?.resolveCardRelativeUrl(slug) || `index.html?u=${encodeURIComponent(slug)}`;
 
+  const sanitizeAvatarUrl = (raw) => {
+    const val = typeof raw === 'string' ? raw.trim() : '';
+    if (!val) return '';
+    if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(val) && val.length <= 2_000_000) {
+      return val;
+    }
+    try {
+      const parsed = new URL(val);
+      const proto = parsed.protocol.toLowerCase();
+      if (proto === 'https:' || proto === 'http:') return parsed.href;
+      return '';
+    } catch {
+      return '';
+    }
+  };
+
+  const renderAdminTopAvatars = (adminProfile) => {
+    const safeUrl = sanitizeAvatarUrl(adminProfile?.avatar_url || adminProfile?.avatarUrl);
+    const initials = deriveInitials(adminProfile?.display_name || 'M&N Admin');
+    document.querySelectorAll('[data-admin-avatar-wrap]').forEach((wrap) => {
+      const media = wrap.querySelector('.admin-avatar__media') || wrap;
+      media.textContent = '';
+      const initEl = document.createElement('span');
+      initEl.className = 'admin-avatar__initials';
+      initEl.textContent = initials;
+      media.appendChild(initEl);
+
+      if (safeUrl) {
+        const img = document.createElement('img');
+        img.className = 'admin-avatar__img';
+        img.src = safeUrl;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.addEventListener('error', () => {
+          img.remove();
+        });
+        media.appendChild(img);
+      }
+    });
+  };
+
   const escapeCsvCell = (val) => {
     const str = String(val ?? '');
     if (/[",\n\r]/.test(str)) {
@@ -942,26 +984,50 @@
     confirmBackdrop?.addEventListener('click', closeConfirmModal);
 
     /* ----------------------------------------------------------------------
-       Direct RLS helper for profile_type (zero Edge Function modifications)
+       Direct RLS helper for profile_type & avatar_url (graceful fallback)
        ---------------------------------------------------------------------- */
     const hydrateProfileTypes = async (items) => {
       const client = auth?.getClient?.();
-      if (!client || !items.length || !state.supportsProfileType) {
-        return items.map((i) => ({ ...i, profileType: i.profileType || 'personal' }));
+      if (!client || !items.length) {
+        return items.map((i) => ({
+          ...i,
+          profileType: i.profileType || 'personal',
+          avatarUrl: i.avatarUrl || i.avatar_url || null,
+        }));
       }
       try {
-        const { data, error } = await client.from('profiles').select('id, profile_type');
-        if (error) {
-          if (/profile_type/i.test(error.message || '')) {
+        let rows = null;
+        if (state.supportsProfileType) {
+          const res = await client.from('profiles').select('id, profile_type, avatar_url');
+          if (res.error && /profile_type/i.test(res.error.message || '')) {
             state.supportsProfileType = false;
+          } else if (!res.error) {
+            rows = res.data || [];
           }
-          return items.map((i) => ({ ...i, profileType: 'personal' }));
         }
-        const map = new Map();
-        (data || []).forEach((r) => map.set(r.id, r.profile_type === 'business' ? 'business' : 'personal'));
-        return items.map((i) => ({ ...i, profileType: map.get(i.id) || 'personal' }));
+        if (!rows) {
+          const fallback = await client.from('profiles').select('id, avatar_url');
+          rows = fallback.error ? [] : (fallback.data || []);
+        }
+        const typeMap = new Map();
+        const avatarMap = new Map();
+        rows.forEach((r) => {
+          if (r.profile_type !== undefined) {
+            typeMap.set(r.id, r.profile_type === 'business' ? 'business' : 'personal');
+          }
+          if (r.avatar_url) avatarMap.set(r.id, r.avatar_url);
+        });
+        return items.map((i) => ({
+          ...i,
+          profileType: typeMap.get(i.id) || 'personal',
+          avatarUrl: i.avatarUrl || i.avatar_url || avatarMap.get(i.id) || null,
+        }));
       } catch {
-        return items.map((i) => ({ ...i, profileType: 'personal' }));
+        return items.map((i) => ({
+          ...i,
+          profileType: 'personal',
+          avatarUrl: i.avatarUrl || i.avatar_url || null,
+        }));
       }
     };
 
@@ -1135,9 +1201,27 @@
       }
       const wrap = document.createElement('div');
       wrap.className = 'admin-owner-cell';
+      const avatarBox = document.createElement('span');
+      avatarBox.className = 'admin-owner-avatar';
+
       const initials = document.createElement('span');
-      initials.className = 'admin-owner-initials';
+      initials.className = 'admin-owner-initials-text';
       initials.textContent = deriveInitials(item.displayName);
+      avatarBox.appendChild(initials);
+
+      const safeAvatar = sanitizeAvatarUrl(item.avatarUrl || item.avatar_url);
+      if (safeAvatar) {
+        const img = document.createElement('img');
+        img.className = 'admin-owner-avatar__img';
+        img.src = safeAvatar;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.addEventListener('error', () => {
+          img.remove();
+        });
+        avatarBox.appendChild(img);
+      }
 
       const meta = document.createElement('div');
       meta.className = 'admin-owner-meta';
@@ -1163,7 +1247,7 @@
         meta.appendChild(email);
       }
 
-      wrap.append(initials, meta);
+      wrap.append(avatarBox, meta);
       return wrap;
     };
 
@@ -1660,6 +1744,7 @@
       return;
     }
 
+    renderAdminTopAvatars(profile);
     state.configured = true;
     await loadCards();
   });

@@ -9,6 +9,13 @@
 
 ---
 
+## v2.45 Changelog — Admin Real User Profile Avatars & Unified 3D Card Loading Screen
+
+- **Admin Profile Avatars (`supabase/functions/admin-card-actions/index.ts`, `admin.html`, `css/admin.css`, `js/admin.js`):** Added `avatar_url` to `list_cards` (with direct RLS fallback in `js/admin.js` so avatars render immediately even prior to Edge Function redeploy), validated avatar URLs strictly (`https:`, `http:`, safe `data:image/`), rendered crisp `object-fit: cover` circular avatars across desktop rows, mobile stacked cards, and top-right Admin avatars (keeping the emerald online dot unclipped), with instant `onerror` fallback to initials. Zero SQL migrations.
+- **Hydration-Gated 3D M&N Card Loader (`index.html`, `js/loader.js`):** Added synchronous `mn-hydrating` shield in `<head>` (preventing default `M&N Card` / `@mncard` / `128 Visits` / `Flow's note` placeholder flashes), replaced the text-only aura curtain with the unified `login.html` matte-black two-sided 3D M&N Card (`mn-card-front.jpg` / `mn-card-back.jpg` + CSS/SVG fallbacks), 3 staggered NFC ripple rings, frosted status pill (`Unlocking profile...` for `?u=` links), and `2px` shimmering progress bar, wired via `AppLoader.holdForHydration()` / `AppLoader.markHydrated()` to wait for `AppCard.ready()` + `mn:business-rendered` / `mn:profile-type-changed` (with `280ms` Supabase beat, reduced-motion static mode, and `4500ms` hard failsafe).
+
+---
+
 ## v2.44.2 Changelog — Starfield Layering Hotfix & Cosmic Orbit Stage Port (`login.html`)
 
 - **Fixed Starfield Layering & Scene 1 Orbit Accents (`login.html`, `css/login.css`, `js/login.js`):** Moved `#login-starfield` to the direct first child of `<body>` with `position: fixed !important; inset: 0; width: 100vw; height: 100dvh; z-index: 0; pointer-events: none;` (plus inline style safety and `?v=2.44.2` cache-busting query strings so stale cached CSS can never let the canvas consume document flow height), placed the cosmic obsidian-indigo base gradient on `html, body`, and made `.login-header` / `.login-workspace` / `.login-card-stage` / `.login-panel-wrap` transparent above the stars. Ported `shop.html` Scene 1 staging around the 3D M&N Card: cosmic violet-indigo nebula glow, circular orbital ring (`.login-orbit-ring`), 4 glossy metallic pearl spheres (`.login-orb--tl/tr/bl/br`), and a translucent 6-face CSS 3D frosted-glass cube (`.login-glass-cube`), all strictly `pointer-events: none` with mobile scaling (`0px` overflow at `360px`) and full `prefers-reduced-motion: reduce` safety.
