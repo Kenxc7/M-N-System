@@ -1,5 +1,5 @@
 /**
- * M&N Card — Cinematic 3D Sign-In, Cosmic Starfield & NFC Auth Transition (v2.44.1)
+ * M&N Card — Cinematic 3D Sign-In, Cosmic Starfield & NFC Auth Transition (v2.44.2)
  * Locked to shop.html dark cosmic starfield; preserves full Supabase Auth flow
  * (signInWithPassword, resetPasswordForEmail, PASSWORD_RECOVERY, session redirect,
  * ?next= / ?redirect=) without touching profile_theme_v1 in localStorage.

@@ -14,19 +14,17 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap">
 
-  <link rel="stylesheet" href="css/login.css">
+  <link rel="stylesheet" href="css/login.css?v=2.44.2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/config.js" defer></script>
   <script src="js/supabase-client.js" defer></script>
-  <script src="js/login.js" defer></script>
+  <script src="js/login.js?v=2.44.2" defer></script>
 </head>
 
 <body class="login-body">
-  <!-- Unified Cosmic Starfield Backdrop (matches shop.html) -->
-  <div class="login-backdrop" aria-hidden="true">
-    <div class="login-ambient-glow"></div>
-    <canvas id="login-starfield" class="login-starfield"></canvas>
-  </div>
+  <!-- Full-Viewport Fixed Cosmic Starfield Canvas (never takes flow height) -->
+  <canvas id="login-starfield" class="login-starfield" aria-hidden="true"
+    style="position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:0;display:block;"></canvas>
 
   <!-- Minimal Top Chrome -->
   <header class="login-header">
@@ -44,45 +42,68 @@
 
   <!-- Balanced Split-Stage (Desktop) / Compact Stack (Mobile) -->
   <main class="login-workspace">
-    <!-- Left Stage: Interactive 3D Physical M&N Card -->
+    <!-- Left Stage: Interactive 3D Physical M&N Card + Cosmic Orbit Accents -->
     <section class="login-card-stage" id="login-card-stage" aria-label="Interactive 3D M&amp;N Card preview">
-      <div class="login-card-float">
-        <div class="login-card-tilt" id="login-card-tilt">
-          <div class="login-card-flipper" id="login-card-flipper" role="button" tabindex="0"
-            aria-label="Flip M&amp;N Card between front and back" aria-pressed="false">
-            <!-- Front Face -->
-            <div class="mn-phys-face mn-phys-face--front">
-              <img src="assets/images/mn-card-front.jpg" alt="M&amp;N Card matte black front"
-                class="mn-phys-img" data-card-img decoding="async">
-              <div class="mn-phys-fallback" hidden>
-                <div class="mn-phys-fallback__top">
-                  <span class="mn-phys-fallback__mono">M&amp;N</span>
-                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
-                    stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                    <path d="M8.5 16.5a5 5 0 0 1 0-9" />
-                    <path d="M12 19a9 9 0 0 1 0-14" />
-                    <path d="M15.5 21.5a13 13 0 0 1 0-19" />
-                  </svg>
-                </div>
-                <div class="mn-phys-fallback__bot">
-                  <span class="mn-phys-fallback__name">M&amp;N CARD</span>
-                  <span class="mn-phys-fallback__tag">THE MARK OF CONNECTION</span>
-                </div>
-              </div>
-              <div class="mn-phys-sheen" aria-hidden="true"></div>
-            </div>
+      <div class="login-orbit-stage">
+        <div class="login-card-nebula" aria-hidden="true"></div>
+        <div class="login-orbit-ring" aria-hidden="true"></div>
 
-            <!-- Back Face -->
-            <div class="mn-phys-face mn-phys-face--back">
-              <img src="assets/images/mn-card-back.jpg" alt="M&amp;N Card matte black back"
-                class="mn-phys-img" data-card-img decoding="async">
-              <div class="mn-phys-fallback" hidden>
-                <div class="mn-phys-fallback__center">
-                  <span class="mn-phys-fallback__mono is-lg">M&amp;N</span>
-                  <span class="mn-phys-fallback__tag">TAP OR SCAN TO CONNECT</span>
+        <!-- 4 Floating Glossy Metallic Pearl Spheres -->
+        <span class="login-orb login-orb--tl" aria-hidden="true"></span>
+        <span class="login-orb login-orb--tr" aria-hidden="true"></span>
+        <span class="login-orb login-orb--bl" aria-hidden="true"></span>
+        <span class="login-orb login-orb--br" aria-hidden="true"></span>
+
+        <!-- Translucent Frosted-Glass 3D Cube -->
+        <div class="login-glass-cube" aria-hidden="true">
+          <div class="login-glass-cube__inner">
+            <span class="cube-face cube-front"></span>
+            <span class="cube-face cube-back"></span>
+            <span class="cube-face cube-right"></span>
+            <span class="cube-face cube-left"></span>
+            <span class="cube-face cube-top"></span>
+            <span class="cube-face cube-bottom"></span>
+          </div>
+        </div>
+
+        <div class="login-card-float">
+          <div class="login-card-tilt" id="login-card-tilt">
+            <div class="login-card-flipper" id="login-card-flipper" role="button" tabindex="0"
+              aria-label="Flip M&amp;N Card between front and back" aria-pressed="false">
+              <!-- Front Face -->
+              <div class="mn-phys-face mn-phys-face--front">
+                <img src="assets/images/mn-card-front.jpg" alt="M&amp;N Card matte black front"
+                  class="mn-phys-img" data-card-img decoding="async">
+                <div class="mn-phys-fallback" hidden>
+                  <div class="mn-phys-fallback__top">
+                    <span class="mn-phys-fallback__mono">M&amp;N</span>
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+                      stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                      <path d="M8.5 16.5a5 5 0 0 1 0-9" />
+                      <path d="M12 19a9 9 0 0 1 0-14" />
+                      <path d="M15.5 21.5a13 13 0 0 1 0-19" />
+                    </svg>
+                  </div>
+                  <div class="mn-phys-fallback__bot">
+                    <span class="mn-phys-fallback__name">M&amp;N CARD</span>
+                    <span class="mn-phys-fallback__tag">THE MARK OF CONNECTION</span>
+                  </div>
                 </div>
+                <div class="mn-phys-sheen" aria-hidden="true"></div>
               </div>
-              <div class="mn-phys-sheen" aria-hidden="true"></div>
+
+              <!-- Back Face -->
+              <div class="mn-phys-face mn-phys-face--back">
+                <img src="assets/images/mn-card-back.jpg" alt="M&amp;N Card matte black back"
+                  class="mn-phys-img" data-card-img decoding="async">
+                <div class="mn-phys-fallback" hidden>
+                  <div class="mn-phys-fallback__center">
+                    <span class="mn-phys-fallback__mono is-lg">M&amp;N</span>
+                    <span class="mn-phys-fallback__tag">TAP OR SCAN TO CONNECT</span>
+                  </div>
+                </div>
+                <div class="mn-phys-sheen" aria-hidden="true"></div>
+              </div>
             </div>
           </div>
         </div>

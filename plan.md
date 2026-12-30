@@ -9,6 +9,12 @@
 
 ---
 
+## v2.44.2 Changelog — Starfield Layering Hotfix & Cosmic Orbit Stage Port (`login.html`)
+
+- **Fixed Starfield Layering & Scene 1 Orbit Accents (`login.html`, `css/login.css`, `js/login.js`):** Moved `#login-starfield` to the direct first child of `<body>` with `position: fixed !important; inset: 0; width: 100vw; height: 100dvh; z-index: 0; pointer-events: none;` (plus inline style safety and `?v=2.44.2` cache-busting query strings so stale cached CSS can never let the canvas consume document flow height), placed the cosmic obsidian-indigo base gradient on `html, body`, and made `.login-header` / `.login-workspace` / `.login-card-stage` / `.login-panel-wrap` transparent above the stars. Ported `shop.html` Scene 1 staging around the 3D M&N Card: cosmic violet-indigo nebula glow, circular orbital ring (`.login-orbit-ring`), 4 glossy metallic pearl spheres (`.login-orb--tl/tr/bl/br`), and a translucent 6-face CSS 3D frosted-glass cube (`.login-glass-cube`), all strictly `pointer-events: none` with mobile scaling (`0px` overflow at `360px`) and full `prefers-reduced-motion: reduce` safety.
+
+---
+
 ## v2.44.1 Changelog — Cosmic Starfield Background & Theme Switcher Removal on Sign-In
 
 - **Continuous `shop.html` Space Backdrop (`login.html`, `css/login.css`, `js/login.js`):** Replaced the multi-theme backdrop and Theme Orb / 4-theme popover on `login.html` with the locked `#07070D -> #120E1E` cosmic gradient, subtle ambient glow, and lightweight drifting HTML5 `<canvas id="login-starfield">` (`90` stars desktop / `45` mobile, DPR capped at `2`, pauses when `document.hidden`, static under `prefers-reduced-motion: reduce`). Removed the `<head>` `profile_theme_v1` reader and light-theme CSS overrides so Sign-In stays locked dark without mutating `localStorage`, leaving 4-theme support intact on `index.html` and `admin.html`. Top-right header now displays only `Back to Shop`.

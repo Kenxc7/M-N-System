@@ -7,6 +7,12 @@
 
 ---
 
+## v2.44.2 Changelog — Sign-In Cosmic Orbit Stage & Fixed Starfield Layering
+
+- **Layered Depth & Orbit Composition (`css/login.css`):** Anchored `#login-starfield` strictly behind transparent layout wrappers on `html, body`'s cosmic obsidian-indigo backdrop and framed the matte-black 3D M&N Card inside a responsive `.login-orbit-stage` featuring a violet-indigo nebula glow, `1px` circular orbital ring, 4 glossy champagne-silver pearl spheres, and a pure-CSS 3D frosted glass cube.
+
+---
+
 ## v2.44.1 Changelog — Locked Cosmic Starfield Sign-In Canvas
 
 - **Brand Continuity (`css/login.css`, `js/login.js`):** Locked `login.html` to the exact `shop.html` deep space palette (`#07070D` → `#120E1E` radial backdrop, soft violet-indigo/subtle aura glow, twinkling `#F3ECFF`/`#FFFFFF` starfield canvas) and removed light-theme overrides and Theme Orb UI strictly on Sign-In while preserving Crisp White & Frosted Liquid Glass controls (`>= 4.5:1` WCAG AA) and 4-theme support elsewhere.
