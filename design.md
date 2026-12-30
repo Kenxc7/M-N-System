@@ -7,6 +7,12 @@
 
 ---
 
+## v2.44 Changelog — Cinematic 3D Sign-In & NFC Handshake Design System
+
+- **Crisp White & Frosted Liquid Glass Auth (`css/login.css`):** Standalone `--login-*` palette defaulting to `Midnight Velvet` (`#0B0C11` obsidian canvas, subtle cool indigo glow, smoked glass panel, crisp `#F4F4F6` primary CTA with `#141418` text) plus full WCAG AA adaptations for `Pastel Aura`, `Matcha Cream`, and `Rose Quartz`, zero warm brown/peach/champagne/teal accents, iconic matte-black 3D physical card across all themes, `16px` mobile inputs, `>= 44px` tap targets, `:focus-visible` outlines, and calm static reduced-motion fallback.
+
+---
+
 ## v2.43 Changelog — Executive Bento Admin Dashboard Design System
 
 - **Obsidian-Slate Bento & 4-Theme Admin Tokens (`css/admin.css`):** Introduced scoped `--adm-*` tokens defaulting `admin.html` to `Midnight Velvet` (`#111217` canvas, `#16171C` sidebar, `#1C1D24` cards, `#BDB8FC -> #A9A2F8` lavender spotlight card, `#EB865E` coral peak bar, `#C4C0FF` trend spline, crisp `#F4F4F6` primary CTA) with full contrast-verified adaptations for `Pastel Aura`, `Matcha Cream`, and `Rose Quartz`, pure CSS/inline SVG motion respecting `prefers-reduced-motion: reduce`, `16px` mobile inputs, `>= 44px` tap targets, and `0px` horizontal overflow down to `360px`.

@@ -9,6 +9,12 @@
 
 ---
 
+## v2.44 Changelog — Cinematic 3D M&N Card Sign-In Page & NFC Loading Transition
+
+- **Standalone Auth Showcase (`login.html`, `css/login.css`, `js/login.js`):** Rebuilt Sign-In as a balanced desktop split-stage (`>= 960px`) / compact mobile stack (`< 960px`) with zero dependencies and zero `css/style.css` warm-accent leakage. Features an interactive two-sided CSS 3D matte-black M&N Card (`mn-card-front.jpg` / `mn-card-back.jpg` with CSS/SVG fallback, gentle levitation float, desktop pointer tilt + glare shift, and click/tap/keyboard `180deg` flip), frosted liquid-glass Sign-In panel (password eye toggle, `Keep me signed in` checkbox, inline `Forgot password?` & recovery views, 4-theme popover synced to `profile_theme_v1` defaulting to `Midnight Velvet`), and a 4-stage cinematic authentication loading overlay (form dissolve + faint wireframe dashboard silhouette, centered 3D orbital card spin, 3 staggered NFC ripple rings, shimmering progress bar, `Authenticating M&N Card...` status -> emerald success burst -> `window.location.replace(...)`, with clean shake/error recovery on failure and full `prefers-reduced-motion: reduce` safety). Preserves 100% of existing Supabase Auth calls, `?next=` / `?redirect=` handling, and setup notice banner.
+
+---
+
 ## v2.43 Changelog — Executive Bento Admin Dashboard Redesign
 
 - **Bento SaaS Shell & Live Inline SVG Analytics (`admin.html`, `css/admin.css`, `js/admin.js`):** Replaced the top-bar-only Admin page with a sticky left navigation sidebar (`Overview`, `Card Slots`, `Unclaimed`, `Business`, `Activity Log`, Theme Orb, `Sign Out`) and frosted fullscreen mobile drawer (`< 1024px`). Added the 3-column animated Row 1 strip (`TOTAL CARDS` lavender spotlight card with floating matte M&N NFC card & `rAF` count-up; `Weekly Activity` staggered coral-peak bar chart with `Week` / `30D` toggle & tooltips; `Activation Trend` inline SVG spline draw-in curve), Row 2 asymmetric workspace (`Card Slots` directory + `Business` filter pill + `Personal`/`Business` chips + animated `Card Breakdown` SVG donut ring with interactive 2×2 legend filters + derived `Recent Activity` feed). Preserved 100% of existing Method 2 lifecycle actions, one-time Claim Code modal, CSV export, print slips, and Edge Function contracts (`admin-create-card`, `admin-card-actions`) with zero new dependencies or SQL migrations.
