@@ -7,6 +7,12 @@
 
 ---
 
+## v2.45.1 Changelog — Admin 3D Card & NFC Ripple Loading Curtain
+
+- **Cross-App Visual Continuity (`admin.html`, `css/admin.css`):** Unified the Admin Console entry curtain with Sign-In (`v2.44`) and Profile Card (`v2.45`) using `--adm-curtain-*` tokens across `Midnight Velvet`, `Pastel Aura`, `Matcha Cream`, and `Rose Quartz` (`opacity` transition on `.admin-shell` reveal, `prefers-reduced-motion: reduce` static fallback, zero FOUC or `0`-KPI flash).
+
+---
+
 ## v2.45 Changelog — Admin Avatar Framing & Unified 3D Card Curtain
 
 - **Visual Continuity (`css/admin.css`, `index.html` critical CSS):** Framed uploaded circular profile photos cleanly inside `.admin-owner-avatar` (`34×34`) and `.admin-avatar__media` (leaving the online dot unclipped), and unified `index.html`'s frame-1 loading curtain with `login.html`'s matte-black 3D M&N Card + 3 concentric NFC ripple rings across all 4 themes with calm static reduced-motion fallbacks.

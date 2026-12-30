@@ -233,7 +233,72 @@
 
   document.addEventListener('DOMContentLoaded', async () => {
     const auth = window.AppAuth;
+    const curtainEl = document.getElementById('mn-admin-curtain');
+    const curtainStatusEl = document.getElementById('mn-admin-curtain-status');
     const setupBanner = document.getElementById('admin-setup-banner');
+
+    // Unified 3D Card Loading Curtain Lifecycle (v2.45.1)
+    const curtainBootAt = performance.now();
+    let curtainDismissed = false;
+    let curtainFailsafeTimer = null;
+
+    curtainEl?.querySelectorAll('img[data-admin-loader-img]').forEach((img) => {
+      const showFb = () => {
+        img.hidden = true;
+        if (img.nextElementSibling) img.nextElementSibling.hidden = false;
+      };
+      if (img.complete && img.naturalWidth === 0) showFb();
+      img.addEventListener('error', showFb, { once: true });
+    });
+
+    const setCurtainStatus = (msg) => {
+      if (curtainStatusEl && msg) curtainStatusEl.textContent = msg;
+    };
+
+    const cancelCurtainTimers = () => {
+      window.clearTimeout(curtainFailsafeTimer);
+      if (window.__MN_ADMIN_CURTAIN_TIMER) {
+        window.clearTimeout(window.__MN_ADMIN_CURTAIN_TIMER);
+        window.__MN_ADMIN_CURTAIN_TIMER = null;
+      }
+    };
+
+    const dismissAdminCurtain = ({ immediate = false, onReveal = null } = {}) => {
+      if (curtainDismissed) return;
+      curtainDismissed = true;
+      cancelCurtainTimers();
+
+      const performLift = () => {
+        document.documentElement.classList.remove('mn-admin-hydrating');
+        if (curtainEl) {
+          curtainEl.classList.add('is-leaving');
+          curtainEl.style.pointerEvents = 'none';
+          const hideDelay = REDUCED_MOTION() ? 160 : 400;
+          window.setTimeout(() => {
+            curtainEl.hidden = true;
+          }, hideDelay);
+        }
+        if (typeof onReveal === 'function') {
+          window.requestAnimationFrame(() => onReveal());
+        }
+      };
+
+      if (immediate || REDUCED_MOTION()) {
+        performLift();
+        return;
+      }
+
+      const elapsed = performance.now() - curtainBootAt;
+      const waitMs = Math.max(0, 280 - elapsed);
+      if (waitMs > 0) window.setTimeout(performLift, waitMs);
+      else performLift();
+    };
+
+    curtainFailsafeTimer = window.setTimeout(() => {
+      if (!window.__MN_ADMIN_REDIRECTING) {
+        dismissAdminCurtain({ immediate: true });
+      }
+    }, 5000);
     const errorBanner = document.getElementById('admin-error-banner');
     const viewHeading = document.getElementById('admin-view-heading');
     const tableBody = document.getElementById('admin-table-body');
@@ -1447,26 +1512,32 @@
       if (nextBtn) nextBtn.disabled = state.page >= state.totalPages;
     };
 
-    const loadCards = async () => {
+    const loadCards = async ({ deferReveal = false } = {}) => {
       if (!state.configured) {
         renderKpisAndAnalytics();
         renderVisiblePage();
-        return;
+        return false;
       }
 
       // Single max-page request hydrates real analytics, filters, & pagination cleanly
-      const res = await auth.invokeFunction('admin-card-actions', {
-        action: 'list_cards',
-        search: '',
-        status: 'all',
-        sort: 'newest',
-        page: 1,
-        pageSize: 100,
-      }, { requireAuth: true });
+      let res;
+      try {
+        res = await auth.invokeFunction('admin-card-actions', {
+          action: 'list_cards',
+          search: '',
+          status: 'all',
+          sort: 'newest',
+          page: 1,
+          pageSize: 100,
+        }, { requireAuth: true });
+      } catch {
+        showError('Unable to reach card directory service right now.');
+        return false;
+      }
 
-      if (!res.ok) {
-        showError(res.error || 'Could not load cards.');
-        return;
+      if (!res?.ok) {
+        showError(res?.error || 'Could not load cards.');
+        return false;
       }
 
       showError('');
@@ -1482,8 +1553,11 @@
         business: businessCount,
       };
 
-      renderKpisAndAnalytics();
       renderVisiblePage();
+      if (!deferReveal) {
+        renderKpisAndAnalytics();
+      }
+      return true;
     };
 
     // Wire Create Slot Controls
@@ -1721,23 +1795,30 @@
       }
     });
 
-    // Auth Guard
+    // Auth Guard (curtain stays shielding shell during unauthenticated redirects)
     if (!auth?.isConfigured()) {
       state.configured = false;
       if (setupBanner) setupBanner.hidden = false;
-      renderKpisAndAnalytics();
       renderVisiblePage();
+      dismissAdminCurtain({
+        immediate: true,
+        onReveal: () => renderKpisAndAnalytics(),
+      });
       return;
     }
 
     const session = await auth.getSession();
     if (!session?.user) {
+      window.__MN_ADMIN_REDIRECTING = true;
+      cancelCurtainTimers();
       window.location.href = 'login.html?next=admin.html';
       return;
     }
 
     const profile = await auth.getCurrentProfile(true);
     if (!profile || profile.role !== 'admin') {
+      window.__MN_ADMIN_REDIRECTING = true;
+      cancelCurtainTimers();
       window.location.href = profile?.slug
         ? cardRelUrl(profile.slug)
         : 'index.html';
@@ -1746,6 +1827,14 @@
 
     renderAdminTopAvatars(profile);
     state.configured = true;
-    await loadCards();
+    setCurtainStatus('Syncing card directory...');
+    const ok = await loadCards({ deferReveal: true });
+    if (ok) {
+      dismissAdminCurtain({
+        onReveal: () => renderKpisAndAnalytics(),
+      });
+    } else {
+      dismissAdminCurtain({ immediate: true });
+    }
   });
 })();

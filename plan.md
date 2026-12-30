@@ -9,6 +9,12 @@
 
 ---
 
+## v2.45.1 Changelog — Unified 3D M&N Card Loading Curtain on Admin Dashboard
+
+- **Zero-Flash Auth Shield & Chart-Synced Reveal (`admin.html`, `css/admin.css`, `js/admin.js`):** Added synchronous `mn-admin-hydrating` class and frame-1 inline `#mn-admin-loader-critical` styles matching `login.html` (`v2.44`) and `index.html` (`v2.45`): two-sided matte-black 3D M&N Card (`mn-card-front.jpg` / `mn-card-back.jpg` + CSS/SVG fallbacks), diagonal specular sheen, 3 staggered concentric NFC ripple rings, dynamic frosted status pill (`Verifying Admin Console...` -> `Syncing card directory...`), `2px` shimmering bar, 4-theme backdrop support, and `?v=2.45.1` cache-busting. Keeps shell shielded during unauthenticated redirects, lifts immediately on directory/network errors or unconfigured Supabase, synchronizes SPECTRA chart entrance animations (count-up, bars, spline, donut) right as the curtain clears (`280ms` minimum beat, skipped under `prefers-reduced-motion: reduce`), and enforces a `5000ms` hard failsafe.
+
+---
+
 ## v2.45 Changelog — Admin Real User Profile Avatars & Unified 3D Card Loading Screen
 
 - **Admin Profile Avatars (`supabase/functions/admin-card-actions/index.ts`, `admin.html`, `css/admin.css`, `js/admin.js`):** Added `avatar_url` to `list_cards` (with direct RLS fallback in `js/admin.js` so avatars render immediately even prior to Edge Function redeploy), validated avatar URLs strictly (`https:`, `http:`, safe `data:image/`), rendered crisp `object-fit: cover` circular avatars across desktop rows, mobile stacked cards, and top-right Admin avatars (keeping the emerald online dot unclipped), with instant `onerror` fallback to initials. Zero SQL migrations.
