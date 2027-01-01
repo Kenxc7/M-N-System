@@ -1,13 +1,22 @@
 /**
- * M&N Card — Owner Edit via 6-Digit Email OTP (v2.45)
- * Works seamlessly across both Personal and Business cards (?u=<slug>).
+ * M&N Card — Owner Edit via Default Supabase Magic Link + Optional OTP Fallback (v2.45.1)
+ * Works seamlessly across both Personal and Business cards (?u=<slug>) without Custom SMTP.
+ * - Captures incoming URL hash (#access_token / #error) before Supabase clears it
+ * - Strips auth hash fragments immediately via history.replaceState (keeps ?u=<slug>)
  * - Discreet footer "Owner Edit" pill (public data-mode="view" only)
  * - Floating "Edit Mode Active" + "Lock Card" top pill (live Supabase data-mode="edit" only)
- * - 2-Step #owner-otp-modal with 6 auto-advance/paste boxes, 60s cooldown, and auto-submit
+ * - 2-Step #owner-otp-modal: Magic Link primary + collapsed 6-digit OTP fallback
  * - Strict anti-enumeration & textContent-only rendering (zero raw innerHTML)
  */
 (() => {
   'use strict';
+
+  // Snapshot hash immediately at evaluation time before Supabase detectSessionInUrl clears it
+  const INITIAL_RAW_HASH = window.location.hash || '';
+  const HAS_HASH_ERROR = /(?:^|[#&])(?:error|error_code)=/i.test(INITIAL_RAW_HASH);
+  const IS_MAGIC_LINK_LANDING =
+    /access_token=/i.test(INITIAL_RAW_HASH) &&
+    /(?:type=magiclink|type=email|type=otp|refresh_token=)/i.test(INITIAL_RAW_HASH);
 
   const COOLDOWN_SECONDS = 60;
   const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -22,7 +31,17 @@
     el.classList.add('is-visible');
     window.__profileToastTimer = window.setTimeout(() => {
       el.classList.remove('is-visible');
-    }, 2800);
+    }, 3200);
+  };
+
+  const stripHashFromUrl = () => {
+    try {
+      if (window.location.hash) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    } catch {
+      // Ignore History API restriction
+    }
   };
 
   const maskEmailLocal = (email) => {
@@ -65,6 +84,33 @@
     document.dispatchEvent(new CustomEvent('profile:close-personal-modals'));
   };
 
+  const waitForMagicLinkSession = async (auth) => {
+    const client = auth.getClient?.();
+    if (!client) return null;
+
+    const existing = await auth.getSession(true);
+    if (existing?.user?.id) return existing;
+
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = (sess) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timerId);
+        try { sub?.data?.subscription?.unsubscribe?.(); } catch {}
+        resolve(sess || null);
+      };
+      const timerId = window.setTimeout(async () => {
+        done(await auth.getSession(true));
+      }, 2200);
+      const sub = client.auth.onAuthStateChange((event, session) => {
+        if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') && session?.user?.id) {
+          done(session);
+        }
+      });
+    });
+  };
+
   const init = async () => {
     const auth = window.AppAuth;
     const card = window.AppCard;
@@ -90,6 +136,9 @@
     const passwordLink = $('owner-otp-password-link');
 
     const maskedSubtitle = $('owner-otp-masked-email');
+    const doneBtn = $('owner-otp-done-btn');
+    const fallbackToggle = $('owner-otp-fallback-toggle');
+    const fallbackPanel = $('owner-otp-fallback-panel');
     const digitGrid = $('owner-otp-digit-grid');
     const digitInputs = Array.from(digitGrid?.querySelectorAll('.otp-digit') || []);
     const step2Error = $('owner-otp-step2-error');
@@ -99,9 +148,73 @@
 
     if (!modal || !backdrop) return;
 
+    // 1. Handle expired/invalid Magic Link error hash immediately
+    if (HAS_HASH_ERROR) {
+      stripHashFromUrl();
+      window.setTimeout(() => {
+        showToast('That edit link expired or was already used. Tap Owner Edit to request a new link.');
+      }, 650);
+    }
+
     const ctx = await card.ready();
     const isLiveConfigured = Boolean(auth.isConfigured?.() && ctx?.isSupabaseMode && ctx.slug);
     const isActiveOrSuspended = ctx?.mode === 'active' || ctx?.mode === 'suspended';
+
+    const unlockedToastKey = `mn_otp_unlocked_toast_${ctx.slug || 'card'}`;
+    const reloadGuardKey = `mn_otp_magic_reloaded_${ctx.slug || 'card'}`;
+
+    // Show one-time unlock toast after single Magic Link reload
+    if (isLiveConfigured && ctx.canEdit) {
+      try {
+        if (window.sessionStorage.getItem(unlockedToastKey) === '1') {
+          window.sessionStorage.removeItem(unlockedToastKey);
+          window.sessionStorage.removeItem(reloadGuardKey);
+          window.setTimeout(() => showToast('Edit mode unlocked!'), 450);
+        }
+      } catch {
+        // Ignore storage restrictions
+      }
+    }
+
+    // 2. Magic Link landing handler: await session, strip URL tokens, verify canEdit
+    if (IS_MAGIC_LINK_LANDING) {
+      if (isLiveConfigured) {
+        const session = await waitForMagicLinkSession(auth);
+        stripHashFromUrl();
+        if (session?.user?.id && isActiveOrSuspended) {
+          await auth.getCurrentProfile(true);
+          const allowed = auth.canEdit(ctx.profile);
+          if (allowed) {
+            if (!ctx.canEdit) {
+              // Storage originally booted in view mode before SIGNED_IN resolved — reload once cleanly
+              let alreadyReloaded = false;
+              try {
+                alreadyReloaded = window.sessionStorage.getItem(reloadGuardKey) === '1';
+                if (!alreadyReloaded) {
+                  window.sessionStorage.setItem(reloadGuardKey, '1');
+                  window.sessionStorage.setItem(unlockedToastKey, '1');
+                }
+              } catch {
+                // Ignore
+              }
+              if (!alreadyReloaded) {
+                window.location.replace(window.location.pathname + window.location.search);
+                return;
+              }
+            }
+            document.body.dataset.mode = 'edit';
+            window.setTimeout(() => showToast('Edit mode unlocked!'), 450);
+          } else {
+            document.body.dataset.mode = 'view';
+            window.setTimeout(() => {
+              showToast('Signed-in email does not have edit access to this card.');
+            }, 600);
+          }
+        }
+      } else {
+        stripHashFromUrl();
+      }
+    }
 
     // Show/hide discreet footer trigger & floating Edit Mode Active bar
     const syncChrome = () => {
@@ -142,7 +255,7 @@
       }
       showToast('Card locked');
       window.setTimeout(() => {
-        window.location.reload();
+        window.location.replace(window.location.pathname + window.location.search);
       }, 260);
     });
 
@@ -183,10 +296,10 @@
         const rem = getCooldownRemaining();
         if (rem > 0) {
           resendBtn.disabled = true;
-          resendBtn.textContent = `Resend code in ${formatCountdown(rem)}`;
+          resendBtn.textContent = `Resend link in ${formatCountdown(rem)}`;
         } else {
           resendBtn.disabled = false;
-          resendBtn.textContent = 'Resend code';
+          resendBtn.textContent = 'Resend link';
           window.clearInterval(cooldownTimer);
           cooldownTimer = null;
         }
@@ -194,6 +307,14 @@
       update();
       if (getCooldownRemaining() > 0) {
         cooldownTimer = window.setInterval(update, 500);
+      }
+    };
+
+    const setFallbackExpanded = (expanded) => {
+      if (fallbackToggle) fallbackToggle.setAttribute('aria-expanded', String(expanded));
+      if (fallbackPanel) fallbackPanel.hidden = !expanded;
+      if (expanded) {
+        window.setTimeout(() => digitInputs[0]?.focus({ preventScroll: true }), 40);
       }
     };
 
@@ -205,8 +326,8 @@
       if (step2Error) { step2Error.hidden = true; step2Error.textContent = ''; }
       if (isStep2) {
         if (maskedSubtitle) maskedSubtitle.textContent = `Sent to ${maskEmailLocal(activeEmail)}`;
+        setFallbackExpanded(false);
         tickCooldown();
-        window.setTimeout(() => digitInputs[0]?.focus({ preventScroll: true }), 60);
       } else {
         window.setTimeout(() => emailInput?.focus({ preventScroll: true }), 60);
       }
@@ -261,7 +382,7 @@
       }, 240);
     };
 
-    const requestCode = async (emailVal, { fromResend = false } = {}) => {
+    const requestLink = async (emailVal, { fromResend = false } = {}) => {
       if (isSending) return;
       const errSlot = fromResend ? step2Error : step1Error;
       if (errSlot) { errSlot.hidden = true; errSlot.textContent = ''; }
@@ -288,14 +409,16 @@
       }
 
       try {
+        const redirectBase = `${window.location.origin}${window.location.pathname}`;
         const res = await auth.invokeFunction('request-edit-otp', {
           slug: ctx.slug,
           email: cleanEmail,
+          redirectBase,
         }, { requireAuth: false });
 
         if (!res.ok) {
           if (errSlot) {
-            errSlot.textContent = res.error || 'Could not send code right now. Please try again.';
+            errSlot.textContent = res.error || 'Could not send link right now. Please try again.';
             errSlot.hidden = false;
           }
           if (fromResend) tickCooldown();
@@ -306,8 +429,7 @@
         startCooldown(COOLDOWN_SECONDS);
         if (fromResend) {
           clearDigits();
-          digitInputs[0]?.focus();
-          showToast('If that email matches, a new code has been sent.');
+          showToast('If that email matches this card, a new link has been sent.');
         } else {
           clearDigits();
           setStep(2);
@@ -322,7 +444,7 @@
         if (sendBtn) {
           sendBtn.disabled = false;
           sendBtn.setAttribute('aria-busy', 'false');
-          sendBtn.textContent = 'Send 6-Digit Code';
+          sendBtn.textContent = 'Send Edit Link';
         }
       }
     };
@@ -376,7 +498,6 @@
           return;
         }
 
-        // Re-fetch authoritative profile & verify edit access
         await auth.getCurrentProfile(true);
         const allowed = auth.canEdit(ctx.profile);
         if (!allowed) {
@@ -390,11 +511,13 @@
           return;
         }
 
+        try {
+          window.sessionStorage.setItem(unlockedToastKey, '1');
+        } catch {
+          // Ignore
+        }
         closeModal(false);
-        showToast('Edit mode unlocked!');
-        window.setTimeout(() => {
-          window.location.reload();
-        }, 420);
+        window.location.replace(window.location.pathname + window.location.search);
       } catch {
         triggerShake();
         if (step2Error) {
@@ -414,18 +537,24 @@
     // Event bindings
     triggerBtn?.addEventListener('click', (e) => openModal(e.currentTarget));
     closeBtn?.addEventListener('click', () => closeModal(true));
+    doneBtn?.addEventListener('click', () => closeModal(true));
     backdrop?.addEventListener('click', () => closeModal(true));
+
+    fallbackToggle?.addEventListener('click', () => {
+      const nextExpanded = fallbackToggle.getAttribute('aria-expanded') !== 'true';
+      setFallbackExpanded(nextExpanded);
+    });
 
     emailForm?.addEventListener('submit', (e) => {
       e.preventDefault();
-      requestCode(emailInput?.value || '');
+      requestLink(emailInput?.value || '');
     });
 
     verifyBtn?.addEventListener('click', verifyCode);
 
     resendBtn?.addEventListener('click', () => {
       if (getCooldownRemaining() > 0) return;
-      requestCode(activeEmail, { fromResend: true });
+      requestLink(activeEmail, { fromResend: true });
     });
 
     changeEmailBtn?.addEventListener('click', () => {

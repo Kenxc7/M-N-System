@@ -360,7 +360,7 @@
     }
   </style>
 
-  <link rel="stylesheet" href="css/style.css?v=2.45">
+  <link rel="stylesheet" href="css/style.css?v=2.45.1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/config.js" defer></script>
   <script src="js/supabase-client.js" defer></script>
@@ -3284,52 +3284,61 @@
             <input id="owner-otp-email-input" class="form-input owner-otp-input" type="email" inputmode="email"
               autocomplete="email" placeholder="you@domain.com" required>
           </div>
+          <p class="owner-otp-helper">We&rsquo;ll email a one-tap link to unlock Edit Mode.</p>
         </div>
 
         <p id="owner-otp-step1-error" class="owner-otp-error" role="alert" aria-live="polite" hidden></p>
 
-        <button type="submit" id="owner-otp-send-btn" class="owner-otp-primary-btn" aria-busy="false">Send 6-Digit Code</button>
+        <button type="submit" id="owner-otp-send-btn" class="owner-otp-primary-btn" aria-busy="false">Send Edit Link</button>
       </form>
 
       <a id="owner-otp-password-link" href="./login.html" class="owner-otp-alt-link">Sign in with password instead</a>
     </div>
 
-    <!-- Step 2: Enter 6-Digit Code -->
+    <!-- Step 2: Check Your Email (Magic Link Primary + Collapsible OTP Fallback) -->
     <div id="owner-otp-step-2" class="owner-otp-step" hidden>
       <span class="owner-otp-badge" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"
           stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2" y="4" width="20" height="16" rx="2" />
+          <path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8" />
           <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+          <path d="m16 19 2 2 4-4" />
         </svg>
       </span>
-      <h2 id="owner-otp-heading-2" class="serif-heading owner-otp-title">Enter 6-Digit Code</h2>
+      <h2 id="owner-otp-heading-2" class="serif-heading owner-otp-title">Check Your Email</h2>
       <p id="owner-otp-masked-email" class="owner-otp-subtitle">Sent to y***@domain.com</p>
-      <p class="owner-otp-notice">If that email matches this card, check your inbox or spam folder.</p>
-
-      <div id="owner-otp-digit-grid" class="otp-digit-grid" role="group" aria-label="6-digit verification code">
-        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" autocomplete="one-time-code"
-          class="otp-digit" aria-label="Digit 1 of 6">
-        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" class="otp-digit"
-          aria-label="Digit 2 of 6">
-        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" class="otp-digit"
-          aria-label="Digit 3 of 6">
-        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" class="otp-digit"
-          aria-label="Digit 4 of 6">
-        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" class="otp-digit"
-          aria-label="Digit 5 of 6">
-        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" class="otp-digit"
-          aria-label="Digit 6 of 6">
-      </div>
+      <p class="owner-otp-notice">If that email matches this card, open your inbox (or Spam folder) and tap the sign-in link to unlock Edit Mode.</p>
 
       <div class="owner-otp-utility">
-        <button type="button" id="owner-otp-resend-btn" class="owner-otp-text-btn" disabled>Resend code in 1:00</button>
+        <button type="button" id="owner-otp-resend-btn" class="owner-otp-text-btn" disabled>Resend link in 1:00</button>
         <button type="button" id="owner-otp-change-email-btn" class="owner-otp-text-btn">Change email</button>
       </div>
 
+      <button type="button" id="owner-otp-done-btn" class="owner-otp-glass-btn">Done / Close</button>
+
       <p id="owner-otp-step2-error" class="owner-otp-error" role="alert" aria-live="polite" hidden></p>
 
-      <button type="button" id="owner-otp-verify-btn" class="owner-otp-primary-btn" aria-busy="false">Verify &amp; Unlock Edit Mode</button>
+      <button type="button" id="owner-otp-fallback-toggle" class="owner-otp-fallback-toggle" aria-expanded="false"
+        aria-controls="owner-otp-fallback-panel">Have a 6-digit code instead?</button>
+
+      <div id="owner-otp-fallback-panel" class="owner-otp-fallback-panel" hidden>
+        <div id="owner-otp-digit-grid" class="otp-digit-grid" role="group" aria-label="6-digit verification code">
+          <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" autocomplete="one-time-code"
+            class="otp-digit" aria-label="Digit 1 of 6">
+          <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" class="otp-digit"
+            aria-label="Digit 2 of 6">
+          <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" class="otp-digit"
+            aria-label="Digit 3 of 6">
+          <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" class="otp-digit"
+            aria-label="Digit 4 of 6">
+          <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" class="otp-digit"
+            aria-label="Digit 5 of 6">
+          <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" class="otp-digit"
+            aria-label="Digit 6 of 6">
+        </div>
+
+        <button type="button" id="owner-otp-verify-btn" class="owner-otp-primary-btn" aria-busy="false">Verify &amp; Unlock Edit Mode</button>
+      </div>
     </div>
   </div>
 
@@ -3342,7 +3351,7 @@
   <script src="js/stats.js" defer></script>
   <script src="js/business.js" defer></script>
   <script src="js/loader.js" defer></script>
-  <script src="js/owner-otp.js?v=2.45" defer></script>
+  <script src="js/owner-otp.js?v=2.45.1" defer></script>
 </body>
 
 </html>

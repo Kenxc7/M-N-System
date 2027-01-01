@@ -7,6 +7,12 @@
 
 ---
 
+## v2.45.1 Changelog — Magic Link Primary Owner Edit UI
+
+- **Cleaner Default Verification Sheet (`css/style.css`):** Added `.owner-otp-helper`, frosted `.owner-otp-glass-btn` (`Done / Close`), and subtle `.owner-otp-fallback-toggle` + `.owner-otp-fallback-panel` keeping the 6-digit OTP grid collapsed by default so Magic Link owners see a calm, single-purpose confirmation sheet across all 4 themes (`>= 4.5:1` WCAG AA, `0px` horizontal overflow down to `360px`).
+
+---
+
 ## v2.45 Changelog — Owner Edit 6-Digit Email OTP Design System
 
 - **Crisp Frosted Auth Chrome (`css/style.css`):** Styled `.owner-edit-trigger`, floating `.owner-edit-bar` (emerald dot `#22C55E` + crisp `#F4F4F6` / `#1A1A1A` `Lock Card` pill), and responsive 2-step `#owner-otp-modal` (`min(420px)` centered desktop glass / rounded mobile bottom sheet with grab handle, `16px` email input, 6-column `otp-digit` grid fitting `360px` with `0px` overflow, `otpShake` error feedback, and `prefers-reduced-motion` safety) strictly using theme tokens across all 4 themes.

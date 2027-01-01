@@ -111,23 +111,23 @@ window.MN_CONFIG = {
 
 ---
 
-## 7. v2.45 — Owner Edit via 6-Digit Email OTP Rollout
+## 7. v2.45.1 — Owner Edit via Default Supabase Magic Link (Zero Custom SMTP)
 
-No new SQL migrations or database tables are required. Complete these 3 steps to enable passwordless OTP owner editing on live `?u=<slug>` cards:
+No new SQL migrations or database tables are required. Complete these steps to enable one-tap Magic Link owner editing on live `?u=<slug>` cards (with optional 6-digit OTP fallback):
 
-1. **Deploy the Edge Function:**
+1. **Allow Redirect URLs:**
+   - Open **Supabase Dashboard → Authentication → URL Configuration → Redirect URLs**.
+   - Add `https://kenxc7.github.io/M-N-System/**` (and your local dev URL if testing locally, e.g. `http://127.0.0.1:5500/**`).
+
+2. **Deploy the Edge Function:**
    ```bash
    npx supabase functions deploy request-edit-otp --no-verify-jwt
    ```
-   > **Why `--no-verify-jwt`?** Unauthenticated card owners requesting an edit code do not hold a JWT yet; the function checks ownership (or `role = 'admin'`) server-side via `service_role`, sends an OTP only on match with `shouldCreateUser: false`, and always returns the same generic `200` message to prevent email enumeration.
+   > **Why `flowType: "implicit"` & `--no-verify-jwt`?** Unauthenticated owners requesting an edit link do not hold a JWT yet, and Edge Functions have no browser `localStorage` PKCE verifier. Using `flowType: "implicit"` ensures the emailed Magic Link opens seamlessly in any browser or email app. `emailRedirectTo` is validated strictly server-side against `ALLOWED_ORIGINS` / `SITE_BASE_URL` and always returns the same generic `200` message to prevent email enumeration.
 
-2. **Expose the 6-Digit Token in the Email Template:**
-   - Open **Supabase Dashboard → Authentication → Email Templates → Magic Link**.
-   - Make sure the body displays **`{{ .Token }}`** prominently so owners receive a 6-digit code, for example:
+3. **Optional Later Upgrade (6-Digit OTP Fallback + Custom SMTP):**
+   - To activate the collapsed **`Have a 6-digit code instead?`** option with reliable inbox delivery, connect **Resend** or **Brevo** under **Authentication → SMTP Settings**, then include **`{{ .Token }}`** inside **Authentication → Email Templates → Magic Link**:
      ```html
-     <p>Your M&amp;N Card edit code is:</p>
+     <p>Or enter your 6-digit M&amp;N Card edit code:</p>
      <h2 style="letter-spacing: 6px;">{{ .Token }}</h2>
      ```
-
-3. **Optional Production Upgrade (Custom SMTP):**
-   - Under **Supabase Dashboard → Authentication → SMTP Settings**, connect **Resend** or **Brevo** to avoid built-in free-tier email rate limits and improve inbox delivery.

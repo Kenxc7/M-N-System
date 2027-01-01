@@ -9,6 +9,13 @@
 
 ---
 
+## v2.45.1 Changelog — Owner Edit via Default Supabase Magic Link (+ Optional 6-Digit OTP Fallback)
+
+- **Zero-SMTP Magic Link Dispatch (`supabase/functions/request-edit-otp/index.ts`):** Upgraded `request-edit-otp` to use `flowType: "implicit"` (no server PKCE verifier needed), validate `redirectBase` strictly against `ALLOWED_ORIGINS` / `SITE_BASE_URL` (constructing `<safeBase>/index.html?u=<slug>` server-side), send `signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo } })` only on owner/admin match, and return the generic `200` message (`"If that email matches this card, we sent an edit link to your inbox."`).
+- **Magic Link Landing, Hash Hygiene & Collapsible OTP UI (`index.html`, `css/style.css`, `js/owner-otp.js`):** Step 1 now shows `Send Edit Link`; Step 2 shows `Check Your Email`, client-side masked email, `60s` resend cooldown, `Done / Close`, and a collapsed-by-default `Have a 6-digit code instead?` toggle revealing the 6-box OTP grid. Added boot-time hash snapshotting (`#access_token=` / `#error=`), immediate `history.replaceState` cleanup keeping `?u=<slug>`, expired-link retry toast, one-time clean reload into `data-mode="edit"` when `SIGNED_IN` arrives after initial `storage.js` boot, and `?v=2.45.1` cache-busting.
+
+---
+
 ## v2.45 Changelog — Owner Edit via 6-Digit Email OTP (Personal & Business Modes)
 
 - **Anti-Enumeration Edge Function (`supabase/functions/request-edit-otp/index.ts`):** Public CORS-safe Deno function (`--no-verify-jwt`) checking `profiles` ownership (active owner or `role = 'admin'` on active/suspended cards) via constant-time lowercase email comparison, dispatching `signInWithOtp({ email, options: { shouldCreateUser: false } })` only on match, returning `429` calmly on rate-limit, and returning the identical generic `200` response regardless of match. Zero SQL migrations.
