@@ -264,7 +264,7 @@
     if (l.includes('threads') || h.includes('threads.net')) return 'threads';
     if (l.includes('discord') || h.includes('discord.')) return 'discord';
     if (l.includes('twitch') || h.includes('twitch.tv')) return 'twitch';
-    if (l.includes('telegram') || h.includes('t.me')) return 'telegram';
+    if (l.includes('telegram') || h.includes('t.me/') || h.includes('telegram.me') || h.includes('telegram.org')) return 'telegram';
     return 'website';
   };
 

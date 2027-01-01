@@ -713,6 +713,10 @@
 
       <div class="hero-profile-row">
         <div class="hero-identity">
+          <div id="biz-company-lockup" class="biz-company-lockup biz-only" hidden>
+            <img id="biz-company-logo" class="biz-company-logo" src="" alt="" hidden>
+            <span id="biz-company-name" class="biz-company-name" hidden></span>
+          </div>
           <div class="biz-hero-title-row">
             <h1 id="hero-title" class="hero-name">M&amp;N Card</h1>
             <span id="biz-verified-badge" class="biz-verified-badge biz-only" title="Verified Business"
@@ -722,6 +726,7 @@
               </svg>
             </span>
           </div>
+          <p id="biz-hero-role" class="biz-hero-role biz-only" hidden></p>
           <div class="hero-meta-row">
             <span class="hero-handle">@mncard</span>
             <span id="biz-hero-category" class="biz-category-pill biz-only" hidden></span>
@@ -1279,6 +1284,68 @@
     <!-- v2.42.2 3-Band Business Bento Wrapper (display:contents in Personal Mode — zero DOM order change) -->
     <div id="biz-bento-grid" class="biz-bento-grid">
       <div class="biz-col-primary">
+        <!-- v2.43 Executive About, Mission & PDF Brochure Card (Business Mode Only) -->
+        <section id="business-about" class="card biz-about-card biz-only biz-reveal" aria-labelledby="biz-about-heading" hidden>
+          <div class="biz-card-header biz-section-header">
+            <div class="biz-services-title-row">
+              <span class="biz-header-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+                  <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+                  <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+                  <path d="M10 6h4" />
+                  <path d="M10 10h4" />
+                  <path d="M10 14h4" />
+                  <path d="M10 18h4" />
+                </svg>
+              </span>
+              <h2 id="biz-about-heading" class="biz-services-eyebrow">About &amp; Company Profile</h2>
+            </div>
+            <div class="biz-controls-inline" data-role="business-controls">
+              <button type="button" id="open-biz-about-btn" class="btn btn-secondary biz-edit-btn"
+                aria-label="Edit about, mission, and brochure" aria-haspopup="dialog" aria-controls="business-modal">
+                <span>Edit</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="biz-about-content" class="biz-about-content">
+            <p id="biz-about-bio" class="biz-about-bio" hidden></p>
+
+            <blockquote id="biz-mission-box" class="biz-mission-box" hidden>
+              <svg class="biz-mission-box__icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"
+                aria-hidden="true">
+                <path d="M7.5 11.5C9.4 11.5 11 13 11 15s-1.6 3.5-3.5 3.5S4 17 4 15c0-4.2 2.4-7.6 6-9.5l1.1 1.7c-2.2 1.1-3.6 2.5-3.9 4.3h.3zm10 0c1.9 0 3.5 1.5 3.5 3.5s-1.6 3.5-3.5 3.5S14 17 14 15c0-4.2 2.4-7.6 6-9.5l1.1 1.7c-2.2 1.1-3.6 2.5-3.9 4.3h.3z" />
+              </svg>
+              <span id="biz-mission-text" class="biz-mission-text"></span>
+            </blockquote>
+
+            <div id="biz-brochure-row" class="biz-brochure-row" hidden>
+              <span class="biz-brochure-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="8" y1="13" x2="16" y2="13" />
+                  <line x1="8" y1="17" x2="13" y2="17" />
+                </svg>
+              </span>
+              <div class="biz-brochure-copy">
+                <strong id="biz-brochure-title" class="biz-brochure-title"></strong>
+                <span id="biz-brochure-size" class="biz-brochure-size"></span>
+              </div>
+              <a id="biz-brochure-download" class="biz-brochure-download" href="#" target="_blank"
+                rel="noopener noreferrer">Download</a>
+            </div>
+          </div>
+
+          <div id="biz-about-empty" class="biz-empty-state" data-role="business-controls" hidden>
+            <p class="biz-empty-state__text">Introduce your company story, mission statement, and downloadable brochure.</p>
+            <button type="button" id="empty-add-about-btn" class="btn btn-primary">+ Add About, Mission &amp; PDF Brochure</button>
+          </div>
+        </section>
+
         <!-- v2.42 Visual Signature Menu / Services Card (Business Mode Only) -->
         <section id="business-services" class="card biz-services-card biz-only biz-reveal" aria-labelledby="biz-services-title">
           <div class="biz-card-header biz-section-header">
@@ -1511,6 +1578,83 @@
           <div id="biz-contact-empty" class="biz-empty-state" data-role="business-controls" hidden>
             <p class="biz-empty-state__text">Add your phone numbers, email, website, address, and store hours.</p>
             <button type="button" id="empty-add-contact-btn" class="btn btn-primary">+ Add Contact Number &amp; Store Info</button>
+          </div>
+        </section>
+
+        <!-- v2.43 Credentials & Trust Card (Business Mode Only) -->
+        <section id="business-credentials" class="card biz-cred-card biz-only biz-reveal" aria-labelledby="biz-cred-heading" hidden>
+          <div class="biz-card-header biz-section-header">
+            <div class="biz-services-title-row">
+              <span class="biz-header-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </span>
+              <h2 id="biz-cred-heading" class="biz-services-eyebrow">Credentials &amp; Trust</h2>
+            </div>
+            <div class="biz-controls-inline" data-role="business-controls">
+              <button type="button" id="open-biz-cred-btn" class="btn btn-secondary biz-edit-btn"
+                aria-label="Edit licenses, awards, and education" aria-haspopup="dialog" aria-controls="business-modal">
+                <span>Edit</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="biz-cred-list" class="biz-cred-list"></div>
+
+          <button type="button" id="biz-cred-toggle" class="biz-collapse-btn" aria-expanded="false" hidden>
+            View all credentials
+          </button>
+
+          <div id="biz-cred-empty" class="biz-empty-state" data-role="business-controls" hidden>
+            <p class="biz-empty-state__text">Highlight your licenses, certifications, awards, or education.</p>
+            <button type="button" id="empty-add-cred-btn" class="btn btn-primary">+ Add Licenses, Awards or Education</button>
+          </div>
+        </section>
+
+        <!-- v2.43 Client Reviews & Swipeable Testimonials Card (Business Mode Only) -->
+        <section id="business-reviews" class="card biz-reviews-card biz-only biz-reveal" aria-labelledby="biz-reviews-heading" hidden>
+          <div class="biz-card-header biz-section-header">
+            <div class="biz-services-title-row">
+              <span class="biz-header-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+              </span>
+              <h2 id="biz-reviews-heading" class="biz-services-eyebrow">Client Reviews</h2>
+            </div>
+            <div class="biz-controls-inline" data-role="business-controls">
+              <button type="button" id="open-biz-reviews-btn" class="btn btn-secondary biz-edit-btn"
+                aria-label="Edit client reviews and testimonials" aria-haspopup="dialog" aria-controls="business-modal">
+                <span>Edit</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="biz-reviews-summary" class="biz-reviews-summary" hidden>
+            <div id="biz-reviews-rating-pill" class="biz-rating-pill" hidden>
+              <strong id="biz-reviews-rating" class="biz-rating-score"></strong>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+              <span id="biz-reviews-count-label" class="biz-rating-count" hidden></span>
+            </div>
+            <a id="biz-reviews-ext-link" class="biz-reviews-ext-link" href="#" target="_blank"
+              rel="noopener noreferrer" hidden>
+              <span id="biz-reviews-ext-label">Google Reviews</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <div id="biz-reviews-track" class="biz-reviews-track" role="region" aria-label="Client testimonials" hidden></div>
+          <div id="biz-reviews-dots" class="biz-reviews-dots" role="group" aria-label="Testimonial pagination" hidden></div>
+
+          <div id="biz-reviews-empty" class="biz-empty-state" data-role="business-controls" hidden>
+            <p class="biz-empty-state__text">Display your rating summary, Google Reviews link, and client quotes.</p>
+            <button type="button" id="empty-add-reviews-btn" class="btn btn-primary">+ Add Client Reviews &amp; Testimonials</button>
           </div>
         </section>
 
@@ -1957,8 +2101,12 @@
     <div class="biz-tab-bar" role="tablist" aria-label="Business editor sections">
       <button type="button" id="biz-tab-info" class="biz-tab-btn is-active" role="tab" aria-selected="true"
         aria-controls="biz-panel-info" data-biz-tab="info">Business Info</button>
+      <button type="button" id="biz-tab-about" class="biz-tab-btn" role="tab" aria-selected="false"
+        aria-controls="biz-panel-about" data-biz-tab="about">About &amp; PDF</button>
       <button type="button" id="biz-tab-services" class="biz-tab-btn" role="tab" aria-selected="false"
-        aria-controls="biz-panel-services" data-biz-tab="services">Services &amp; Prices</button>
+        aria-controls="biz-panel-services" data-biz-tab="services">Services</button>
+      <button type="button" id="biz-tab-trust" class="biz-tab-btn" role="tab" aria-selected="false"
+        aria-controls="biz-panel-trust" data-biz-tab="trust">Trust &amp; Reviews</button>
       <button type="button" id="biz-tab-payments" class="biz-tab-btn" role="tab" aria-selected="false"
         aria-controls="biz-panel-payments" data-biz-tab="payments">Payment &amp; QR</button>
     </div>
@@ -1968,12 +2116,34 @@
       <div id="biz-panel-info" class="biz-tab-panel" role="tabpanel" aria-labelledby="biz-tab-info">
         <div class="biz-form-grid">
           <div class="form-field biz-span-2">
-            <label class="form-label" for="biz-in-name">Business Name</label>
-            <input id="biz-in-name" class="form-input" type="text" maxlength="60" placeholder="e.g. M&amp;N Coffee Bar">
+            <label class="form-label" for="biz-in-name">Full Name / Display Name</label>
+            <input id="biz-in-name" class="form-input" type="text" maxlength="60" placeholder="e.g. Migs &amp; Nica Reyes">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="biz-in-company-name">Company Name</label>
+            <input id="biz-in-company-name" class="form-input" type="text" maxlength="60" placeholder="e.g. Reyes Structural Corp.">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="biz-in-role-subtitle">Role / Title</label>
+            <input id="biz-in-role-subtitle" class="form-input" type="text" maxlength="60" placeholder="e.g. Founder &amp; Managing Director">
+          </div>
+          <div class="form-field biz-span-2">
+            <span class="form-label">Company Logo (PNG, transparent recommended)</span>
+            <div class="biz-thumb-picker biz-logo-picker">
+              <div id="biz-logo-preview-wrap" class="biz-logo-preview-wrap" hidden>
+                <img id="biz-logo-preview" class="biz-logo-preview" src="" alt="Company logo preview">
+              </div>
+              <div class="biz-thumb-picker__actions">
+                <label class="btn btn-secondary biz-qr-upload-btn" for="biz-logo-file-input" id="biz-logo-upload-label">Upload PNG</label>
+                <input id="biz-logo-file-input" type="file" accept="image/png,image/webp,image/jpeg" hidden>
+                <button type="button" id="biz-logo-remove-btn" class="btn btn-secondary" hidden>Remove</button>
+              </div>
+            </div>
+            <p id="biz-logo-error" class="biz-form-error" role="alert" hidden></p>
           </div>
           <div class="form-field biz-span-2">
             <label class="form-label" for="biz-in-tagline">Tagline</label>
-            <input id="biz-in-tagline" class="form-input" type="text" maxlength="120"
+            <input id="biz-in-tagline" class="form-input" type="text" maxlength="90"
               placeholder="Short description of what you offer">
           </div>
           <div class="form-field">
@@ -2039,7 +2209,55 @@
         <p id="biz-info-error" class="biz-form-error" role="alert" hidden></p>
       </div>
 
-      <!-- Tab 2: Services & Prices (v2.41.1) -->
+      <!-- Tab 2: About & PDF (v2.43 Executive Bio, Mission & Brochure) -->
+      <div id="biz-panel-about" class="biz-tab-panel" role="tabpanel" aria-labelledby="biz-tab-about" hidden>
+        <div class="form-field">
+          <div class="biz-label-row">
+            <label class="form-label" for="biz-in-bio">Short Bio / About Me</label>
+            <span id="biz-bio-counter" class="biz-field-hint" aria-live="polite">0 / 340</span>
+          </div>
+          <textarea id="biz-in-bio" class="form-input form-textarea" rows="4" maxlength="340"
+            placeholder="Share your background, expertise, or company story..."></textarea>
+        </div>
+
+        <div class="form-field">
+          <div class="biz-label-row">
+            <label class="form-label" for="biz-in-mission">Mission / Value Proposition (optional)</label>
+            <span id="biz-mission-counter" class="biz-field-hint" aria-live="polite">0 / 200</span>
+          </div>
+          <textarea id="biz-in-mission" class="form-input form-textarea" rows="2" maxlength="200"
+            placeholder="A concise promise or mission statement..."></textarea>
+        </div>
+
+        <div class="biz-subform">
+          <div class="biz-subform__head">
+            <h3 class="biz-subform__title">Brochure / Company Profile (PDF)</h3>
+          </div>
+          <div class="biz-form-grid">
+            <div class="form-field biz-span-2">
+              <label class="form-label" for="biz-in-brochure-title">Document Title</label>
+              <input id="biz-in-brochure-title" class="form-input" type="text" maxlength="60"
+                placeholder="e.g. Company Profile &amp; Brochure.pdf">
+            </div>
+            <div class="form-field biz-span-2">
+              <div class="biz-brochure-picker">
+                <label class="btn btn-secondary biz-qr-upload-btn" for="biz-brochure-file-input" id="biz-brochure-upload-label">Upload PDF (Max 5MB)</label>
+                <input id="biz-brochure-file-input" type="file" accept="application/pdf,.pdf" hidden>
+                <span id="biz-brochure-status" class="biz-status-chip" hidden></span>
+                <button type="button" id="biz-brochure-remove-btn" class="btn btn-secondary" hidden>Remove</button>
+              </div>
+            </div>
+            <div class="form-field biz-span-2">
+              <label class="form-label" for="biz-in-brochure-url">Or Paste External PDF Link (Google Drive / URL)</label>
+              <input id="biz-in-brochure-url" class="form-input" type="url" maxlength="500"
+                placeholder="https://drive.google.com/... or https://yourwebsite.com/profile.pdf">
+            </div>
+          </div>
+          <p id="biz-brochure-msg" class="biz-field-hint" role="status" hidden></p>
+        </div>
+      </div>
+
+      <!-- Tab 3: Services & Prices (v2.41.1) -->
       <div id="biz-panel-services" class="biz-tab-panel" role="tabpanel" aria-labelledby="biz-tab-services" hidden>
         <div class="form-field biz-section-title-field">
           <label class="form-label" for="biz-in-services-title">Section Title</label>
@@ -2101,7 +2319,111 @@
         <div id="biz-svc-editor-list" class="biz-editor-list"></div>
       </div>
 
-      <!-- Tab 3: Payment & QR (v2.42 Multi-Payment Brand Wallet Editor) -->
+      <!-- Tab 4: Trust & Reviews (v2.43 Credentials & Client Testimonials) -->
+      <div id="biz-panel-trust" class="biz-tab-panel" role="tabpanel" aria-labelledby="biz-tab-trust" hidden>
+        <div class="biz-subform">
+          <div class="biz-subform__head biz-subform__head--split">
+            <h3 id="biz-cred-subform-title" class="biz-subform__title">Add Credential</h3>
+            <span class="biz-field-hint"><span id="biz-cred-editor-count">0</span>/12</span>
+          </div>
+          <div class="biz-form-grid">
+            <div class="form-field">
+              <label class="form-label" for="biz-cred-type">Type</label>
+              <select id="biz-cred-type" class="form-input biz-select">
+                <option value="license">License / Certification</option>
+                <option value="award">Award</option>
+                <option value="education">Education</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="biz-cred-year">Year (optional)</label>
+              <input id="biz-cred-year" class="form-input" type="text" maxlength="16" placeholder="e.g. 2026">
+            </div>
+            <div class="form-field biz-span-2">
+              <label class="form-label" for="biz-cred-title">Title *</label>
+              <input id="biz-cred-title" class="form-input" type="text" maxlength="70"
+                placeholder="e.g. PRC Licensed Civil Engineer">
+            </div>
+            <div class="form-field biz-span-2">
+              <label class="form-label" for="biz-cred-issuer">Issuer / License # / School</label>
+              <input id="biz-cred-issuer" class="form-input" type="text" maxlength="80"
+                placeholder="e.g. License #0148921 or PICE Chapter">
+            </div>
+          </div>
+          <p id="biz-cred-error" class="biz-form-error" role="alert" hidden></p>
+          <div class="biz-subform__actions">
+            <button type="button" id="biz-cred-save-btn" class="btn btn-primary">+ Add Credential</button>
+            <button type="button" id="biz-cred-cancel-edit-btn" class="btn btn-secondary" hidden>Cancel Edit</button>
+          </div>
+          <div id="biz-cred-editor-list" class="biz-editor-list"></div>
+        </div>
+
+        <div class="biz-subform">
+          <div class="biz-subform__head">
+            <h3 class="biz-subform__title">Client Reviews Summary</h3>
+          </div>
+          <div class="biz-form-grid">
+            <div class="form-field">
+              <label class="form-label" for="biz-in-rev-rating">Overall Rating</label>
+              <input id="biz-in-rev-rating" class="form-input" type="text" maxlength="10" placeholder="e.g. 4.9">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="biz-in-rev-count">Review Count Label</label>
+              <input id="biz-in-rev-count" class="form-input" type="text" maxlength="28" placeholder="e.g. 120+ Reviews">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="biz-in-rev-ext-label">Platform Label</label>
+              <input id="biz-in-rev-ext-label" class="form-input" type="text" maxlength="28" placeholder="Google Reviews">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="biz-in-rev-ext-url">Reviews Link URL</label>
+              <input id="biz-in-rev-ext-url" class="form-input" type="url" maxlength="500"
+                placeholder="https://g.page/r/...">
+            </div>
+          </div>
+          <p id="biz-rev-summary-error" class="biz-form-error" role="alert" hidden></p>
+        </div>
+
+        <div class="biz-subform">
+          <div class="biz-subform__head biz-subform__head--split">
+            <h3 id="biz-rev-subform-title" class="biz-subform__title">Add Testimonial</h3>
+            <span class="biz-field-hint"><span id="biz-rev-editor-count">0</span>/10</span>
+          </div>
+          <div class="biz-form-grid">
+            <div class="form-field">
+              <label class="form-label" for="biz-rev-author">Client Name *</label>
+              <input id="biz-rev-author" class="form-input" type="text" maxlength="50" placeholder="e.g. Arch. David Santos">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="biz-rev-role">Role / Company</label>
+              <input id="biz-rev-role" class="form-input" type="text" maxlength="60" placeholder="e.g. Lead Project Architect">
+            </div>
+            <div class="form-field biz-span-2">
+              <label class="form-label" for="biz-rev-stars">Star Rating</label>
+              <select id="biz-rev-stars" class="form-input biz-select">
+                <option value="5">5 Stars</option>
+                <option value="4">4 Stars</option>
+                <option value="3">3 Stars</option>
+                <option value="2">2 Stars</option>
+                <option value="1">1 Star</option>
+              </select>
+            </div>
+            <div class="form-field biz-span-2">
+              <label class="form-label" for="biz-rev-quote">Review Quote *</label>
+              <textarea id="biz-rev-quote" class="form-input form-textarea" rows="3" maxlength="240"
+                placeholder="What did your client love about working with you?"></textarea>
+            </div>
+          </div>
+          <p id="biz-rev-error" class="biz-form-error" role="alert" hidden></p>
+          <div class="biz-subform__actions">
+            <button type="button" id="biz-rev-save-btn" class="btn btn-primary">+ Add Testimonial</button>
+            <button type="button" id="biz-rev-cancel-edit-btn" class="btn btn-secondary" hidden>Cancel Edit</button>
+          </div>
+          <div id="biz-rev-editor-list" class="biz-editor-list"></div>
+        </div>
+      </div>
+
+      <!-- Tab 5: Payment & QR (v2.42 Multi-Payment Brand Wallet Editor) -->
       <div id="biz-panel-payments" class="biz-tab-panel" role="tabpanel" aria-labelledby="biz-tab-payments" hidden>
         <div class="biz-subform">
           <div class="biz-subform__head biz-subform__head--split">

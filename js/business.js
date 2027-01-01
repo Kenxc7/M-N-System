@@ -14,7 +14,10 @@
   const MAX_SERVICES = 24;
   const MAX_PAYMENTS = 10;
   const MAX_CONTACTS = 5;
+  const MAX_CREDENTIALS = 12;
+  const MAX_TESTIMONIALS = 10;
   const COLLAPSE_LIMIT = 4;
+  const CRED_COLLAPSE_LIMIT = 4;
 
   const PAYMENT_BRANDS = {
     gcash: { label: 'GCash', mark: 'G))', dot: '#007DFE', accent: '#62B6FF' },
@@ -33,6 +36,7 @@
   let profileType = 'personal';
   let activeCategory = 'All';
   let isServicesExpanded = false;
+  let isCredentialsExpanded = false;
   let activeWalletIdx = 0;
   let walletRiffleToken = 0;
   let walletCardsSignature = '';
@@ -48,6 +52,12 @@
   let editingServiceId = null;
   let editingPaymentId = null;
   let editingContactId = null;
+  let editingCredId = null;
+  let editingReviewId = null;
+  let draftCompanyLogoUrl = '';
+  let draftBrochureSizeLabel = '';
+  let draftCredentials = [];
+  let draftTestimonials = [];
   let draftServices = [];
   let draftServicePhotoUrl = '';
   let draftServicePhotoFile = null;
@@ -169,6 +179,50 @@
     return svg;
   };
 
+  const createCredentialSvg = (type) => {
+    const svg = createSvgEl('svg', {
+      viewBox: '0 0 24 24',
+      width: '17',
+      height: '17',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': '1.9',
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+      'aria-hidden': 'true',
+    });
+    if (type === 'award') {
+      svg.appendChild(createSvgEl('path', { d: 'M6 9H4.5a2.5 2.5 0 0 1 0-5H6' }));
+      svg.appendChild(createSvgEl('path', { d: 'M18 9h1.5a2.5 2.5 0 0 0 0-5H18' }));
+      svg.appendChild(createSvgEl('path', { d: 'M4 22h16' }));
+      svg.appendChild(createSvgEl('path', { d: 'M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22' }));
+      svg.appendChild(createSvgEl('path', { d: 'M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22' }));
+      svg.appendChild(createSvgEl('path', { d: 'M18 2H6v7a6 6 0 0 0 12 0V2Z' }));
+    } else if (type === 'education') {
+      svg.appendChild(createSvgEl('path', { d: 'M22 10v6M2 10l10-5 10 5-10 5z' }));
+      svg.appendChild(createSvgEl('path', { d: 'M6 12v5c0 2 3 3 6 3s6-1 6-3v-5' }));
+    } else {
+      svg.appendChild(createSvgEl('circle', { cx: '12', cy: '8', r: '6' }));
+      svg.appendChild(createSvgEl('path', { d: 'M15.477 12.89 17 22l-5-3-5 3 1.523-9.11' }));
+    }
+    return svg;
+  };
+
+  const createStarSvg = (filled = true) => {
+    const svg = createSvgEl('svg', {
+      viewBox: '0 0 24 24',
+      width: '13',
+      height: '13',
+      fill: 'currentColor',
+      'aria-hidden': 'true',
+      class: filled ? '' : 'is-dim',
+    });
+    svg.appendChild(createSvgEl('polygon', {
+      points: '12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2',
+    }));
+    return svg;
+  };
+
   const hasAnyInquiryChannel = (meta) => Boolean(
     sanitizeUrl(meta?.bookingUrl, true) ||
     (meta?.email && meta.email.trim()) ||
@@ -267,14 +321,16 @@
     .replace(/,/g, '\\,');
 
   const downloadBusinessVCard = (meta) => {
-    const name = meta.businessName || $('hero-title')?.textContent?.trim() || 'M&N Business';
+    const displayName = meta.businessName || $('hero-title')?.textContent?.trim() || 'M&N Business';
+    const orgName = meta.companyName || displayName;
+    const roleTitle = meta.roleSubtitle || meta.category || '';
     const lines = [
       'BEGIN:VCARD',
       'VERSION:3.0',
-      `FN:${escapeVCard(name)}`,
-      `ORG:${escapeVCard(name)}`,
+      `FN:${escapeVCard(displayName)}`,
+      `ORG:${escapeVCard(orgName)}`,
     ];
-    if (meta.category) lines.push(`TITLE:${escapeVCard(meta.category)}`);
+    if (roleTitle) lines.push(`TITLE:${escapeVCard(roleTitle)}`);
     const contacts = Array.isArray(meta.contactNumbers) && meta.contactNumbers.length
       ? meta.contactNumbers
       : (meta.phone ? [{ label: 'Mobile', number: meta.phone }] : []);
@@ -291,8 +347,13 @@
     if (url) lines.push(`URL:${url}`);
     const addr = meta.address || meta.location;
     if (addr) lines.push(`ADR;TYPE=WORK:;;${escapeVCard(addr)};;;;`);
-    const hrs = meta.storeHours || meta.hours;
-    const noteParts = [meta.tagline, hrs].filter(Boolean);
+    const singleLineNote = String(meta.tagline || meta.bio || '')
+      .replace(/[\r\n]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 180);
+    const hrs = String(meta.storeHours || meta.hours || '').replace(/[\r\n]+/g, ' ').trim();
+    const noteParts = [singleLineNote, hrs].filter(Boolean);
     if (noteParts.length) lines.push(`NOTE:${escapeVCard(noteParts.join(' | '))}`);
     lines.push('END:VCARD');
 
@@ -300,13 +361,13 @@
     const objUrl = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = objUrl;
-    const safeSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'contact';
+    const safeSlug = displayName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'contact';
     a.download = `${safeSlug}.vcf`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     window.setTimeout(() => URL.revokeObjectURL(objUrl), 1000);
-    showToast(`Saved ${name} contact card!`);
+    showToast(`Saved ${displayName} contact card!`);
   };
 
   /* ------------------------------------------------------------------------
@@ -314,6 +375,10 @@
      ------------------------------------------------------------------------ */
   const renderBusinessHero = (meta) => {
     const heroTitle = $('hero-title');
+    const lockupEl = $('biz-company-lockup');
+    const logoEl = $('biz-company-logo');
+    const companyNameEl = $('biz-company-name');
+    const roleEl = $('biz-hero-role');
     const statusWrap = $('biz-hero-status');
     const statusText = $('biz-hero-status-text');
     const verifiedBadge = $('biz-verified-badge');
@@ -323,6 +388,36 @@
     const displayName = meta.businessName || heroTitle?.textContent?.trim() || 'Business Card';
     if (heroTitle && meta.businessName) {
       heroTitle.textContent = meta.businessName;
+    }
+
+    const companyName = (meta.companyName || '').trim();
+    const logoUrl = (meta.companyLogoUrl || '').trim();
+    if (lockupEl) {
+      lockupEl.hidden = !(companyName || logoUrl);
+    }
+    if (logoEl) {
+      if (logoUrl) {
+        logoEl.src = logoUrl;
+        logoEl.alt = companyName ? `${companyName} logo` : 'Company logo';
+        logoEl.hidden = false;
+        logoEl.onerror = () => {
+          logoEl.hidden = true;
+          if (lockupEl && !companyName) lockupEl.hidden = true;
+        };
+      } else {
+        logoEl.removeAttribute('src');
+        logoEl.hidden = true;
+      }
+    }
+    if (companyNameEl) {
+      companyNameEl.textContent = companyName;
+      companyNameEl.hidden = !companyName;
+    }
+
+    if (roleEl) {
+      const role = (meta.roleSubtitle || '').trim();
+      roleEl.textContent = role;
+      roleEl.hidden = !role;
     }
 
     if (statusWrap && statusText) {
@@ -371,6 +466,257 @@
     const saveBtn = $('biz-save-contact-btn');
     if (saveBtn) {
       saveBtn.setAttribute('aria-label', `Save ${displayName} contact (.vcf)`);
+    }
+  };
+
+  /* ------------------------------------------------------------------------
+     1B. Executive ABOUT & COMPANY PROFILE Card (#business-about — v2.43)
+     ------------------------------------------------------------------------ */
+  const renderAboutCard = (meta) => {
+    const sec = $('business-about');
+    const contentEl = $('biz-about-content');
+    const bioEl = $('biz-about-bio');
+    const missionBox = $('biz-mission-box');
+    const missionText = $('biz-mission-text');
+    const brochureRow = $('biz-brochure-row');
+    const brochureTitle = $('biz-brochure-title');
+    const brochureSize = $('biz-brochure-size');
+    const brochureLink = $('biz-brochure-download');
+    const emptyEl = $('biz-about-empty');
+    if (!sec) return;
+
+    const bio = (meta.bio || '').trim();
+    const mission = (meta.mission || '').trim();
+    const safeBrochureUrl = sanitizeUrl(meta.brochureUrl, true);
+    const hasContent = Boolean(bio || mission || safeBrochureUrl);
+    const viewOnly = isViewMode();
+
+    if (!hasContent) {
+      sec.hidden = viewOnly;
+      if (contentEl) contentEl.hidden = true;
+      if (emptyEl) emptyEl.hidden = viewOnly;
+      return;
+    }
+
+    sec.hidden = false;
+    if (emptyEl) emptyEl.hidden = true;
+    if (contentEl) contentEl.hidden = false;
+
+    if (bioEl) {
+      bioEl.textContent = bio;
+      bioEl.hidden = !bio;
+    }
+
+    if (missionBox && missionText) {
+      missionText.textContent = mission;
+      missionBox.hidden = !mission;
+    }
+
+    if (brochureRow && brochureLink) {
+      brochureRow.hidden = !safeBrochureUrl;
+      if (safeBrochureUrl) {
+        if (brochureTitle) brochureTitle.textContent = (meta.brochureTitle || '').trim() || 'Company Profile & Brochure.pdf';
+        if (brochureSize) brochureSize.textContent = (meta.brochureSizeLabel || '').trim() || 'PDF Document';
+        brochureLink.href = safeBrochureUrl;
+        if (/^(mailto:|tel:)/i.test(safeBrochureUrl)) {
+          brochureLink.removeAttribute('target');
+          brochureLink.removeAttribute('rel');
+        } else {
+          brochureLink.target = '_blank';
+          brochureLink.rel = 'noopener noreferrer';
+        }
+      }
+    }
+  };
+
+  /* ------------------------------------------------------------------------
+     1C. CREDENTIALS & TRUST Card (#business-credentials — v2.43)
+     ------------------------------------------------------------------------ */
+  const renderCredentialsCard = (meta) => {
+    const sec = $('business-credentials');
+    const listEl = $('biz-cred-list');
+    const toggleBtn = $('biz-cred-toggle');
+    const emptyEl = $('biz-cred-empty');
+    if (!sec || !listEl) return;
+
+    const creds = Array.isArray(meta.credentials) ? meta.credentials : [];
+    const viewOnly = isViewMode();
+
+    if (creds.length === 0) {
+      sec.hidden = viewOnly;
+      listEl.textContent = '';
+      listEl.hidden = true;
+      if (toggleBtn) toggleBtn.hidden = true;
+      if (emptyEl) emptyEl.hidden = viewOnly;
+      return;
+    }
+
+    sec.hidden = false;
+    listEl.hidden = false;
+    if (emptyEl) emptyEl.hidden = true;
+
+    const visible = (!isCredentialsExpanded && creds.length > CRED_COLLAPSE_LIMIT)
+      ? creds.slice(0, CRED_COLLAPSE_LIMIT)
+      : creds;
+
+    listEl.textContent = '';
+    visible.forEach((item) => {
+      const row = document.createElement('div');
+      row.className = 'biz-cred-row';
+
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'biz-cred-row__icon';
+      iconWrap.appendChild(createCredentialSvg(item.type));
+
+      const copy = document.createElement('div');
+      copy.className = 'biz-cred-row__copy';
+      const titleEl = document.createElement('strong');
+      titleEl.className = 'biz-cred-row__title';
+      titleEl.textContent = item.title;
+      copy.appendChild(titleEl);
+
+      const detailParts = [item.issuerOrDetail, item.year].filter(Boolean);
+      if (detailParts.length) {
+        const detailEl = document.createElement('span');
+        detailEl.className = 'biz-cred-row__detail';
+        detailEl.textContent = detailParts.join(' · ');
+        copy.appendChild(detailEl);
+      }
+
+      row.append(iconWrap, copy);
+      listEl.appendChild(row);
+    });
+
+    if (toggleBtn) {
+      if (creds.length > CRED_COLLAPSE_LIMIT) {
+        toggleBtn.hidden = false;
+        toggleBtn.setAttribute('aria-expanded', String(isCredentialsExpanded));
+        toggleBtn.textContent = isCredentialsExpanded ? 'Show less' : `View all ${creds.length} credentials`;
+      } else {
+        toggleBtn.hidden = true;
+      }
+    }
+  };
+
+  /* ------------------------------------------------------------------------
+     1D. CLIENT REVIEWS & Swipeable Testimonials (#business-reviews — v2.43)
+     ------------------------------------------------------------------------ */
+  const renderReviewsCard = (meta) => {
+    const sec = $('business-reviews');
+    const summaryEl = $('biz-reviews-summary');
+    const ratingPill = $('biz-reviews-rating-pill');
+    const ratingEl = $('biz-reviews-rating');
+    const countLabelEl = $('biz-reviews-count-label');
+    const extLink = $('biz-reviews-ext-link');
+    const extLabel = $('biz-reviews-ext-label');
+    const trackEl = $('biz-reviews-track');
+    const dotsEl = $('biz-reviews-dots');
+    const emptyEl = $('biz-reviews-empty');
+    if (!sec || !trackEl) return;
+
+    const rating = (meta.reviewsRating || '').trim();
+    const countLabel = (meta.reviewsCountLabel || '').trim();
+    const safeExtUrl = sanitizeUrl(meta.reviewsExternalUrl, true);
+    const testimonials = Array.isArray(meta.testimonials) ? meta.testimonials : [];
+    const hasSummary = Boolean(rating || safeExtUrl);
+    const hasContent = Boolean(hasSummary || testimonials.length > 0);
+    const viewOnly = isViewMode();
+
+    if (!hasContent) {
+      sec.hidden = viewOnly;
+      if (summaryEl) summaryEl.hidden = true;
+      trackEl.textContent = '';
+      trackEl.hidden = true;
+      if (dotsEl) { dotsEl.textContent = ''; dotsEl.hidden = true; }
+      if (emptyEl) emptyEl.hidden = viewOnly;
+      return;
+    }
+
+    sec.hidden = false;
+    if (emptyEl) emptyEl.hidden = true;
+
+    if (summaryEl) {
+      summaryEl.hidden = !hasSummary;
+      if (ratingPill && ratingEl) {
+        ratingPill.hidden = !rating;
+        ratingEl.textContent = rating;
+        if (countLabelEl) {
+          countLabelEl.textContent = countLabel;
+          countLabelEl.hidden = !countLabel;
+        }
+      }
+      if (extLink && extLabel) {
+        extLink.hidden = !safeExtUrl;
+        if (safeExtUrl) {
+          extLabel.textContent = (meta.reviewsExternalLabel || '').trim() || 'Google Reviews';
+          extLink.href = safeExtUrl;
+          if (/^(mailto:|tel:)/i.test(safeExtUrl)) {
+            extLink.removeAttribute('target');
+            extLink.removeAttribute('rel');
+          } else {
+            extLink.target = '_blank';
+            extLink.rel = 'noopener noreferrer';
+          }
+        }
+      }
+    }
+
+    trackEl.textContent = '';
+    trackEl.hidden = testimonials.length === 0;
+    trackEl.classList.toggle('is-single', testimonials.length === 1);
+
+    testimonials.forEach((rev) => {
+      const card = document.createElement('article');
+      card.className = 'biz-review-card';
+
+      const stars = document.createElement('div');
+      stars.className = 'biz-review-stars';
+      stars.setAttribute('aria-label', `${rev.rating} out of 5 stars`);
+      for (let i = 1; i <= 5; i += 1) {
+        stars.appendChild(createStarSvg(i <= rev.rating));
+      }
+
+      const quote = document.createElement('p');
+      quote.className = 'biz-review-quote';
+      quote.textContent = `“${rev.quote}”`;
+
+      const foot = document.createElement('div');
+      foot.className = 'biz-review-author';
+      foot.textContent = rev.author;
+      if (rev.role) {
+        const roleSpan = document.createElement('span');
+        roleSpan.className = 'biz-review-role';
+        roleSpan.textContent = ` · ${rev.role}`;
+        foot.appendChild(roleSpan);
+      }
+
+      card.append(stars, quote, foot);
+      trackEl.appendChild(card);
+    });
+
+    if (dotsEl) {
+      dotsEl.textContent = '';
+      if (testimonials.length >= 2) {
+        dotsEl.hidden = false;
+        testimonials.forEach((rev, idx) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = idx === 0 ? 'biz-reviews-dot is-active' : 'biz-reviews-dot';
+          dot.setAttribute('aria-label', `View review ${idx + 1} from ${rev.author}`);
+          dot.addEventListener('click', () => {
+            const targetCard = trackEl.children[idx];
+            if (targetCard) {
+              trackEl.scrollTo({
+                left: targetCard.offsetLeft - trackEl.offsetLeft,
+                behavior: walletReducedQuery.matches ? 'auto' : 'smooth',
+              });
+            }
+          });
+          dotsEl.appendChild(dot);
+        });
+      } else {
+        dotsEl.hidden = true;
+      }
     }
   };
 
@@ -1458,8 +1804,17 @@
   const syncDesktopGridCollapse = () => {
     const grid = $('biz-bento-grid');
     if (!grid) return;
-    const leftEmpty = Boolean($('business-services')?.hidden) && Boolean($('socials')?.hidden);
-    const rightEmpty = Boolean($('business-contact')?.hidden) && Boolean($('business-payments')?.hidden);
+    const leftEmpty = (
+      Boolean($('business-about')?.hidden) &&
+      Boolean($('business-services')?.hidden) &&
+      Boolean($('socials')?.hidden)
+    );
+    const rightEmpty = (
+      Boolean($('business-contact')?.hidden) &&
+      Boolean($('business-credentials')?.hidden) &&
+      Boolean($('business-reviews')?.hidden) &&
+      Boolean($('business-payments')?.hidden)
+    );
     grid.classList.toggle('is-single-col', leftEmpty || rightEmpty);
   };
 
@@ -1507,21 +1862,27 @@
     currentMeta = meta;
     if (profileType !== 'business') return;
     renderBusinessHero(meta);
+    renderAboutCard(meta);
     renderContactCard(meta);
     renderServicesCard(meta);
+    renderCredentialsCard(meta);
+    renderReviewsCard(meta);
     renderWalletCard(meta);
     initStaggeredReveal();
     emitBusinessRendered();
   };
 
   /* ------------------------------------------------------------------------
-     3-Tab Business Editor Modal (#business-modal)
+     5-Tab Business Editor Modal (#business-modal — v2.43)
      ------------------------------------------------------------------------ */
   const setModalTab = (tabKey) => {
-    activeTab = tabKey === 'services' || tabKey === 'payments' ? tabKey : 'info';
+    const allowed = new Set(['info', 'about', 'services', 'trust', 'payments']);
+    activeTab = allowed.has(tabKey) ? tabKey : 'info';
     [
       { key: 'info', btn: $('biz-tab-info'), panel: $('biz-panel-info') },
+      { key: 'about', btn: $('biz-tab-about'), panel: $('biz-panel-about') },
       { key: 'services', btn: $('biz-tab-services'), panel: $('biz-panel-services') },
+      { key: 'trust', btn: $('biz-tab-trust'), panel: $('biz-panel-trust') },
       { key: 'payments', btn: $('biz-tab-payments'), panel: $('biz-panel-payments') },
     ].forEach((t) => {
       const active = t.key === activeTab;
@@ -1940,6 +2301,208 @@
     });
   };
 
+  const syncLogoPreview = () => {
+    const wrap = $('biz-logo-preview-wrap');
+    const img = $('biz-logo-preview');
+    const labelEl = $('biz-logo-upload-label');
+    const removeBtn = $('biz-logo-remove-btn');
+    const hasLogo = Boolean(draftCompanyLogoUrl);
+    if (wrap) wrap.hidden = !hasLogo;
+    if (img) {
+      if (hasLogo) img.src = draftCompanyLogoUrl;
+      else img.removeAttribute('src');
+    }
+    if (labelEl) labelEl.textContent = hasLogo ? 'Replace' : 'Upload PNG';
+    if (removeBtn) removeBtn.hidden = !hasLogo;
+  };
+
+  const syncAboutCounters = () => {
+    const bioLen = ($('biz-in-bio')?.value || '').length;
+    const missionLen = ($('biz-in-mission')?.value || '').length;
+    if ($('biz-bio-counter')) $('biz-bio-counter').textContent = `${bioLen} / 340`;
+    if ($('biz-mission-counter')) $('biz-mission-counter').textContent = `${missionLen} / 200`;
+  };
+
+  const syncBrochureStatus = () => {
+    const urlVal = ($('biz-in-brochure-url')?.value || '').trim();
+    const titleVal = ($('biz-in-brochure-title')?.value || '').trim();
+    const chip = $('biz-brochure-status');
+    const removeBtn = $('biz-brochure-remove-btn');
+    const hasPdf = Boolean(urlVal);
+    if (chip) {
+      chip.hidden = !hasPdf;
+      chip.textContent = hasPdf ? `${titleVal || 'Brochure.pdf'}${draftBrochureSizeLabel ? ` · ${draftBrochureSizeLabel}` : ''}` : '';
+    }
+    if (removeBtn) removeBtn.hidden = !hasPdf;
+  };
+
+  const resetCredForm = () => {
+    editingCredId = null;
+    if ($('biz-cred-subform-title')) $('biz-cred-subform-title').textContent = 'Add Credential';
+    if ($('biz-cred-type')) $('biz-cred-type').value = 'license';
+    if ($('biz-cred-title')) $('biz-cred-title').value = '';
+    if ($('biz-cred-issuer')) $('biz-cred-issuer').value = '';
+    if ($('biz-cred-year')) $('biz-cred-year').value = '';
+    if ($('biz-cred-save-btn')) $('biz-cred-save-btn').textContent = '+ Add Credential';
+    if ($('biz-cred-cancel-edit-btn')) $('biz-cred-cancel-edit-btn').hidden = true;
+    if ($('biz-cred-error')) { $('biz-cred-error').hidden = true; $('biz-cred-error').textContent = ''; }
+  };
+
+  const renderCredsEditorList = () => {
+    const listEl = $('biz-cred-editor-list');
+    const countEl = $('biz-cred-editor-count');
+    if (countEl) countEl.textContent = String(draftCredentials.length);
+    if (!listEl) return;
+    listEl.textContent = '';
+
+    if (draftCredentials.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'biz-editor-empty';
+      empty.textContent = 'No credentials added yet.';
+      listEl.appendChild(empty);
+      return;
+    }
+
+    draftCredentials.forEach((cred, idx) => {
+      const row = document.createElement('div');
+      row.className = 'biz-editor-row';
+
+      const info = document.createElement('div');
+      info.className = 'biz-editor-row__copy';
+      const title = document.createElement('strong');
+      title.textContent = cred.title;
+      const meta = document.createElement('span');
+      const typeLabel = cred.type === 'award' ? 'Award' : cred.type === 'education' ? 'Education' : 'License';
+      meta.textContent = [typeLabel, cred.issuerOrDetail, cred.year].filter(Boolean).join(' · ');
+      info.append(title, meta);
+
+      const actions = document.createElement('div');
+      actions.className = 'biz-editor-row__actions';
+      const mkBtn = (label, txt, disabled, onClick, isDanger = false) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = isDanger ? 'biz-row-btn is-danger' : 'biz-row-btn';
+        b.setAttribute('aria-label', label);
+        b.textContent = txt;
+        b.disabled = disabled;
+        b.addEventListener('click', onClick);
+        return b;
+      };
+      actions.append(
+        mkBtn(`Move ${cred.title} up`, '↑', idx === 0, async () => {
+          const copy = [...draftCredentials];
+          [copy[idx - 1], copy[idx]] = [copy[idx], copy[idx - 1]];
+          draftCredentials = copy;
+          renderCredsEditorList();
+          await persistDraftSlice({ credentials: draftCredentials }, 'Order updated');
+        }),
+        mkBtn(`Move ${cred.title} down`, '↓', idx === draftCredentials.length - 1, async () => {
+          const copy = [...draftCredentials];
+          [copy[idx], copy[idx + 1]] = [copy[idx + 1], copy[idx]];
+          draftCredentials = copy;
+          renderCredsEditorList();
+          await persistDraftSlice({ credentials: draftCredentials }, 'Order updated');
+        }),
+        mkBtn(`Edit ${cred.title}`, 'Edit', false, () => {
+          editingCredId = cred.id;
+          if ($('biz-cred-subform-title')) $('biz-cred-subform-title').textContent = 'Edit Credential';
+          if ($('biz-cred-type')) $('biz-cred-type').value = cred.type;
+          if ($('biz-cred-title')) $('biz-cred-title').value = cred.title;
+          if ($('biz-cred-issuer')) $('biz-cred-issuer').value = cred.issuerOrDetail || '';
+          if ($('biz-cred-year')) $('biz-cred-year').value = cred.year || '';
+          if ($('biz-cred-save-btn')) $('biz-cred-save-btn').textContent = 'Update Credential';
+          if ($('biz-cred-cancel-edit-btn')) $('biz-cred-cancel-edit-btn').hidden = false;
+          if ($('biz-cred-error')) $('biz-cred-error').hidden = true;
+          $('biz-cred-title')?.focus();
+        }),
+        mkBtn(`Delete ${cred.title}`, 'Delete', false, async () => {
+          draftCredentials = draftCredentials.filter((c) => c.id !== cred.id);
+          if (editingCredId === cred.id) resetCredForm();
+          renderCredsEditorList();
+          await persistDraftSlice({ credentials: draftCredentials }, 'Credential removed');
+        }, true),
+      );
+      row.append(info, actions);
+      listEl.appendChild(row);
+    });
+  };
+
+  const resetReviewForm = () => {
+    editingReviewId = null;
+    if ($('biz-rev-subform-title')) $('biz-rev-subform-title').textContent = 'Add Testimonial';
+    if ($('biz-rev-author')) $('biz-rev-author').value = '';
+    if ($('biz-rev-role')) $('biz-rev-role').value = '';
+    if ($('biz-rev-stars')) $('biz-rev-stars').value = '5';
+    if ($('biz-rev-quote')) $('biz-rev-quote').value = '';
+    if ($('biz-rev-save-btn')) $('biz-rev-save-btn').textContent = '+ Add Testimonial';
+    if ($('biz-rev-cancel-edit-btn')) $('biz-rev-cancel-edit-btn').hidden = true;
+    if ($('biz-rev-error')) { $('biz-rev-error').hidden = true; $('biz-rev-error').textContent = ''; }
+  };
+
+  const renderReviewsEditorList = () => {
+    const listEl = $('biz-rev-editor-list');
+    const countEl = $('biz-rev-editor-count');
+    if (countEl) countEl.textContent = String(draftTestimonials.length);
+    if (!listEl) return;
+    listEl.textContent = '';
+
+    if (draftTestimonials.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'biz-editor-empty';
+      empty.textContent = 'No client testimonials added yet.';
+      listEl.appendChild(empty);
+      return;
+    }
+
+    draftTestimonials.forEach((rev) => {
+      const row = document.createElement('div');
+      row.className = 'biz-editor-row';
+
+      const info = document.createElement('div');
+      info.className = 'biz-editor-row__copy';
+      const title = document.createElement('strong');
+      title.textContent = `${rev.author} (${rev.rating}★)`;
+      const meta = document.createElement('span');
+      meta.textContent = rev.quote;
+      info.append(title, meta);
+
+      const actions = document.createElement('div');
+      actions.className = 'biz-editor-row__actions';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'biz-row-btn';
+      editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', () => {
+        editingReviewId = rev.id;
+        if ($('biz-rev-subform-title')) $('biz-rev-subform-title').textContent = 'Edit Testimonial';
+        if ($('biz-rev-author')) $('biz-rev-author').value = rev.author;
+        if ($('biz-rev-role')) $('biz-rev-role').value = rev.role || '';
+        if ($('biz-rev-stars')) $('biz-rev-stars').value = String(rev.rating || 5);
+        if ($('biz-rev-quote')) $('biz-rev-quote').value = rev.quote;
+        if ($('biz-rev-save-btn')) $('biz-rev-save-btn').textContent = 'Update Testimonial';
+        if ($('biz-rev-cancel-edit-btn')) $('biz-rev-cancel-edit-btn').hidden = false;
+        if ($('biz-rev-error')) $('biz-rev-error').hidden = true;
+        $('biz-rev-author')?.focus();
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'biz-row-btn is-danger';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', async () => {
+        draftTestimonials = draftTestimonials.filter((r) => r.id !== rev.id);
+        if (editingReviewId === rev.id) resetReviewForm();
+        renderReviewsEditorList();
+        await persistDraftSlice({ testimonials: draftTestimonials }, 'Testimonial removed');
+      });
+
+      actions.append(editBtn, delBtn);
+      row.append(info, actions);
+      listEl.appendChild(row);
+    });
+  };
+
   const openBusinessModal = (tabKey = 'info', triggerEl = null) => {
     if (isViewMode() || !currentMeta) return;
     const modal = $('business-modal');
@@ -1950,6 +2513,11 @@
 
     // Populate Tab 1: Business Info & Contact Numbers
     if ($('biz-in-name')) $('biz-in-name').value = currentMeta.businessName || '';
+    if ($('biz-in-company-name')) $('biz-in-company-name').value = currentMeta.companyName || '';
+    if ($('biz-in-role-subtitle')) $('biz-in-role-subtitle').value = currentMeta.roleSubtitle || '';
+    draftCompanyLogoUrl = currentMeta.companyLogoUrl || '';
+    if ($('biz-logo-error')) { $('biz-logo-error').hidden = true; $('biz-logo-error').textContent = ''; }
+    syncLogoPreview();
     if ($('biz-in-tagline')) $('biz-in-tagline').value = currentMeta.tagline || '';
     if ($('biz-in-category')) $('biz-in-category').value = currentMeta.category || '';
     if ($('biz-in-open-status')) $('biz-in-open-status').value = currentMeta.openStatus || '';
@@ -1964,13 +2532,36 @@
     if ($('biz-in-website')) $('biz-in-website').value = currentMeta.websiteUrl || currentMeta.website || '';
     if ($('biz-info-error')) { $('biz-info-error').hidden = true; $('biz-info-error').textContent = ''; }
 
-    // Populate Tab 2: Services
+    // Populate Tab 2: About & PDF
+    if ($('biz-in-bio')) $('biz-in-bio').value = currentMeta.bio || '';
+    if ($('biz-in-mission')) $('biz-in-mission').value = currentMeta.mission || '';
+    if ($('biz-in-brochure-title')) $('biz-in-brochure-title').value = currentMeta.brochureTitle || '';
+    if ($('biz-in-brochure-url')) $('biz-in-brochure-url').value = currentMeta.brochureUrl || '';
+    draftBrochureSizeLabel = currentMeta.brochureSizeLabel || '';
+    if ($('biz-brochure-msg')) { $('biz-brochure-msg').hidden = true; $('biz-brochure-msg').textContent = ''; }
+    syncAboutCounters();
+    syncBrochureStatus();
+
+    // Populate Tab 3: Services
     if ($('biz-in-services-title')) $('biz-in-services-title').value = currentMeta.servicesTitle || 'Signature Menu & Services';
     draftServices = (currentMeta.services || []).map((s) => ({ ...s }));
     resetServiceForm();
     renderServicesEditorList();
 
-    // Populate Tab 3: Payment Wallet
+    // Populate Tab 4: Trust & Reviews
+    draftCredentials = (currentMeta.credentials || []).map((c) => ({ ...c }));
+    resetCredForm();
+    renderCredsEditorList();
+    if ($('biz-in-rev-rating')) $('biz-in-rev-rating').value = currentMeta.reviewsRating || '';
+    if ($('biz-in-rev-count')) $('biz-in-rev-count').value = currentMeta.reviewsCountLabel || '';
+    if ($('biz-in-rev-ext-label')) $('biz-in-rev-ext-label').value = currentMeta.reviewsExternalLabel || '';
+    if ($('biz-in-rev-ext-url')) $('biz-in-rev-ext-url').value = currentMeta.reviewsExternalUrl || '';
+    if ($('biz-rev-summary-error')) { $('biz-rev-summary-error').hidden = true; $('biz-rev-summary-error').textContent = ''; }
+    draftTestimonials = (currentMeta.testimonials || []).map((t) => ({ ...t }));
+    resetReviewForm();
+    renderReviewsEditorList();
+
+    // Populate Tab 5: Payment Wallet
     draftPayments = (currentMeta.paymentAccounts || []).map((p) => ({ ...p }));
     resetPaymentForm();
     renderPaymentsEditorList();
@@ -2008,9 +2599,13 @@
 
   const saveWholeBusinessModal = async () => {
     const infoErr = $('biz-info-error');
+    const brochureMsg = $('biz-brochure-msg');
+    const revSummaryErr = $('biz-rev-summary-error');
     const rawBooking = ($('biz-in-booking')?.value || '').trim();
     const rawMaps = ($('biz-in-maps')?.value || '').trim();
     const rawWebsite = ($('biz-in-website')?.value || '').trim();
+    const rawBrochureUrl = ($('biz-in-brochure-url')?.value || '').trim();
+    const rawReviewsUrl = ($('biz-in-rev-ext-url')?.value || '').trim();
 
     if (rawBooking && !sanitizeUrl(rawBooking, true)) {
       setModalTab('info');
@@ -2042,11 +2637,39 @@
       return;
     }
 
+    if (rawBrochureUrl && !sanitizeUrl(rawBrochureUrl, true)) {
+      setModalTab('about');
+      if (brochureMsg) {
+        brochureMsg.textContent = 'Enter a valid https://, http://, mailto:, or tel: brochure link.';
+        brochureMsg.hidden = false;
+      }
+      $('biz-in-brochure-url')?.focus();
+      return;
+    }
+
+    if (rawReviewsUrl && !sanitizeUrl(rawReviewsUrl, true)) {
+      setModalTab('trust');
+      if (revSummaryErr) {
+        revSummaryErr.textContent = 'Enter a valid https://, http://, mailto:, or tel: Reviews link.';
+        revSummaryErr.hidden = false;
+      }
+      $('biz-in-rev-ext-url')?.focus();
+      return;
+    }
+
     const addr = ($('biz-in-location')?.value || '').trim();
     const hrs = ($('biz-in-hours')?.value || '').trim();
     const patch = {
       businessName: ($('biz-in-name')?.value || '').trim(),
-      tagline: ($('biz-in-tagline')?.value || '').trim(),
+      companyName: ($('biz-in-company-name')?.value || '').trim(),
+      companyLogoUrl: draftCompanyLogoUrl || '',
+      roleSubtitle: ($('biz-in-role-subtitle')?.value || '').trim(),
+      tagline: ($('biz-in-tagline')?.value || '').trim().slice(0, 90),
+      bio: ($('biz-in-bio')?.value || '').trim().slice(0, 340),
+      mission: ($('biz-in-mission')?.value || '').trim().slice(0, 200),
+      brochureTitle: ($('biz-in-brochure-title')?.value || '').trim().slice(0, 60),
+      brochureUrl: rawBrochureUrl,
+      brochureSizeLabel: rawBrochureUrl ? (draftBrochureSizeLabel || 'PDF') : '',
       category: ($('biz-in-category')?.value || '').trim(),
       openStatus: ($('biz-in-open-status')?.value || '').trim(),
       hours: hrs,
@@ -2060,6 +2683,12 @@
       bookingUrl: rawBooking,
       website: rawWebsite,
       websiteUrl: rawWebsite,
+      credentials: draftCredentials,
+      reviewsRating: ($('biz-in-rev-rating')?.value || '').trim().slice(0, 10),
+      reviewsCountLabel: ($('biz-in-rev-count')?.value || '').trim().slice(0, 28),
+      reviewsExternalLabel: ($('biz-in-rev-ext-label')?.value || '').trim().slice(0, 28),
+      reviewsExternalUrl: rawReviewsUrl,
+      testimonials: draftTestimonials,
       servicesTitle: ($('biz-in-services-title')?.value || '').trim() || 'Signature Menu & Services',
       services: draftServices,
       paymentAccounts: draftPayments,
@@ -2083,12 +2712,186 @@
      ------------------------------------------------------------------------ */
   const bindEvents = () => {
     $('open-biz-info-btn')?.addEventListener('click', (e) => openBusinessModal('info', e.currentTarget));
+    $('open-biz-about-btn')?.addEventListener('click', (e) => openBusinessModal('about', e.currentTarget));
+    $('empty-add-about-btn')?.addEventListener('click', (e) => openBusinessModal('about', e.currentTarget));
     $('open-biz-contact-btn')?.addEventListener('click', (e) => openBusinessModal('info', e.currentTarget));
     $('empty-add-contact-btn')?.addEventListener('click', (e) => openBusinessModal('info', e.currentTarget));
     $('open-biz-services-btn')?.addEventListener('click', (e) => openBusinessModal('services', e.currentTarget));
     $('empty-add-service-btn')?.addEventListener('click', (e) => openBusinessModal('services', e.currentTarget));
+    $('open-biz-cred-btn')?.addEventListener('click', (e) => openBusinessModal('trust', e.currentTarget));
+    $('empty-add-cred-btn')?.addEventListener('click', (e) => openBusinessModal('trust', e.currentTarget));
+    $('open-biz-reviews-btn')?.addEventListener('click', (e) => openBusinessModal('trust', e.currentTarget));
+    $('empty-add-reviews-btn')?.addEventListener('click', (e) => openBusinessModal('trust', e.currentTarget));
     $('open-biz-payments-btn')?.addEventListener('click', (e) => openBusinessModal('payments', e.currentTarget));
     $('empty-add-payment-btn')?.addEventListener('click', (e) => openBusinessModal('payments', e.currentTarget));
+
+    // Credentials auto-collapse toggle
+    $('biz-cred-toggle')?.addEventListener('click', () => {
+      isCredentialsExpanded = !isCredentialsExpanded;
+      if (currentMeta) renderCredentialsCard(currentMeta);
+    });
+
+    // Testimonial horizontal snap pagination dot sync
+    $('biz-reviews-track')?.addEventListener('scroll', () => {
+      const track = $('biz-reviews-track');
+      const dots = $('biz-reviews-dots');
+      if (!track || !dots || dots.hidden) return;
+      const cards = Array.from(track.children);
+      if (cards.length < 2) return;
+      const sl = track.scrollLeft;
+      let nearestIdx = 0;
+      let minDist = Infinity;
+      cards.forEach((c, idx) => {
+        const dist = Math.abs((c.offsetLeft - track.offsetLeft) - sl);
+        if (dist < minDist) {
+          minDist = dist;
+          nearestIdx = idx;
+        }
+      });
+      Array.from(dots.children).forEach((d, idx) => d.classList.toggle('is-active', idx === nearestIdx));
+    }, { passive: true });
+
+    // Transparent Company Logo PNG Upload
+    $('biz-logo-file-input')?.addEventListener('change', async (e) => {
+      const file = e.target?.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      const errEl = $('biz-logo-error');
+      if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+      try {
+        draftCompanyLogoUrl = await window.BusinessStore.uploadCompanyLogo(file);
+        syncLogoPreview();
+        showToast('Logo ready — click Save Changes to apply.');
+      } catch (err) {
+        if (errEl) {
+          errEl.textContent = err?.message || 'Could not process logo image.';
+          errEl.hidden = false;
+        }
+      }
+    });
+    $('biz-logo-remove-btn')?.addEventListener('click', () => {
+      draftCompanyLogoUrl = '';
+      syncLogoPreview();
+    });
+
+    // About counters & PDF Brochure upload
+    $('biz-in-bio')?.addEventListener('input', syncAboutCounters);
+    $('biz-in-mission')?.addEventListener('input', syncAboutCounters);
+    $('biz-in-brochure-title')?.addEventListener('input', syncBrochureStatus);
+    $('biz-in-brochure-url')?.addEventListener('input', () => {
+      if ($('biz-brochure-msg')) $('biz-brochure-msg').hidden = true;
+      syncBrochureStatus();
+    });
+    $('biz-brochure-file-input')?.addEventListener('change', async (e) => {
+      const file = e.target?.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      const msgEl = $('biz-brochure-msg');
+      if (msgEl) { msgEl.hidden = true; msgEl.textContent = ''; }
+      try {
+        const res = await window.BusinessStore.uploadBrochurePdf(file);
+        if (res.title && $('biz-in-brochure-title') && !($('biz-in-brochure-title').value || '').trim()) {
+          $('biz-in-brochure-title').value = res.title;
+        }
+        draftBrochureSizeLabel = res.sizeLabel || 'PDF';
+        if (res.uploaded && res.url) {
+          if ($('biz-in-brochure-url')) $('biz-in-brochure-url').value = res.url;
+          syncBrochureStatus();
+          showToast('PDF uploaded — click Save Changes to publish.');
+        } else if (msgEl) {
+          msgEl.textContent = res.fallbackMessage || 'Paste an external PDF link below.';
+          msgEl.hidden = false;
+        }
+      } catch (err) {
+        if (msgEl) {
+          msgEl.textContent = err?.message || 'Could not upload PDF.';
+          msgEl.hidden = false;
+        }
+      }
+    });
+    $('biz-brochure-remove-btn')?.addEventListener('click', () => {
+      if ($('biz-in-brochure-url')) $('biz-in-brochure-url').value = '';
+      draftBrochureSizeLabel = '';
+      if ($('biz-brochure-msg')) $('biz-brochure-msg').hidden = true;
+      syncBrochureStatus();
+    });
+
+    // Credentials sub-form
+    $('biz-cred-save-btn')?.addEventListener('click', async () => {
+      const rawType = $('biz-cred-type')?.value || 'license';
+      const type = rawType === 'award' || rawType === 'education' ? rawType : 'license';
+      const title = ($('biz-cred-title')?.value || '').trim().slice(0, 70);
+      const issuerOrDetail = ($('biz-cred-issuer')?.value || '').trim().slice(0, 80);
+      const year = ($('biz-cred-year')?.value || '').trim().slice(0, 16);
+      const errEl = $('biz-cred-error');
+      if (!title) {
+        if (errEl) {
+          errEl.textContent = 'Please enter a credential title.';
+          errEl.hidden = false;
+        }
+        $('biz-cred-title')?.focus();
+        return;
+      }
+      if (!editingCredId && draftCredentials.length >= MAX_CREDENTIALS) {
+        if (errEl) {
+          errEl.textContent = `Maximum of ${MAX_CREDENTIALS} credentials reached.`;
+          errEl.hidden = false;
+        }
+        return;
+      }
+      if (editingCredId) {
+        draftCredentials = draftCredentials.map((c) => (
+          c.id === editingCredId ? { ...c, type, title, issuerOrDetail, year } : c
+        ));
+      } else {
+        draftCredentials = [
+          ...draftCredentials,
+          { id: window.BusinessStore.makeId('cred'), type, title, issuerOrDetail, year },
+        ];
+      }
+      resetCredForm();
+      renderCredsEditorList();
+      await persistDraftSlice({ credentials: draftCredentials }, 'Credentials updated');
+    });
+    $('biz-cred-cancel-edit-btn')?.addEventListener('click', resetCredForm);
+
+    // Testimonials sub-form
+    $('biz-rev-save-btn')?.addEventListener('click', async () => {
+      const author = ($('biz-rev-author')?.value || '').trim().slice(0, 50);
+      const role = ($('biz-rev-role')?.value || '').trim().slice(0, 60);
+      const rating = Math.max(1, Math.min(5, Number.parseInt($('biz-rev-stars')?.value || '5', 10) || 5));
+      const quote = ($('biz-rev-quote')?.value || '').trim().slice(0, 240);
+      const errEl = $('biz-rev-error');
+      if (!author || !quote) {
+        if (errEl) {
+          errEl.textContent = 'Please enter both a Client Name and a Review Quote.';
+          errEl.hidden = false;
+        }
+        (!author ? $('biz-rev-author') : $('biz-rev-quote'))?.focus();
+        return;
+      }
+      if (!editingReviewId && draftTestimonials.length >= MAX_TESTIMONIALS) {
+        if (errEl) {
+          errEl.textContent = `Maximum of ${MAX_TESTIMONIALS} testimonials reached.`;
+          errEl.hidden = false;
+        }
+        return;
+      }
+      if (editingReviewId) {
+        draftTestimonials = draftTestimonials.map((t) => (
+          t.id === editingReviewId ? { ...t, author, role, rating, quote } : t
+        ));
+      } else {
+        draftTestimonials = [
+          ...draftTestimonials,
+          { id: window.BusinessStore.makeId('rev'), author, role, rating, quote },
+        ];
+      }
+      resetReviewForm();
+      renderReviewsEditorList();
+      await persistDraftSlice({ testimonials: draftTestimonials }, 'Testimonials updated');
+    });
+    $('biz-rev-cancel-edit-btn')?.addEventListener('click', resetReviewForm);
 
     $('biz-tel-save-btn')?.addEventListener('click', () => {
       const label = ($('biz-tel-label-in')?.value || '').trim().slice(0, 32) || 'Mobile · Main Line';

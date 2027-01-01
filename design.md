@@ -7,6 +7,12 @@
 
 ---
 
+## v2.43 Changelog — Executive Business Profile Suite Design System
+
+- **Crisp White & Frosted Liquid Glass Extensions (`css/style.css`):** Styled `.biz-company-lockup`, `#business-about`, `#business-credentials`, `#business-reviews`, and 5-tab `#business-modal` controls exclusively with `v2.42.4` `--biz-*` tokens across **Midnight Velvet**, **Pastel Aura**, **Matcha Cream**, and **Rose Quartz** (zero warm brown/peach tint, `16px` mobile inputs/textareas/selects, `>= 44px` tap targets, and `prefers-reduced-motion` safety). Updated `Telegram` brand badge to `#26A5E4` sky-blue with white inline paper-plane SVG across both Personal and Business modes.
+
+---
+
 ## v2.45.2 Changelog — Full-Width Card Slots & Lower 2-Column Workspace Design
 
 - **Spatial Hierarchy & Controls (`css/admin.css`):** Full-width `#admin-directory` table with sticky frosted `<thead>` headers, subtle theme-aware thin scrollbars (`--adm-input-border`), fine-pointer translucent `44×4px` resize grip pill on the bottom rim, compact frosted `Expand` / `Collapse` pill with slim `72px` icon-only sidebar rail (`prefers-reduced-motion` safe), bounded `310px` `Recent Activity` feed, and horizontal ring + `2×2` tile `Card Breakdown` composition across all 4 `--adm-*` themes.

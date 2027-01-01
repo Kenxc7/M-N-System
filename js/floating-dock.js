@@ -908,9 +908,24 @@
       setDockHidden(false);
     }, { signal });
 
-    const observedSections = activeMobileItems
-      .map((item) => document.getElementById(item.sectionId))
-      .filter(Boolean);
+    const BUSINESS_SPY_MAP = {
+      'business-about': 'home',
+      'business-contact': 'home',
+      'business-credentials': 'business-payments',
+      'business-reviews': 'business-payments',
+    };
+
+    const dockSectionIds = new Set(activeMobileItems.map((i) => i.sectionId));
+    const extraSpyEls = isBusinessMode()
+      ? Object.keys(BUSINESS_SPY_MAP)
+        .map((id) => document.getElementById(id))
+        .filter((el) => el && !el.hidden)
+      : [];
+
+    const observedSections = [
+      ...activeMobileItems.map((item) => document.getElementById(item.sectionId)).filter(Boolean),
+      ...extraSpyEls,
+    ];
 
     if (typeof IntersectionObserver === 'function' && observedSections.length) {
       const ratios = new Map();
@@ -935,7 +950,10 @@
           });
 
           if (bestId) {
-            setActiveTab(bestId);
+            const mapped = BUSINESS_SPY_MAP[bestId] || bestId;
+            if (dockSectionIds.has(mapped)) {
+              setActiveTab(mapped);
+            }
           }
         },
         {
@@ -1022,11 +1040,14 @@
 
   const getDockSignature = () => {
     const type = isBusinessMode() ? 'business' : 'personal';
+    const abt = document.getElementById('business-about')?.hidden ? 0 : 1;
     const svc = document.getElementById('business-services')?.hidden ? 0 : 1;
     const soc = document.getElementById('socials')?.hidden ? 0 : 1;
     const mom = document.getElementById('moments')?.hidden ? 0 : 1;
+    const crd = document.getElementById('business-credentials')?.hidden ? 0 : 1;
+    const rev = document.getElementById('business-reviews')?.hidden ? 0 : 1;
     const pay = document.getElementById('business-payments')?.hidden ? 0 : 1;
-    return `${type}:${svc}:${soc}:${mom}:${pay}`;
+    return `${type}:${abt}:${svc}:${soc}:${mom}:${crd}:${rev}:${pay}`;
   };
 
   let lastDockSignature = '';

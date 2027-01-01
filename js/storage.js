@@ -3102,6 +3102,9 @@
   const VALID_PAYMENT_PROVIDERS = new Set([
     'gcash', 'maya', 'bpi', 'bdo', 'unionbank', 'gotyme', 'seabank', 'metrobank', 'paypal', 'custom',
   ]);
+  const VALID_CREDENTIAL_TYPES = new Set(['license', 'award', 'education']);
+  const MAX_LOGO_BYTES = 3 * 1024 * 1024;
+  const MAX_PDF_BYTES = 5 * 1024 * 1024;
 
   const inferPaymentProvider = (rawMethod) => {
     const m = String(rawMethod || '').toLowerCase();
@@ -3118,8 +3121,16 @@
   };
 
   const STARTER_BUSINESS_META = {
-    businessName: 'Kape & Co. Studio',
+    businessName: 'Migs & Nica Reyes',
+    companyName: 'Kape & Co. Studio',
+    companyLogoUrl: '',
+    roleSubtitle: 'Founders & Head Roasters',
     tagline: 'Your daily dose of happiness, one cup at a time.',
+    bio: 'Over 8 years crafting small-batch single-origin roasts, mobile espresso bars, and warm café experiences across Metro Manila and beyond.',
+    mission: 'Serving thoughtfully roasted specialty coffee with warmth, consistency, and honest hospitality.',
+    brochureTitle: 'Company Profile & Brochure.pdf',
+    brochureUrl: '',
+    brochureSizeLabel: 'PDF',
     category: 'Coffee Shop & Café',
     openStatus: 'Open Now · Until 10 PM',
     location: 'Quezon City, Philippines',
@@ -3135,6 +3146,49 @@
     mapsUrl: 'https://maps.google.com/?q=Quezon+City+Metro+Manila',
     website: '',
     websiteUrl: '',
+    credentials: [
+      {
+        id: 'cred-1',
+        type: 'license',
+        title: 'SCA Certified Barista & Roaster',
+        issuerOrDetail: 'Specialty Coffee Association',
+        year: '2024',
+      },
+      {
+        id: 'cred-2',
+        type: 'award',
+        title: 'Top Neighborhood Café Award',
+        issuerOrDetail: 'Metro Manila Coffee Guide',
+        year: '2026',
+      },
+      {
+        id: 'cred-3',
+        type: 'education',
+        title: 'Food Safety & Hygiene Certified',
+        issuerOrDetail: 'QCHD Accredited Program',
+        year: '',
+      },
+    ],
+    reviewsRating: '4.9',
+    reviewsCountLabel: '120+ Reviews',
+    reviewsExternalLabel: 'Google Reviews',
+    reviewsExternalUrl: 'https://maps.google.com/?q=Quezon+City+Metro+Manila',
+    testimonials: [
+      {
+        id: 'rev-1',
+        author: 'Arch. David Santos',
+        role: 'Event Client · Makati',
+        rating: 5,
+        quote: 'Seamless mobile coffee bar setup and genuinely memorable Spanish lattes. Every guest kept asking for a second cup.',
+      },
+      {
+        id: 'rev-2',
+        author: 'Claire Mendoza',
+        role: 'Studio Manager · QC',
+        rating: 5,
+        quote: 'Reliable wholesale bean deliveries every Monday and super responsive customer care. Easily our favorite local roaster.',
+      },
+    ],
     servicesTitle: DEFAULT_SERVICES_TITLE,
     services: [
       {
@@ -3201,7 +3255,15 @@
 
   const EMPTY_REMOTE_BUSINESS_META = {
     businessName: '',
+    companyName: '',
+    companyLogoUrl: '',
+    roleSubtitle: '',
     tagline: '',
+    bio: '',
+    mission: '',
+    brochureTitle: '',
+    brochureUrl: '',
+    brochureSizeLabel: '',
     category: '',
     openStatus: '',
     location: '',
@@ -3215,6 +3277,12 @@
     mapsUrl: '',
     website: '',
     websiteUrl: '',
+    credentials: [],
+    reviewsRating: '',
+    reviewsCountLabel: '',
+    reviewsExternalLabel: '',
+    reviewsExternalUrl: '',
+    testimonials: [],
     servicesTitle: DEFAULT_SERVICES_TITLE,
     services: [],
     paymentAccounts: [],
@@ -3226,7 +3294,7 @@
   const clampStr = (val, max) => (typeof val === 'string' ? val.trim().slice(0, max) : '');
 
   const sanitizeBusinessUrl = (raw, { allowContact = true } = {}) => {
-    const val = typeof raw === 'string' ? raw.trim().slice(0, 240) : '';
+    const val = typeof raw === 'string' ? raw.trim().slice(0, 500) : '';
     if (!val) return '';
     if (/[\u0000-\u001F\u007F]/.test(val)) return '';
     try {
@@ -3301,6 +3369,45 @@
     };
   };
 
+  const normalizeCredentialItem = (raw, idx) => {
+    if (!raw || typeof raw !== 'object') return null;
+    const title = clampStr(raw.title, 70);
+    if (!title) return null;
+    const rawType = clampStr(raw.type, 16).toLowerCase();
+    const type = VALID_CREDENTIAL_TYPES.has(rawType) ? rawType : 'license';
+    return {
+      id: clampStr(raw.id, 48) || `cred-${idx + 1}`,
+      type,
+      title,
+      issuerOrDetail: clampStr(raw.issuerOrDetail, 80),
+      year: clampStr(raw.year, 16),
+    };
+  };
+
+  const normalizeTestimonialItem = (raw, idx) => {
+    if (!raw || typeof raw !== 'object') return null;
+    const author = clampStr(raw.author, 50);
+    const quote = clampStr(raw.quote, 240);
+    if (!author || !quote) return null;
+    const parsedRating = Number.parseInt(String(raw.rating ?? 5), 10);
+    const rating = Number.isFinite(parsedRating) ? Math.max(1, Math.min(5, parsedRating)) : 5;
+    return {
+      id: clampStr(raw.id, 48) || `rev-${idx + 1}`,
+      author,
+      role: clampStr(raw.role, 60),
+      rating,
+      quote,
+    };
+  };
+
+  const formatFileSizeLabel = (bytes) => {
+    const num = Number(bytes) || 0;
+    if (num >= 1024 * 1024) {
+      return `${(num / (1024 * 1024)).toFixed(1)} MB`;
+    }
+    return `${Math.max(1, Math.round(num / 1024))} KB`;
+  };
+
   const normalizeBusinessMeta = (raw, { isRemote = false } = {}) => {
     const base = isRemote ? EMPTY_REMOTE_BUSINESS_META : STARTER_BUSINESS_META;
     const src = raw && typeof raw === 'object' ? raw : {};
@@ -3309,6 +3416,14 @@
     const services = Array.isArray(src.services)
       ? src.services.map(normalizeServiceItem).filter(Boolean).slice(0, 24)
       : (isRemote ? [] : base.services.map((s) => ({ ...s })));
+
+    const credentials = Array.isArray(src.credentials)
+      ? src.credentials.map(normalizeCredentialItem).filter(Boolean).slice(0, 12)
+      : (isRemote ? [] : base.credentials.map((c) => ({ ...c })));
+
+    const testimonials = Array.isArray(src.testimonials)
+      ? src.testimonials.map(normalizeTestimonialItem).filter(Boolean).slice(0, 10)
+      : (isRemote ? [] : base.testimonials.map((t) => ({ ...t })));
 
     const rawAccountList = Array.isArray(src.paymentAccounts)
       ? src.paymentAccounts
@@ -3352,7 +3467,17 @@
 
     return {
       businessName: Object.prototype.hasOwnProperty.call(src, 'businessName') ? clampStr(src.businessName, 60) : base.businessName,
-      tagline: Object.prototype.hasOwnProperty.call(src, 'tagline') ? clampStr(src.tagline, 120) : base.tagline,
+      companyName: Object.prototype.hasOwnProperty.call(src, 'companyName') ? clampStr(src.companyName, 60) : base.companyName,
+      companyLogoUrl: Object.prototype.hasOwnProperty.call(src, 'companyLogoUrl') ? sanitizeQrImageUrl(src.companyLogoUrl) : base.companyLogoUrl,
+      roleSubtitle: Object.prototype.hasOwnProperty.call(src, 'roleSubtitle') ? clampStr(src.roleSubtitle, 60) : base.roleSubtitle,
+      tagline: Object.prototype.hasOwnProperty.call(src, 'tagline') ? clampStr(src.tagline, 90) : base.tagline,
+      bio: Object.prototype.hasOwnProperty.call(src, 'bio') ? clampStr(src.bio, 340) : base.bio,
+      mission: Object.prototype.hasOwnProperty.call(src, 'mission') ? clampStr(src.mission, 200) : base.mission,
+      brochureTitle: Object.prototype.hasOwnProperty.call(src, 'brochureTitle') ? clampStr(src.brochureTitle, 60) : base.brochureTitle,
+      brochureUrl: Object.prototype.hasOwnProperty.call(src, 'brochureUrl')
+        ? sanitizeBusinessUrl(src.brochureUrl, { allowContact: true })
+        : base.brochureUrl,
+      brochureSizeLabel: Object.prototype.hasOwnProperty.call(src, 'brochureSizeLabel') ? clampStr(src.brochureSizeLabel, 20) : base.brochureSizeLabel,
       category: Object.prototype.hasOwnProperty.call(src, 'category') ? clampStr(src.category, 36) : base.category,
       openStatus: Object.prototype.hasOwnProperty.call(src, 'openStatus') ? clampStr(src.openStatus, 40) : base.openStatus,
       location,
@@ -3370,6 +3495,14 @@
         : base.mapsUrl,
       website,
       websiteUrl: website,
+      credentials,
+      reviewsRating: Object.prototype.hasOwnProperty.call(src, 'reviewsRating') ? clampStr(src.reviewsRating, 10) : base.reviewsRating,
+      reviewsCountLabel: Object.prototype.hasOwnProperty.call(src, 'reviewsCountLabel') ? clampStr(src.reviewsCountLabel, 28) : base.reviewsCountLabel,
+      reviewsExternalLabel: Object.prototype.hasOwnProperty.call(src, 'reviewsExternalLabel') ? clampStr(src.reviewsExternalLabel, 28) : base.reviewsExternalLabel,
+      reviewsExternalUrl: Object.prototype.hasOwnProperty.call(src, 'reviewsExternalUrl')
+        ? sanitizeBusinessUrl(src.reviewsExternalUrl, { allowContact: true })
+        : base.reviewsExternalUrl,
+      testimonials,
       servicesTitle,
       services,
       paymentAccounts,
@@ -3498,6 +3631,129 @@
       }
 
       return { data: normalized, persisted: true, remoteSynced };
+    },
+    uploadCompanyLogo: async (file) => {
+      if (!file || !/^image\/(png|jpeg|webp)$/i.test(file.type)) {
+        throw new Error('Please choose a PNG, WebP, or JPG logo image.');
+      }
+      if (file.size > MAX_LOGO_BYTES) {
+        throw new Error('Logo image must be 3 MB or smaller.');
+      }
+      const processed = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Could not read logo image.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid logo image file.'));
+          img.onload = () => {
+            const srcW = img.naturalWidth || img.width;
+            const srcH = img.naturalHeight || img.height;
+            if (!srcW || !srcH) {
+              reject(new Error('Empty image dimensions.'));
+              return;
+            }
+            const scale = Math.min(1, 256 / Math.max(srcW, srcH));
+            const w = Math.max(1, Math.round(srcW * scale));
+            const h = Math.max(1, Math.round(srcH * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx2d = canvas.getContext('2d');
+            if (!ctx2d) {
+              reject(new Error('Canvas unavailable.'));
+              return;
+            }
+            // Keep alpha channel transparent (no background fill)
+            ctx2d.clearRect(0, 0, w, h);
+            ctx2d.drawImage(img, 0, 0, w, h);
+            try {
+              const dataUrl = canvas.toDataURL('image/png');
+              canvas.toBlob((blob) => resolve({ dataUrl, blob }), 'image/png');
+            } catch (err) {
+              reject(err);
+            }
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      const ctx = await getCardCtx();
+      if (isRemoteCard(ctx) && ctx.canEdit && ctx.profile?.id && processed.blob) {
+        try {
+          const client = window.AppAuth?.getClient?.();
+          if (client?.storage) {
+            const path = `${ctx.profile.id}/biz-logo-${Date.now()}.png`;
+            const { error } = await client.storage.from('mn-media').upload(path, processed.blob, {
+              contentType: 'image/png',
+              upsert: true,
+              cacheControl: '31536000',
+            });
+            if (!error) {
+              const { data } = client.storage.from('mn-media').getPublicUrl(path);
+              if (data?.publicUrl) return data.publicUrl;
+            }
+          }
+        } catch {
+          // Graceful fallback to transparent PNG data URL below
+        }
+      }
+      return processed.dataUrl;
+    },
+    uploadBrochurePdf: async (file) => {
+      if (!file) throw new Error('Please choose a PDF file.');
+      const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+      if (!isPdf) {
+        throw new Error('Only PDF files (.pdf) are supported.');
+      }
+      if (file.size > MAX_PDF_BYTES) {
+        throw new Error('PDF file exceeds the 5 MB limit. Paste an external Google Drive or website link instead.');
+      }
+      const sizeLabel = formatFileSizeLabel(file.size);
+      const title = clampStr(file.name || 'Company Profile.pdf', 60);
+      const ctx = await getCardCtx();
+
+      if (isRemoteCard(ctx) && ctx.canEdit && ctx.profile?.id) {
+        try {
+          const client = window.AppAuth?.getClient?.();
+          if (client?.storage) {
+            const path = `${ctx.profile.id}/brochure-${Date.now()}.pdf`;
+            const { error } = await client.storage.from('mn-media').upload(path, file, {
+              contentType: 'application/pdf',
+              upsert: true,
+            });
+            if (!error) {
+              const { data } = client.storage.from('mn-media').getPublicUrl(path);
+              if (data?.publicUrl) {
+                return { url: data.publicUrl, sizeLabel, title, uploaded: true };
+              }
+            }
+            return {
+              url: '',
+              sizeLabel,
+              title,
+              uploaded: false,
+              fallbackMessage: 'Your Storage bucket rejected PDF uploads. Paste a Google Drive, Canva, or website PDF link below instead.',
+            };
+          }
+        } catch {
+          return {
+            url: '',
+            sizeLabel,
+            title,
+            uploaded: false,
+            fallbackMessage: 'Could not upload PDF right now. Paste a Google Drive, Canva, or website PDF link below instead.',
+          };
+        }
+      }
+
+      return {
+        url: '',
+        sizeLabel,
+        title,
+        uploaded: false,
+        fallbackMessage: 'Local preview mode cannot store multi-MB PDFs in browser storage. Paste an external PDF link (Google Drive, Canva, or website URL) below.',
+      };
     },
   };
 

@@ -9,6 +9,14 @@
 
 ---
 
+## v2.43 Changelog — Executive Business Profile Suite (`data-profile-type="business"`)
+
+- **Dual Logo / Company Hero & Upgraded `.vcf` (`index.html`, `css/style.css`, `js/storage.js`, `js/business.js`):** Added optional `.biz-company-lockup` (`28–32px` transparent-safe white-backed PNG logo badge + Company Name), `roleSubtitle`, and upgraded vCard 3.0 export (`FN`, `ORG`, `TITLE`, single-line `NOTE`, `TEL`, `EMAIL`, `ADR`, `URL`) with CRLF escaping. Zero SQL migrations or Edge Function changes — all new keys persist inside `profiles.business_meta` JSONB.
+- **New Executive Bento Cards (Hidden in Public View When Empty):** Added `#business-about` (`ABOUT & COMPANY PROFILE` — Bio, Mission quote box, PDF Brochure upload/external link bar via `BusinessStore.uploadBrochurePdf`), `#business-credentials` (`CREDENTIALS & TRUST` — type-matched `license` / `award` / `education` SVG rows with > 4 auto-collapse), and `#business-reviews` (`CLIENT REVIEWS` — rating pill, external link pill, horizontal scroll-snap testimonial cards + pagination dots).
+- **5-Tab `#business-modal`, Media Helpers & Channels (`js/storage.js`, `js/socials.js`, `js/floating-dock.js`):** Added `BusinessStore.uploadCompanyLogo(file)` (256px transparent PNG) and `uploadBrochurePdf(file)` (PDF <= 5 MB with graceful bucket/local fallback), expanded `#business-modal` to 5 horizontally scrollable tabs (`Business Info`, `About & PDF`, `Services`, `Trust & Reviews`, `Payment & QR`), refined `Telegram` (`#26A5E4` white paper-plane badge + `telegram.me` / `telegram.org` detection), and mapped `#business-about`, `#business-credentials`, and `#business-reviews` cleanly in the 5-icon Business dock scroll-spy.
+
+---
+
 ## v2.45.2 Changelog — Full-Width Stretchable Card Slots, Relocated Recent Activity & Lower 2-Column Workspace
 
 - **3-Band Desktop Layout (`admin.html`, `css/admin.css`, `js/admin.js`):** Promoted `#admin-directory` (`Card Slots`) to full `100%` width directly beneath Row 1 analytics (removing tight horizontal squeeze so all 5 columns fit cleanly at `>= 1180px` with graceful email ellipsis on `1024px–1179px`), and relocated `Recent Activity` (`#admin-activity-panel`, left, bounded `310px` internal scroll) beside `Card Breakdown` (`.admin-card-donut`, right, side-by-side ring + clickable `2×2` tiles at `>= 1120px`) inside `.admin-lower-grid`. Preserves single-column mobile order (`Analytics -> Card Slots -> Recent Activity -> Card Breakdown`).

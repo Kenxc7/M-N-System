@@ -5464,9 +5464,9 @@ select option {
 }
 
 .social-platform-badge[data-platform="telegram"] {
-  --plat-bg: rgba(38, 165, 228, 0.12);
-  --plat-fg: #0284C7;
-  --plat-border: rgba(38, 165, 228, 0.26);
+  --plat-bg: #26A5E4;
+  --plat-fg: #FFFFFF;
+  --plat-border: rgba(38, 165, 228, 0.42);
 }
 
 .social-platform-badge[data-platform="google_reviews"] {
@@ -5518,7 +5518,9 @@ select option {
 }
 
 [data-theme="midnight-velvet"] .social-platform-badge[data-platform="telegram"] {
-  --plat-fg: #7DD3FC;
+  --plat-bg: #26A5E4;
+  --plat-fg: #FFFFFF;
+  --plat-border: rgba(38, 165, 228, 0.48);
 }
 
 [data-theme="midnight-velvet"] .social-platform-badge[data-platform="google_reviews"] {
@@ -14221,11 +14223,14 @@ body[data-profile-type="business"] .wallet-floor-shadow {
     display: contents;
   }
 
-  body[data-profile-type="business"] #business-contact { order: 1; }
-  body[data-profile-type="business"] #business-services { order: 2; }
-  body[data-profile-type="business"] #socials { order: 3; }
-  body[data-profile-type="business"] #moments { order: 4; }
-  body[data-profile-type="business"] #business-payments { order: 5; }
+  body[data-profile-type="business"] #business-about { order: 1; }
+  body[data-profile-type="business"] #business-contact { order: 2; }
+  body[data-profile-type="business"] #business-services { order: 3; }
+  body[data-profile-type="business"] #socials { order: 4; }
+  body[data-profile-type="business"] #moments { order: 5; }
+  body[data-profile-type="business"] #business-credentials { order: 6; }
+  body[data-profile-type="business"] #business-reviews { order: 7; }
+  body[data-profile-type="business"] #business-payments { order: 8; }
 }
 
 @media (max-width: 767px) {
@@ -14747,4 +14752,486 @@ body[data-profile-type="business"] .btn-primary:focus-visible,
 body[data-profile-type="business"] .btn-secondary:focus-visible {
   outline: 2px solid var(--biz-focus-ring);
   outline-offset: 2px;
+}
+
+/* ==========================================================================
+   v2.43 Executive Business Profile Suite (100% Business Mode Isolated)
+   Hero Company Lockup, About & PDF Brochure, Credentials & Trust,
+   Client Reviews & Swipeable Testimonials, and 5-Tab Modal Polish
+   ========================================================================== */
+
+/* Dual Logo / Company Lockup & Role Subtitle inside Hero */
+.biz-company-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.biz-company-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  padding: 3px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--biz-card-rim);
+  object-fit: contain;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+
+.biz-company-name {
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text-main);
+  opacity: 0.92;
+  letter-spacing: 0.01em;
+}
+
+.biz-hero-role {
+  margin: 2px 0 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-main);
+  opacity: 0.86;
+  line-height: 1.3;
+}
+
+@media (min-width: 1024px) {
+  .biz-company-logo {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* Card Shared Layout */
+body[data-profile-type="business"] .biz-about-card,
+body[data-profile-type="business"] .biz-cred-card,
+body[data-profile-type="business"] .biz-reviews-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+}
+
+/* ABOUT & COMPANY PROFILE (#business-about) */
+.biz-about-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.biz-about-bio {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.58;
+  color: var(--text-main);
+  opacity: 0.92;
+}
+
+.biz-mission-box {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--biz-icon-box-bg);
+  border: 1px solid var(--biz-card-rim);
+  border-left: 2.5px solid var(--biz-verified-color);
+  color: var(--text-main);
+}
+
+.biz-mission-box__icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--biz-icon-box-color);
+  opacity: 0.72;
+}
+
+.biz-mission-text {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-main);
+}
+
+.biz-brochure-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--biz-pill-bg);
+  border: 1px solid var(--biz-pill-border);
+  min-width: 0;
+}
+
+.biz-brochure-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--biz-icon-box-bg);
+  border: 1px solid var(--biz-icon-box-border);
+  color: var(--biz-icon-box-color);
+}
+
+.biz-brochure-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.biz-brochure-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.biz-brochure-size {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.biz-brochure-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  background: var(--biz-cta-primary-bg);
+  border: 1px solid var(--biz-cta-primary-border);
+  color: var(--biz-cta-primary-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  position: relative;
+  transition: background-color 0.16s ease, transform 0.16s ease;
+}
+
+.biz-brochure-download:hover {
+  background: var(--biz-cta-primary-hover);
+  transform: translateY(-1px);
+}
+
+.biz-brochure-download:focus-visible {
+  outline: 2px solid var(--biz-focus-ring);
+  outline-offset: 2px;
+}
+
+/* CREDENTIALS & TRUST (#business-credentials) */
+.biz-cred-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.biz-cred-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--biz-card-rim);
+}
+
+.biz-cred-row:first-child {
+  padding-top: 2px;
+}
+
+.biz-cred-row:last-child {
+  padding-bottom: 2px;
+  border-bottom: none;
+}
+
+.biz-cred-row__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--biz-icon-box-bg);
+  border: 1px solid var(--biz-icon-box-border);
+  color: var(--biz-icon-box-color);
+}
+
+.biz-cred-row__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.biz-cred-row__title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+
+.biz-cred-row__detail {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+/* CLIENT REVIEWS (#business-reviews) */
+.biz-reviews-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.biz-rating-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: var(--biz-pill-bg);
+  border: 1px solid var(--biz-pill-border);
+  color: var(--biz-pill-text);
+  font-size: 0.82rem;
+}
+
+.biz-rating-score {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.biz-rating-pill svg {
+  color: #F59E0B;
+}
+
+.biz-rating-count {
+  margin-left: 3px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.biz-reviews-ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  background: var(--biz-cta-secondary-bg);
+  border: 1px solid var(--biz-cta-secondary-border);
+  color: var(--biz-cta-secondary-text);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  position: relative;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.biz-reviews-ext-link:hover {
+  background: var(--biz-cta-secondary-hover);
+  border-color: var(--biz-badge-border);
+}
+
+.biz-reviews-ext-link:focus-visible {
+  outline: 2px solid var(--biz-focus-ring);
+  outline-offset: 2px;
+}
+
+.biz-reviews-track {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.biz-reviews-track::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.biz-review-card {
+  flex: 0 0 88%;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--biz-icon-box-bg);
+  border: 1px solid var(--biz-card-rim);
+  box-sizing: border-box;
+}
+
+.biz-reviews-track.is-single .biz-review-card {
+  flex: 1 0 100%;
+}
+
+.biz-review-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #F59E0B;
+}
+
+.biz-review-stars .is-dim {
+  color: var(--biz-card-rim);
+}
+
+.biz-review-quote {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-main);
+}
+
+.biz-review-author {
+  font-size: 0.78rem;
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.biz-review-role {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.biz-reviews-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.biz-reviews-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: none;
+  border-radius: 9999px;
+  background: var(--biz-pill-border);
+  cursor: pointer;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.biz-reviews-dot.is-active {
+  width: 18px;
+  background: var(--biz-cta-primary-bg);
+}
+
+.biz-reviews-dot:focus-visible {
+  outline: 2px solid var(--biz-focus-ring);
+  outline-offset: 2px;
+}
+
+/* 5-Tab Modal Controls (Logo Checkerboard, Brochure Status & Counters) */
+.biz-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.biz-logo-preview-wrap {
+  width: 48px;
+  height: 48px;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--biz-card-rim);
+  background-color: #FFFFFF;
+  background-image:
+    linear-gradient(45deg, rgba(20, 20, 24, 0.08) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(20, 20, 24, 0.08) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(20, 20, 24, 0.08) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(20, 20, 24, 0.08) 75%);
+  background-size: 10px 10px;
+  background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.biz-logo-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.biz-brochure-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.biz-status-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: var(--biz-badge-bg);
+  border: 1px solid var(--biz-badge-border);
+  color: var(--biz-badge-text);
+  font-size: 0.74rem;
+  font-weight: 600;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  body[data-profile-type="business"] .biz-about-card,
+  body[data-profile-type="business"] .biz-cred-card,
+  body[data-profile-type="business"] .biz-reviews-card {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .biz-brochure-download {
+    min-height: 44px;
+  }
+
+  .biz-reviews-ext-link::after {
+    content: "";
+    position: absolute;
+    inset: -5px -2px;
+  }
+
+  .business-modal textarea.form-input,
+  .business-modal select.form-input {
+    font-size: 16px;
+  }
+
+  .biz-tab-btn {
+    padding: 0 12px;
+    font-size: 0.76rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .biz-brochure-download,
+  .biz-reviews-ext-link,
+  .biz-reviews-dot {
+    transition: none !important;
+  }
 }
