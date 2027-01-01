@@ -9,6 +9,13 @@
 
 ---
 
+## v2.45 Changelog — Owner Edit via 6-Digit Email OTP (Personal & Business Modes)
+
+- **Anti-Enumeration Edge Function (`supabase/functions/request-edit-otp/index.ts`):** Public CORS-safe Deno function (`--no-verify-jwt`) checking `profiles` ownership (active owner or `role = 'admin'` on active/suspended cards) via constant-time lowercase email comparison, dispatching `signInWithOtp({ email, options: { shouldCreateUser: false } })` only on match, returning `429` calmly on rate-limit, and returning the identical generic `200` response regardless of match. Zero SQL migrations.
+- **Discreet Trigger, Floating Edit Bar & 2-Step OTP Modal (`index.html`, `css/style.css`, `js/owner-otp.js`):** Added footer `Owner Edit` padlock pill (public live `data-mode="view"` only), floating `● Edit Mode Active` + `Lock Card` top bar (live `data-mode="edit"` only, hides legacy `#mn-owner-bar` without touching `js/claim.js`), and static `#owner-otp-modal` featuring client-side email masking, 6 auto-advance/paste/arrow-key digit boxes with auto-submit & error shake, `60s` `sessionStorage` resend cooldown, `verifyOtp` + `AppAuth.canEdit()` verification guard, and `Sign in with password instead` fallback to `login.html?next=...`. Documented 3-step rollout in `supabase/SETUP.md`.
+
+---
+
 ## v2.44 Changelog — Personal Profile Interactive Suite (`data-profile-type="personal"`)
 
 - **Hero Upgrades (`index.html`, `css/style.css`, `js/personal-extras.js`):** Added floating Live Mood pill (`.personal-mood-pill`), up to 3 Bio Micro-Chips (`.personal-bio-chips`), and single-row Action Bar (`Share / QR`, conditional `Save Contact (.vcf)`, conditional `Quick Pay` with GCash/Maya brand dot) strictly isolated to Personal Mode.

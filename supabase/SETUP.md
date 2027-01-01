@@ -108,3 +108,26 @@ window.MN_CONFIG = {
 7. Open `index.html?u=mn-001` again in a fresh incognito window → confirm you see the public read-only view (`data-mode="view"`) with all edit controls hidden and the visit counter incremented via `increment_card_visit`.
 
 > **NFC / QR Encoding Rule:** ALWAYS encode ONLY `https://<your-domain>/mn-card/?u=<slug>` onto physical NFC tags or QR stickers. **Never** put a Claim Code in the URL.
+
+---
+
+## 7. v2.45 — Owner Edit via 6-Digit Email OTP Rollout
+
+No new SQL migrations or database tables are required. Complete these 3 steps to enable passwordless OTP owner editing on live `?u=<slug>` cards:
+
+1. **Deploy the Edge Function:**
+   ```bash
+   npx supabase functions deploy request-edit-otp --no-verify-jwt
+   ```
+   > **Why `--no-verify-jwt`?** Unauthenticated card owners requesting an edit code do not hold a JWT yet; the function checks ownership (or `role = 'admin'`) server-side via `service_role`, sends an OTP only on match with `shouldCreateUser: false`, and always returns the same generic `200` message to prevent email enumeration.
+
+2. **Expose the 6-Digit Token in the Email Template:**
+   - Open **Supabase Dashboard → Authentication → Email Templates → Magic Link**.
+   - Make sure the body displays **`{{ .Token }}`** prominently so owners receive a 6-digit code, for example:
+     ```html
+     <p>Your M&amp;N Card edit code is:</p>
+     <h2 style="letter-spacing: 6px;">{{ .Token }}</h2>
+     ```
+
+3. **Optional Production Upgrade (Custom SMTP):**
+   - Under **Supabase Dashboard → Authentication → SMTP Settings**, connect **Resend** or **Brevo** to avoid built-in free-tier email rate limits and improve inbox delivery.

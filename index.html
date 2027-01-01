@@ -360,7 +360,7 @@
     }
   </style>
 
-  <link rel="stylesheet" href="css/style.css?v=2.44">
+  <link rel="stylesheet" href="css/style.css?v=2.45">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/config.js" defer></script>
   <script src="js/supabase-client.js" defer></script>
@@ -458,6 +458,25 @@
   <div id="mn-admin-preview-bar" class="mn-admin-preview-bar" role="status" hidden>
     <span>Admin preview — this card is currently suspended for public visitors.</span>
     <a href="admin.html" class="mn-admin-preview-link">Back to Admin</a>
+  </div>
+
+  <!-- v2.45 Floating Edit Mode Active Status Pill (live Supabase edit mode only) -->
+  <div id="owner-edit-bar" class="owner-edit-bar" role="status" aria-live="polite" hidden>
+    <span class="owner-edit-bar__status">
+      <span class="owner-edit-bar__dot" aria-hidden="true"></span>
+      <span>Edit Mode Active</span>
+    </span>
+    <div class="owner-edit-bar__actions">
+      <a id="owner-edit-admin-link" href="./admin.html" class="owner-edit-bar__link" hidden>Admin</a>
+      <button type="button" id="owner-lock-card-btn" class="owner-edit-bar__lock">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+        <span>Lock Card</span>
+      </button>
+    </div>
   </div>
 
   <!-- Owner Utility Bar (only visible when logged in and authorized to edit this card) -->
@@ -1946,7 +1965,18 @@
           <span class="footer-fb-pill__label">Follow us on Facebook</span>
         </a>
       </div>
-      <p class="footer-meta">&copy; 2026 M&amp;N Card <span id="mn-footer-signin-wrap" hidden>• <a id="mn-footer-signin-link" href="login.html" class="mn-footer-auth-link">Owner Sign In</a></span></p>
+      <div class="footer-bottom-row">
+        <p class="footer-meta">&copy; 2026 M&amp;N Card <span id="mn-footer-signin-wrap" hidden>• <a id="mn-footer-signin-link" href="login.html" class="mn-footer-auth-link">Owner Sign In</a></span></p>
+        <button type="button" id="owner-edit-trigger-btn" class="owner-edit-trigger" aria-haspopup="dialog"
+          aria-controls="owner-otp-modal" hidden>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <span>Owner Edit</span>
+        </button>
+      </div>
     </footer>
   </main>
 
@@ -3216,6 +3246,93 @@
     </button>
   </div>
 
+  <!-- v2.45 Owner Edit via 6-Digit Email OTP Modal (Static Same-Root Sibling) -->
+  <div id="owner-otp-backdrop" class="dialog-backdrop owner-otp-backdrop" hidden></div>
+  <div id="owner-otp-modal" class="owner-otp-modal" role="dialog" aria-modal="true"
+    aria-labelledby="owner-otp-heading-1" hidden>
+    <div class="owner-otp-handle" aria-hidden="true"></div>
+    <button type="button" id="close-owner-otp-btn" class="dialog-close-btn owner-otp-close"
+      aria-label="Close owner verification">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </svg>
+    </button>
+
+    <!-- Step 1: Request 6-Digit Code -->
+    <div id="owner-otp-step-1" class="owner-otp-step">
+      <span class="owner-otp-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+      </span>
+      <h2 id="owner-otp-heading-1" class="serif-heading owner-otp-title">Verify to Edit Card</h2>
+      <span id="owner-otp-card-pill" class="owner-otp-card-pill">@card · Personal</span>
+
+      <form id="owner-otp-email-form" class="owner-otp-form" novalidate>
+        <div class="form-field">
+          <label for="owner-otp-email-input" class="form-label">Owner Email</label>
+          <div class="owner-otp-input-wrap">
+            <svg class="owner-otp-input-icon" viewBox="0 0 24 24" width="16" height="16" fill="none"
+              stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            </svg>
+            <input id="owner-otp-email-input" class="form-input owner-otp-input" type="email" inputmode="email"
+              autocomplete="email" placeholder="you@domain.com" required>
+          </div>
+        </div>
+
+        <p id="owner-otp-step1-error" class="owner-otp-error" role="alert" aria-live="polite" hidden></p>
+
+        <button type="submit" id="owner-otp-send-btn" class="owner-otp-primary-btn" aria-busy="false">Send 6-Digit Code</button>
+      </form>
+
+      <a id="owner-otp-password-link" href="./login.html" class="owner-otp-alt-link">Sign in with password instead</a>
+    </div>
+
+    <!-- Step 2: Enter 6-Digit Code -->
+    <div id="owner-otp-step-2" class="owner-otp-step" hidden>
+      <span class="owner-otp-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="2" />
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+        </svg>
+      </span>
+      <h2 id="owner-otp-heading-2" class="serif-heading owner-otp-title">Enter 6-Digit Code</h2>
+      <p id="owner-otp-masked-email" class="owner-otp-subtitle">Sent to y***@domain.com</p>
+      <p class="owner-otp-notice">If that email matches this card, check your inbox or spam folder.</p>
+
+      <div id="owner-otp-digit-grid" class="otp-digit-grid" role="group" aria-label="6-digit verification code">
+        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" autocomplete="one-time-code"
+          class="otp-digit" aria-label="Digit 1 of 6">
+        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" class="otp-digit"
+          aria-label="Digit 2 of 6">
+        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" class="otp-digit"
+          aria-label="Digit 3 of 6">
+        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" class="otp-digit"
+          aria-label="Digit 4 of 6">
+        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" class="otp-digit"
+          aria-label="Digit 5 of 6">
+        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" class="otp-digit"
+          aria-label="Digit 6 of 6">
+      </div>
+
+      <div class="owner-otp-utility">
+        <button type="button" id="owner-otp-resend-btn" class="owner-otp-text-btn" disabled>Resend code in 1:00</button>
+        <button type="button" id="owner-otp-change-email-btn" class="owner-otp-text-btn">Change email</button>
+      </div>
+
+      <p id="owner-otp-step2-error" class="owner-otp-error" role="alert" aria-live="polite" hidden></p>
+
+      <button type="button" id="owner-otp-verify-btn" class="owner-otp-primary-btn" aria-busy="false">Verify &amp; Unlock Edit Mode</button>
+    </div>
+  </div>
+
   <!-- Accessible Live Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
   <script src="js/moments.js" defer></script>
@@ -3225,6 +3342,7 @@
   <script src="js/stats.js" defer></script>
   <script src="js/business.js" defer></script>
   <script src="js/loader.js" defer></script>
+  <script src="js/owner-otp.js?v=2.45" defer></script>
 </body>
 
 </html>

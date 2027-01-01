@@ -7,6 +7,12 @@
 
 ---
 
+## v2.45 Changelog — Owner Edit 6-Digit Email OTP Design System
+
+- **Crisp Frosted Auth Chrome (`css/style.css`):** Styled `.owner-edit-trigger`, floating `.owner-edit-bar` (emerald dot `#22C55E` + crisp `#F4F4F6` / `#1A1A1A` `Lock Card` pill), and responsive 2-step `#owner-otp-modal` (`min(420px)` centered desktop glass / rounded mobile bottom sheet with grab handle, `16px` email input, 6-column `otp-digit` grid fitting `360px` with `0px` overflow, `otpShake` error feedback, and `prefers-reduced-motion` safety) strictly using theme tokens across all 4 themes.
+
+---
+
 ## v2.44 Changelog — Personal Profile Interactive Suite Design System
 
 - **Personal Mode Surface Continuity (`css/style.css`):** Styled `.personal-mood-pill`, `.personal-bio-chips`, `.personal-action-row`, `#personal-share-modal`, `#personal-quickpay-modal`, and 3-tab `#profile-modal` controls using existing theme variables across **Pastel Aura**, **Midnight Velvet**, **Matcha Cream**, and **Rose Quartz** (`#FFFFFF` scanner-safe QR frames, `#007DFE` GCash / `#111418 + #00D084` Maya wallet cards, `16px` mobile inputs, `>= 44px` tap targets, `0px` horizontal overflow, and reduced-motion fallbacks).
