@@ -9,6 +9,14 @@
 
 ---
 
+## v2.44 Changelog — Personal Profile Interactive Suite (`data-profile-type="personal"`)
+
+- **Hero Upgrades (`index.html`, `css/style.css`, `js/personal-extras.js`):** Added floating Live Mood pill (`.personal-mood-pill`), up to 3 Bio Micro-Chips (`.personal-bio-chips`), and single-row Action Bar (`Share / QR`, conditional `Save Contact (.vcf)`, conditional `Quick Pay` with GCash/Maya brand dot) strictly isolated to Personal Mode.
+- **Zero-Dependency QR Share & Quick Pay Modals (`js/personal-extras.js`):** Added pure Vanilla JS ISO/IEC 18004 QR Code encoder (Byte mode, ECC-M, Versions 1–8) powering `#personal-share-modal` (`<canvas>` QR, `Copy Profile Link`, Web Share fallback, `600×720` PNG pass export), plus `#personal-quickpay-modal` (GCash/Maya mini e-wallet card, copy raw number, white-padded scanner-safe QR).
+- **3-Tab Profile Editor, Visibility & Zero-Migration Storage (`js/storage.js`, `js/profile.js`, `js/floating-dock.js`):** Added `window.PersonalMetaStore` persisting inside `profiles.business_meta.personalMeta` JSONB with scoped `localStorage` fallback (`profile_personal_meta_v1`) and `uploadQuickPayQr(provider, file)` (`640px` crisp PNG). Upgraded `BusinessStore.save` to preserve `personalMeta` untouched. Expanded `#profile-modal` to 3 tabs (`Profile` | `Vibe & Sections` | `Contact & Pay`) with 6 accessible `role="switch"` toggles, Row 2 `.row-2-single` auto-balance, graceful audio pause when `flowNote` hides, and `FloatingDock.syncVisibility()`.
+
+---
+
 ## v2.43 Changelog — Executive Business Profile Suite (`data-profile-type="business"`)
 
 - **Dual Logo / Company Hero & Upgraded `.vcf` (`index.html`, `css/style.css`, `js/storage.js`, `js/business.js`):** Added optional `.biz-company-lockup` (`28–32px` transparent-safe white-backed PNG logo badge + Company Name), `roleSubtitle`, and upgraded vCard 3.0 export (`FN`, `ORG`, `TITLE`, single-line `NOTE`, `TEL`, `EMAIL`, `ADR`, `URL`) with CRLF escaping. Zero SQL migrations or Edge Function changes — all new keys persist inside `profiles.business_meta` JSONB.

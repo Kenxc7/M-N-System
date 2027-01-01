@@ -736,9 +736,11 @@
             </p>
           </div>
           <p id="biz-hero-tagline" class="biz-hero-tagline biz-only" hidden></p>
+          <div id="personal-bio-chips" class="personal-bio-chips personal-only" aria-label="Bio highlights" hidden></div>
         </div>
 
         <div class="hero-avatar-wrap">
+          <button type="button" id="personal-mood-pill" class="personal-mood-pill personal-only" hidden></button>
           <div class="avatar-frame has-fallback" data-initials="MN">
             <img id="hero-avatar-img" src="assets/images/profile.jpg" alt="Portrait of M&amp;N Card" width="240"
               height="240" fetchpriority="high" decoding="async">
@@ -826,6 +828,39 @@
             <span class="edit-profile-label">Edit</span>
           </button>
         </div>
+      </div>
+
+      <!-- v2.44 Personal Mode Single-Row Action Bar -->
+      <div id="personal-action-row" class="personal-action-row personal-only">
+        <button type="button" id="personal-share-btn" class="personal-btn-primary">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <path d="M14 14h3v3h-3z" />
+            <path d="M18 18h3v3h-3z" />
+            <path d="M21 14v.01" />
+            <path d="M14 21v.01" />
+          </svg>
+          <span>Share / QR</span>
+        </button>
+
+        <button type="button" id="personal-save-contact-btn" class="personal-btn-glass" hidden>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <line x1="19" y1="8" x2="19" y2="14" />
+            <line x1="22" y1="11" x2="16" y2="11" />
+          </svg>
+          <span>Save Contact</span>
+        </button>
+
+        <button type="button" id="personal-quickpay-btn" class="personal-btn-glass" hidden>
+          <span id="personal-qp-dot" class="personal-qp-dot" data-provider="gcash" aria-hidden="true"></span>
+          <span>Quick Pay</span>
+        </button>
       </div>
 
       <!-- v2.42.2 Business Mode Streamlined 2-Button Action Row (NO circular icons) -->
@@ -2746,12 +2781,12 @@
     </div>
   </div>
 
-  <!-- Reusable Theme-Aware Edit Profile / Avatar / Note Modal (Desktop) & Bottom Sheet (Mobile) -->
+  <!-- Reusable Theme-Aware Edit Profile & Sections Modal (3-Tab — v2.44) -->
   <div id="profile-modal-backdrop" class="dialog-backdrop profile-modal-backdrop" hidden></div>
   <div id="profile-modal" class="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title"
     hidden>
     <div class="dialog-header profile-modal__header">
-      <h3 id="profile-modal-title" class="dialog-title">Edit Profile</h3>
+      <h3 id="profile-modal-title" class="dialog-title">Edit Profile &amp; Sections</h3>
       <button type="button" id="close-profile-modal-btn" class="dialog-close-btn" aria-label="Close edit profile modal">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
           stroke-linejoin="round" aria-hidden="true">
@@ -2761,7 +2796,17 @@
       </button>
     </div>
 
+    <div id="profile-tab-bar" class="pm-tab-bar personal-only" role="tablist" aria-label="Profile editor tabs">
+      <button type="button" id="pm-tab-profile" class="pm-tab-btn is-active" role="tab" aria-selected="true"
+        aria-controls="pm-panel-profile" data-pm-tab="profile">Profile</button>
+      <button type="button" id="pm-tab-vibe" class="pm-tab-btn" role="tab" aria-selected="false"
+        aria-controls="pm-panel-vibe" data-pm-tab="vibe">Vibe &amp; Sections</button>
+      <button type="button" id="pm-tab-pay" class="pm-tab-btn" role="tab" aria-selected="false"
+        aria-controls="pm-panel-pay" data-pm-tab="pay">Contact &amp; Pay</button>
+    </div>
+
     <form id="profile-form" class="dialog-form" novalidate>
+      <div id="pm-panel-profile" class="pm-tab-panel" role="tabpanel" aria-labelledby="pm-tab-profile">
       <div class="profile-avatar-picker" id="profile-avatar-section">
         <div class="profile-avatar-preview has-fallback" id="profile-avatar-preview" data-initials="MN">
           <img id="profile-avatar-preview-img" src="" alt="Profile photo preview" hidden>
@@ -2829,6 +2874,134 @@
         <input type="text" id="profile-note-tags" class="form-input" maxlength="120"
           placeholder="music, stargirl, cozy vibes" autocomplete="off">
       </div>
+      </div>
+
+      <!-- Tab 2: Vibe & Sections (v2.44 Personal Mode) -->
+      <div id="pm-panel-vibe" class="pm-tab-panel personal-only" role="tabpanel" aria-labelledby="pm-tab-vibe" hidden>
+        <div class="pm-subcard">
+          <span class="form-label">Live Mood</span>
+          <div id="pm-mood-presets" class="pm-mood-presets" role="group" aria-label="Quick mood presets"></div>
+          <div class="pm-mood-inputs">
+            <input type="text" id="pm-mood-emoji" class="form-input pm-emoji-input" maxlength="8" placeholder="☕"
+              aria-label="Mood emoji" autocomplete="off">
+            <input type="text" id="pm-mood-text" class="form-input" maxlength="24" placeholder="What are you up to?"
+              aria-label="Mood status text" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="pm-subcard">
+          <span class="form-label">Bio Chips (Max 3)</span>
+          <div id="pm-chips-list" class="pm-chips-list"></div>
+          <div class="pm-chip-add-row">
+            <input type="text" id="pm-chip-input" class="form-input" maxlength="18"
+              placeholder="e.g. she/her, Davao, INFP" aria-label="Add bio chip" autocomplete="off">
+            <button type="button" id="pm-chip-add-btn" class="btn btn-secondary">+ Add</button>
+          </div>
+        </div>
+
+        <div class="pm-subcard">
+          <span class="form-label">Visible Sections</span>
+          <div class="pm-vis-list">
+            <div class="pm-vis-row">
+              <span class="pm-vis-label">Flow's note &amp; Music</span>
+              <button type="button" class="pm-switch is-on" role="switch" aria-checked="true"
+                aria-label="Toggle Flow's note and Music" data-pm-vis="flowNote"><span class="pm-switch__knob"></span></button>
+            </div>
+            <div class="pm-vis-row">
+              <span class="pm-vis-label">3D Memory Book</span>
+              <button type="button" class="pm-switch is-on" role="switch" aria-checked="true"
+                aria-label="Toggle 3D Memory Book" data-pm-vis="memoryBook"><span class="pm-switch__knob"></span></button>
+            </div>
+            <div class="pm-vis-row">
+              <span class="pm-vis-label">Favorite Moments</span>
+              <button type="button" class="pm-switch is-on" role="switch" aria-checked="true"
+                aria-label="Toggle Favorite Moments" data-pm-vis="moments"><span class="pm-switch__knob"></span></button>
+            </div>
+            <div class="pm-vis-row">
+              <span class="pm-vis-label">Game IDs &amp; Accounts</span>
+              <button type="button" class="pm-switch is-on" role="switch" aria-checked="true"
+                aria-label="Toggle Game IDs and Accounts" data-pm-vis="games"><span class="pm-switch__knob"></span></button>
+            </div>
+            <div class="pm-vis-row">
+              <span class="pm-vis-label">Quick Pay (GCash/Maya)</span>
+              <button type="button" class="pm-switch" role="switch" aria-checked="false"
+                aria-label="Toggle Quick Pay" data-pm-vis="quickPay"><span class="pm-switch__knob"></span></button>
+            </div>
+            <div class="pm-vis-row">
+              <span class="pm-vis-label">Save Contact (.vcf)</span>
+              <button type="button" class="pm-switch" role="switch" aria-checked="false"
+                aria-label="Toggle Save Contact" data-pm-vis="saveContact"><span class="pm-switch__knob"></span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Contact & Pay (v2.44 Personal Mode) -->
+      <div id="pm-panel-pay" class="pm-tab-panel personal-only" role="tabpanel" aria-labelledby="pm-tab-pay" hidden>
+        <div class="pm-subcard">
+          <span class="form-label">Personal Contact (for .vcf Save Contact)</span>
+          <p class="pm-helper-copy">Used only when visitors tap Save Contact. Never shown publicly on your page.</p>
+          <div class="profile-form-row">
+            <div class="form-field">
+              <label for="pm-contact-phone" class="form-label">Mobile Number</label>
+              <input type="tel" id="pm-contact-phone" class="form-input" inputmode="tel" maxlength="24"
+                placeholder="+63 917 000 0000" autocomplete="tel">
+            </div>
+            <div class="form-field">
+              <label for="pm-contact-email" class="form-label">Email Address</label>
+              <input type="email" id="pm-contact-email" class="form-input" inputmode="email" maxlength="80"
+                placeholder="you@example.com" autocomplete="email">
+            </div>
+          </div>
+        </div>
+
+        <div class="pm-subcard">
+          <span class="pm-wallet-heading is-gcash">GCash</span>
+          <div class="profile-form-row">
+            <div class="form-field">
+              <label for="pm-qp-gcash-name" class="form-label">Account Name</label>
+              <input type="text" id="pm-qp-gcash-name" class="form-input" maxlength="50" placeholder="Full name">
+            </div>
+            <div class="form-field">
+              <label for="pm-qp-gcash-num" class="form-label">Mobile / Account Number</label>
+              <input type="tel" id="pm-qp-gcash-num" class="form-input" inputmode="tel" maxlength="24"
+                placeholder="0917 000 0000">
+            </div>
+          </div>
+          <div class="pm-qr-upload-row">
+            <img id="pm-qp-gcash-preview" class="pm-qr-thumb" src="" alt="GCash QR preview" hidden>
+            <div class="pm-qr-actions">
+              <label id="pm-qp-gcash-upload-label" class="btn btn-secondary pm-upload-btn" for="pm-qp-gcash-file">Upload QR</label>
+              <input id="pm-qp-gcash-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+              <button type="button" id="pm-qp-gcash-remove-btn" class="btn btn-secondary" hidden>Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pm-subcard">
+          <span class="pm-wallet-heading is-maya">Maya</span>
+          <div class="profile-form-row">
+            <div class="form-field">
+              <label for="pm-qp-maya-name" class="form-label">Account Name</label>
+              <input type="text" id="pm-qp-maya-name" class="form-input" maxlength="50" placeholder="Full name">
+            </div>
+            <div class="form-field">
+              <label for="pm-qp-maya-num" class="form-label">Mobile / Account Number</label>
+              <input type="tel" id="pm-qp-maya-num" class="form-input" inputmode="tel" maxlength="24"
+                placeholder="0917 000 0000">
+            </div>
+          </div>
+          <div class="pm-qr-upload-row">
+            <img id="pm-qp-maya-preview" class="pm-qr-thumb" src="" alt="Maya QR preview" hidden>
+            <div class="pm-qr-actions">
+              <label id="pm-qp-maya-upload-label" class="btn btn-secondary pm-upload-btn" for="pm-qp-maya-file">Upload QR</label>
+              <input id="pm-qp-maya-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+              <button type="button" id="pm-qp-maya-remove-btn" class="btn btn-secondary" hidden>Remove</button>
+            </div>
+          </div>
+        </div>
+        <p id="pm-qp-error" class="field-error" role="alert" hidden></p>
+      </div>
 
       <div class="profile-modal__footer">
         <button type="button" id="profile-reset-defaults-btn" class="moment-remove-btn">Reset Defaults</button>
@@ -2839,6 +3012,115 @@
         </div>
       </div>
     </form>
+  </div>
+
+  <!-- v2.44 Share Profile Modal (Static Same-Root Sibling — Pure-JS QR Canvas) -->
+  <div id="personal-share-backdrop" class="dialog-backdrop personal-share-backdrop" hidden></div>
+  <div id="personal-share-modal" class="personal-share-modal" role="dialog" aria-modal="true"
+    aria-labelledby="personal-share-name" hidden>
+    <div class="personal-sheet-handle" aria-hidden="true"></div>
+    <div class="personal-share-head">
+      <div class="personal-share-identity">
+        <div id="personal-share-avatar" class="personal-share-avatar" data-initials="MN">
+          <img id="personal-share-avatar-img" src="" alt="" hidden>
+        </div>
+        <div class="personal-share-copy">
+          <strong id="personal-share-name" class="personal-share-name">M&amp;N Card</strong>
+          <span id="personal-share-handle" class="personal-share-handle">@mncard</span>
+        </div>
+      </div>
+      <button type="button" id="close-personal-share-btn" class="dialog-close-btn" aria-label="Close share dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="personal-qr-frame">
+      <canvas id="personal-share-qr-canvas" class="personal-share-qr-canvas" aria-label="Profile QR code"></canvas>
+      <span class="personal-qr-brand">M&amp;N CARD</span>
+    </div>
+
+    <div class="personal-share-actions">
+      <button type="button" id="personal-share-copy-btn" class="personal-btn-primary personal-btn-block">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </svg>
+        <span>Copy Profile Link</span>
+      </button>
+
+      <div class="personal-share-row">
+        <button type="button" id="personal-share-native-btn" class="personal-btn-glass personal-btn-block">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+          </svg>
+          <span>Share...</span>
+        </button>
+
+        <button type="button" id="personal-share-save-qr-btn" class="personal-btn-glass personal-btn-block">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>Save QR Image</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v2.44 Quick Pay Modal (Static Same-Root Sibling — GCash / Maya Mini Wallet) -->
+  <div id="personal-quickpay-backdrop" class="dialog-backdrop personal-quickpay-backdrop" hidden></div>
+  <div id="personal-quickpay-modal" class="personal-quickpay-modal" role="dialog" aria-modal="true"
+    aria-labelledby="personal-qp-title" hidden>
+    <div class="personal-sheet-handle" aria-hidden="true"></div>
+    <div class="dialog-header personal-qp-head">
+      <div>
+        <h3 id="personal-qp-title" class="dialog-title">Quick Pay</h3>
+        <p class="personal-qp-sub">Personal E-Wallet</p>
+      </div>
+      <button type="button" id="close-personal-qp-btn" class="dialog-close-btn" aria-label="Close Quick Pay">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="personal-qp-tabs" role="tablist" aria-label="Payment provider">
+      <button type="button" id="personal-qp-tab-gcash" class="personal-qp-tab is-active" role="tab"
+        aria-selected="true" data-provider="gcash">GCash</button>
+      <button type="button" id="personal-qp-tab-maya" class="personal-qp-tab" role="tab"
+        aria-selected="false" data-provider="maya">Maya</button>
+    </div>
+
+    <div id="personal-qp-card" class="personal-qp-card" data-provider="gcash">
+      <div class="personal-qp-card__top">
+        <span id="personal-qp-wordmark" class="personal-qp-wordmark">GCash</span>
+        <button type="button" id="personal-qp-copy-btn" class="personal-qp-copy-btn">Copy</button>
+      </div>
+      <div class="personal-qp-card__meta">
+        <span id="personal-qp-acc-name" class="personal-qp-acc-name">GCash Wallet</span>
+        <strong id="personal-qp-acc-num" class="personal-qp-acc-num">—</strong>
+      </div>
+    </div>
+
+    <div id="personal-qp-qr-wrap" class="personal-qp-qr-wrap" hidden>
+      <img id="personal-qp-qr-img" class="personal-qp-qr-img" src="" alt="Payment QR code">
+    </div>
+
+    <button type="button" id="personal-qp-close-footer-btn" class="personal-btn-glass personal-btn-block">Close</button>
   </div>
 
   <!-- Reusable Theme-Aware Add / Edit Social Link Modal (Desktop) & Bottom Sheet (Mobile) -->
@@ -2938,6 +3220,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
   <script src="js/moments.js" defer></script>
   <script src="js/profile.js" defer></script>
+  <script src="js/personal-extras.js" defer></script>
   <script src="js/socials.js" defer></script>
   <script src="js/stats.js" defer></script>
   <script src="js/business.js" defer></script>

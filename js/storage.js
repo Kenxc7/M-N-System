@@ -3598,10 +3598,16 @@
       if (remote) {
         try {
           const nowIso = new Date().toISOString();
+          const existingMeta = ctx.profile?.business_meta && typeof ctx.profile.business_meta === 'object'
+            ? ctx.profile.business_meta
+            : null;
+          const payloadMeta = existingMeta && existingMeta.personalMeta
+            ? { ...normalized, personalMeta: existingMeta.personalMeta }
+            : normalized;
           const { error } = await window.AppAuth.getClient()
             .from('profiles')
             .update({
-              business_meta: normalized,
+              business_meta: payloadMeta,
               updated_at: nowIso,
             })
             .eq('id', ctx.profile.id);
@@ -3614,7 +3620,7 @@
             }
           } else {
             window.AppCard.setProfilePatch({
-              business_meta: normalized,
+              business_meta: payloadMeta,
               updated_at: nowIso,
             });
             remoteSynced = true;
@@ -3757,6 +3763,285 @@
     },
   };
 
+  /* ========================================================================
+     Personal Profile Interactive Suite Adapter (window.PersonalMetaStore — v2.44)
+     Persists inside profiles.business_meta.personalMeta JSONB (zero SQL
+     migrations) with automatic scoped localStorage fallback.
+     ======================================================================== */
+  const PERSONAL_META_STORAGE_KEY = 'profile_personal_meta_v1';
+  const MAX_PERSONAL_QR_BYTES = 4 * 1024 * 1024;
+
+  const DEFAULT_PERSONAL_META = {
+    liveMood: { emoji: '', text: '' },
+    bioChips: [],
+    visibility: {
+      flowNote: true,
+      memoryBook: true,
+      moments: true,
+      games: true,
+      quickPay: false,
+      saveContact: false,
+    },
+    contact: { phone: '', email: '' },
+    quickPay: {
+      gcash: { accountName: '', accountNumber: '', qrUrl: '' },
+      maya: { accountName: '', accountNumber: '', qrUrl: '' },
+    },
+    updatedAt: null,
+  };
+
+  const normalizeQuickPayProvider = (raw) => {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    return {
+      accountName: clampStr(src.accountName, 50),
+      accountNumber: clampStr(src.accountNumber, 24),
+      qrUrl: sanitizeQrImageUrl(src.qrUrl),
+    };
+  };
+
+  const normalizePersonalMeta = (raw) => {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const moodSrc = src.liveMood && typeof src.liveMood === 'object' ? src.liveMood : {};
+    const visSrc = src.visibility && typeof src.visibility === 'object' ? src.visibility : {};
+    const conSrc = src.contact && typeof src.contact === 'object' ? src.contact : {};
+    const qpSrc = src.quickPay && typeof src.quickPay === 'object' ? src.quickPay : {};
+
+    const seenChips = new Set();
+    const bioChips = [];
+    if (Array.isArray(src.bioChips)) {
+      src.bioChips.forEach((chip) => {
+        if (bioChips.length >= 3) return;
+        const clean = clampStr(chip, 18);
+        if (!clean) return;
+        const key = clean.toLowerCase();
+        if (seenChips.has(key)) return;
+        seenChips.add(key);
+        bioChips.push(clean);
+      });
+    }
+
+    const visBool = (key, fallback) => (typeof visSrc[key] === 'boolean' ? visSrc[key] : fallback);
+
+    return {
+      liveMood: {
+        emoji: clampStr(moodSrc.emoji, 8),
+        text: clampStr(moodSrc.text, 24),
+      },
+      bioChips,
+      visibility: {
+        flowNote: visBool('flowNote', true),
+        memoryBook: visBool('memoryBook', true),
+        moments: visBool('moments', true),
+        games: visBool('games', true),
+        quickPay: visBool('quickPay', false),
+        saveContact: visBool('saveContact', false),
+      },
+      contact: {
+        phone: clampStr(conSrc.phone, 24),
+        email: clampStr(conSrc.email, 80).replace(/[\r\n]/g, ''),
+      },
+      quickPay: {
+        gcash: normalizeQuickPayProvider(qpSrc.gcash),
+        maya: normalizeQuickPayProvider(qpSrc.maya),
+      },
+      updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt : null,
+    };
+  };
+
+  const getPersonalMetaStorageKey = (ctx) => {
+    if (ctx?.isSupabaseMode) {
+      const scope = ctx.slug || ctx.profile?.id;
+      if (scope) return `${PERSONAL_META_STORAGE_KEY}_${scope}`;
+    }
+    return PERSONAL_META_STORAGE_KEY;
+  };
+
+  const readPersonalMetaLocal = (ctx) => {
+    try {
+      const raw = window.localStorage.getItem(getPersonalMetaStorageKey(ctx));
+      if (!raw) return null;
+      return normalizePersonalMeta(JSON.parse(raw));
+    } catch {
+      return null;
+    }
+  };
+
+  const writePersonalMetaLocal = (ctx, meta) => {
+    try {
+      window.localStorage.setItem(getPersonalMetaStorageKey(ctx), JSON.stringify(meta));
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const PersonalMetaStore = {
+    getDefaults: () => normalizePersonalMeta(DEFAULT_PERSONAL_META),
+    get: async () => {
+      const ctx = await getCardCtx();
+      if (isRemoteCard(ctx)) {
+        const remoteMeta = ctx.profile?.business_meta?.personalMeta;
+        if (remoteMeta && typeof remoteMeta === 'object') {
+          return normalizePersonalMeta(remoteMeta);
+        }
+        const local = readPersonalMetaLocal(ctx);
+        if (local) return local;
+        return normalizePersonalMeta(DEFAULT_PERSONAL_META);
+      }
+      return readPersonalMetaLocal(null) || normalizePersonalMeta(DEFAULT_PERSONAL_META);
+    },
+    save: async (nextMeta = {}) => {
+      const ctx = await getCardCtx();
+      const remote = isRemoteCard(ctx);
+      if (remote && !ctx.canEdit) {
+        throw new Error('Sign in as the card owner to update profile extras.');
+      }
+
+      const current = await PersonalMetaStore.get();
+      const merged = {
+        ...current,
+        ...(nextMeta && typeof nextMeta === 'object' ? nextMeta : {}),
+        liveMood: {
+          ...current.liveMood,
+          ...(nextMeta?.liveMood && typeof nextMeta.liveMood === 'object' ? nextMeta.liveMood : {}),
+        },
+        visibility: {
+          ...current.visibility,
+          ...(nextMeta?.visibility && typeof nextMeta.visibility === 'object' ? nextMeta.visibility : {}),
+        },
+        contact: {
+          ...current.contact,
+          ...(nextMeta?.contact && typeof nextMeta.contact === 'object' ? nextMeta.contact : {}),
+        },
+        quickPay: {
+          gcash: {
+            ...current.quickPay.gcash,
+            ...(nextMeta?.quickPay?.gcash && typeof nextMeta.quickPay.gcash === 'object' ? nextMeta.quickPay.gcash : {}),
+          },
+          maya: {
+            ...current.quickPay.maya,
+            ...(nextMeta?.quickPay?.maya && typeof nextMeta.quickPay.maya === 'object' ? nextMeta.quickPay.maya : {}),
+          },
+        },
+        updatedAt: new Date().toISOString(),
+      };
+
+      const sanitized = normalizePersonalMeta(merged);
+      const localPersisted = writePersonalMetaLocal(remote ? ctx : null, sanitized);
+
+      let remoteSynced = false;
+      if (remote) {
+        try {
+          const existingBizMeta = ctx.profile?.business_meta && typeof ctx.profile.business_meta === 'object'
+            ? ctx.profile.business_meta
+            : {};
+          const nextBizMeta = { ...existingBizMeta, personalMeta: sanitized };
+          const { error } = await window.AppAuth.getClient()
+            .from('profiles')
+            .update({
+              business_meta: nextBizMeta,
+              updated_at: sanitized.updatedAt,
+            })
+            .eq('id', ctx.profile.id);
+
+          if (error) {
+            if (isMissingBusinessColError(error)) {
+              console.warn('[PersonalMetaStore] Column business_meta unavailable; saved locally.');
+            } else {
+              console.warn('[PersonalMetaStore] Remote sync failed; kept locally.', error);
+            }
+          } else {
+            window.AppCard.setProfilePatch({
+              business_meta: nextBizMeta,
+              updated_at: sanitized.updatedAt,
+            });
+            remoteSynced = true;
+          }
+        } catch (err) {
+          console.warn('[PersonalMetaStore] Remote save error; kept locally.', err);
+        }
+      }
+
+      try {
+        window.dispatchEvent(new CustomEvent('mn:personal-meta-updated', { detail: sanitized }));
+      } catch {
+        // Ignore
+      }
+
+      return { data: sanitized, persisted: localPersisted || remoteSynced, remoteSynced };
+    },
+    uploadQuickPayQr: async (providerRaw, file) => {
+      const provider = providerRaw === 'maya' ? 'maya' : 'gcash';
+      if (!file || !/^image\/(png|jpeg|webp)$/i.test(file.type)) {
+        throw new Error('Please choose a PNG, JPG, or WebP QR image.');
+      }
+      if (file.size > MAX_PERSONAL_QR_BYTES) {
+        throw new Error('QR image must be 4 MB or smaller.');
+      }
+
+      const processed = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Could not read QR image.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid QR image file.'));
+          img.onload = () => {
+            const srcW = img.naturalWidth || img.width;
+            const srcH = img.naturalHeight || img.height;
+            if (!srcW || !srcH) {
+              reject(new Error('Empty image dimensions.'));
+              return;
+            }
+            const scale = Math.min(1, 640 / Math.max(srcW, srcH));
+            const w = Math.max(1, Math.round(srcW * scale));
+            const h = Math.max(1, Math.round(srcH * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx2d = canvas.getContext('2d');
+            if (!ctx2d) {
+              reject(new Error('Canvas unavailable.'));
+              return;
+            }
+            ctx2d.fillStyle = '#FFFFFF';
+            ctx2d.fillRect(0, 0, w, h);
+            ctx2d.drawImage(img, 0, 0, w, h);
+            try {
+              const dataUrl = canvas.toDataURL('image/png');
+              canvas.toBlob((blob) => resolve({ dataUrl, blob }), 'image/png');
+            } catch (err) {
+              reject(err);
+            }
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      const ctx = await getCardCtx();
+      if (isRemoteCard(ctx) && ctx.canEdit && ctx.profile?.id && processed.blob) {
+        try {
+          const client = window.AppAuth?.getClient?.();
+          if (client?.storage) {
+            const path = `${ctx.profile.id}/personal-qr-${provider}-${Date.now()}.png`;
+            const { error } = await client.storage.from('mn-media').upload(path, processed.blob, {
+              contentType: 'image/png',
+              upsert: true,
+              cacheControl: '31536000',
+            });
+            if (!error) {
+              const { data } = client.storage.from('mn-media').getPublicUrl(path);
+              if (data?.publicUrl) return data.publicUrl;
+            }
+          }
+        } catch {
+          // Graceful fallback to PNG data URL
+        }
+      }
+      return processed.dataUrl;
+    },
+  };
+
   window.BannerStore = BannerStore;
   window.NotebookStore = NotebookStore;
   window.ThemeStore = ThemeStore;
@@ -3767,4 +4052,5 @@
   window.StatsStore = StatsStore;
   window.GamesStore = GamesStore;
   window.BusinessStore = BusinessStore;
+  window.PersonalMetaStore = PersonalMetaStore;
 })();

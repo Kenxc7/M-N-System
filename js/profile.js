@@ -65,7 +65,7 @@
     Boolean(
       !desktopQuery.matches &&
         document.querySelector(
-          '.add-game-dialog.is-open, .song-search-dialog.is-open, .add-photo-dialog.is-open, .theme-picker-dialog.is-open, .moment-modal.is-open, .profile-modal.is-open, .social-modal.is-open'
+          '.add-game-dialog.is-open, .song-search-dialog.is-open, .add-photo-dialog.is-open, .theme-picker-dialog.is-open, .moment-modal.is-open, .profile-modal.is-open, .social-modal.is-open, .personal-share-modal.is-open, .personal-quickpay-modal.is-open'
         )
     );
 
@@ -84,6 +84,7 @@
     document.dispatchEvent(new CustomEvent('profile:close-theme-sheet'));
     document.dispatchEvent(new CustomEvent('profile:close-moment-sheet'));
     document.dispatchEvent(new CustomEvent('profile:close-social-sheet'));
+    document.dispatchEvent(new CustomEvent('profile:close-personal-modals'));
   };
 
   document.addEventListener('DOMContentLoaded', async () => {
@@ -376,7 +377,7 @@
       }
     };
 
-    const openModal = ({ focusSection = 'top', trigger = null } = {}) => {
+    const openModal = ({ focusSection = 'top', tab = null, trigger = null } = {}) => {
       if (!modalEl) return;
       closeOtherOverlays();
       window.clearTimeout(modalCloseTimerId);
@@ -402,6 +403,10 @@
       syncModalAvatarPreview();
       setBusy(false);
 
+      const resolvedTab = tab === 'vibe' || tab === 'pay' ? tab : 'profile';
+      setProfileTab(resolvedTab);
+      document.dispatchEvent(new CustomEvent('profile:modal-opened'));
+
       modalEl.hidden = false;
       if (modalBackdrop) modalBackdrop.hidden = false;
       modalEl.scrollTop = 0;
@@ -415,6 +420,7 @@
 
       window.setTimeout(() => {
         if (!isModalOpen) return;
+        if (resolvedTab !== 'profile') return;
         if (focusSection === 'note' && noteSectionEl) {
           noteSectionEl.scrollIntoView({ behavior: isReducedMotion() ? 'auto' : 'smooth', block: 'start' });
           noteHeadingInput?.focus({ preventScroll: true });
@@ -425,6 +431,31 @@
         }
       }, isReducedMotion() ? 0 : 90);
     };
+
+    // 3-Tab Switcher (Profile | Vibe & Sections | Contact & Pay)
+    const setProfileTab = (tabKey) => {
+      const activeKey = tabKey === 'vibe' || tabKey === 'pay' ? tabKey : 'profile';
+      [
+        { key: 'profile', btn: document.getElementById('pm-tab-profile'), panel: document.getElementById('pm-panel-profile') },
+        { key: 'vibe', btn: document.getElementById('pm-tab-vibe'), panel: document.getElementById('pm-panel-vibe') },
+        { key: 'pay', btn: document.getElementById('pm-tab-pay'), panel: document.getElementById('pm-panel-pay') },
+      ].forEach((t) => {
+        const active = t.key === activeKey;
+        if (t.btn) {
+          t.btn.classList.toggle('is-active', active);
+          t.btn.setAttribute('aria-selected', String(active));
+        }
+        if (t.panel) t.panel.hidden = !active;
+      });
+    };
+
+    document.querySelectorAll('[data-pm-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => setProfileTab(btn.dataset.pmTab));
+    });
+
+    document.addEventListener('profile:open-modal-tab', (e) => {
+      openModal({ tab: e?.detail?.tab || 'profile', trigger: document.activeElement });
+    });
 
     // Wire broken-avatar fallback immediately even before custom edits
     renderProfileToDom(currentProfile);
@@ -579,7 +610,11 @@
         if (pendingResetAvatar && !pendingAvatarFile) {
           await store.resetAvatar(seedProfile.avatarUrl);
         }
-        return store.save(updates, pendingAvatarFile);
+        const profileRes = await store.save(updates, pendingAvatarFile);
+        if (window.PersonalExtras?.saveFromModal) {
+          await window.PersonalExtras.saveFromModal();
+        }
+        return profileRes;
       })();
 
       try {

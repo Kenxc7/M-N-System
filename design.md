@@ -7,6 +7,12 @@
 
 ---
 
+## v2.44 Changelog — Personal Profile Interactive Suite Design System
+
+- **Personal Mode Surface Continuity (`css/style.css`):** Styled `.personal-mood-pill`, `.personal-bio-chips`, `.personal-action-row`, `#personal-share-modal`, `#personal-quickpay-modal`, and 3-tab `#profile-modal` controls using existing theme variables across **Pastel Aura**, **Midnight Velvet**, **Matcha Cream**, and **Rose Quartz** (`#FFFFFF` scanner-safe QR frames, `#007DFE` GCash / `#111418 + #00D084` Maya wallet cards, `16px` mobile inputs, `>= 44px` tap targets, `0px` horizontal overflow, and reduced-motion fallbacks).
+
+---
+
 ## v2.43 Changelog — Executive Business Profile Suite Design System
 
 - **Crisp White & Frosted Liquid Glass Extensions (`css/style.css`):** Styled `.biz-company-lockup`, `#business-about`, `#business-credentials`, `#business-reviews`, and 5-tab `#business-modal` controls exclusively with `v2.42.4` `--biz-*` tokens across **Midnight Velvet**, **Pastel Aura**, **Matcha Cream**, and **Rose Quartz** (zero warm brown/peach tint, `16px` mobile inputs/textareas/selects, `>= 44px` tap targets, and `prefers-reduced-motion` safety). Updated `Telegram` brand badge to `#26A5E4` sky-blue with white inline paper-plane SVG across both Personal and Business modes.

@@ -170,7 +170,14 @@
   };
 
   const getActiveDesktopItems = () => {
-    if (!isBusinessMode()) return DOCK_ITEMS;
+    if (!isBusinessMode()) {
+      return DOCK_ITEMS.filter((item) => {
+        const id = item.href.startsWith('#') ? item.href.slice(1) : '';
+        if (!id || id === 'home' || id === 'socials') return true;
+        const el = document.getElementById(id);
+        return !(el && el.hidden);
+      });
+    }
     return BUSINESS_DOCK_ITEMS.filter((item) => {
       if (item.sectionId !== 'home') {
         const el = document.getElementById(item.sectionId);
@@ -181,7 +188,13 @@
   };
 
   const getActiveMobileItems = () => {
-    if (!isBusinessMode()) return MOBILE_TABS;
+    if (!isBusinessMode()) {
+      return MOBILE_TABS.filter((item) => {
+        if (!item.sectionId || item.sectionId === 'home' || item.sectionId === 'socials') return true;
+        const el = document.getElementById(item.sectionId);
+        return !(el && el.hidden);
+      });
+    }
     return getActiveDesktopItems();
   };
 
@@ -1040,6 +1053,9 @@
 
   const getDockSignature = () => {
     const type = isBusinessMode() ? 'business' : 'personal';
+    const note = document.getElementById('about')?.hidden ? 0 : 1;
+    const book = document.getElementById('memory-book')?.hidden ? 0 : 1;
+    const gam = document.getElementById('games')?.hidden ? 0 : 1;
     const abt = document.getElementById('business-about')?.hidden ? 0 : 1;
     const svc = document.getElementById('business-services')?.hidden ? 0 : 1;
     const soc = document.getElementById('socials')?.hidden ? 0 : 1;
@@ -1047,7 +1063,7 @@
     const crd = document.getElementById('business-credentials')?.hidden ? 0 : 1;
     const rev = document.getElementById('business-reviews')?.hidden ? 0 : 1;
     const pay = document.getElementById('business-payments')?.hidden ? 0 : 1;
-    return `${type}:${abt}:${svc}:${soc}:${mom}:${crd}:${rev}:${pay}`;
+    return `${type}:${note}:${book}:${gam}:${abt}:${svc}:${soc}:${mom}:${crd}:${rev}:${pay}`;
   };
 
   let lastDockSignature = '';
@@ -1063,11 +1079,16 @@
     }
   };
 
+  window.FloatingDock = {
+    syncVisibility: syncDockForBusiness,
+  };
+
   const bootDock = () => {
     lastDockSignature = getDockSignature();
     initFloatingDock();
     window.addEventListener('mn:profile-type-changed', syncDockForBusiness);
     window.addEventListener('mn:business-rendered', syncDockForBusiness);
+    window.addEventListener('mn:personal-visibility-changed', syncDockForBusiness);
   };
 
   if (document.readyState === 'loading') {
